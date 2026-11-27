@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم alawiTV</title>
+  <style>
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 16px;
+    }
+    .box {
+      max-width: 860px;
+      margin: 0 auto 16px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    h2, h3 {
+      margin-top: 0;
+      color: #38bdf8;
+    }
+    label {
+      display: block;
+      margin: 10px 0 4px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+    input, select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+    }
+    textarea {
+      min-height: 210px;
+      font-family: monospace;
+      direction: ltr;
+      text-align: left;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    button {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .btn-save { background: #22c55e; color: #052e16; }
+    .btn-load { background: #38bdf8; color: #082f49; }
+    .btn-clear { background: #ef4444; color: #fff; }
+    .status {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      white-space: pre-wrap;
+      font-size: 13px;
+      direction: ltr;
+      text-align: left;
+    }
+    .item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .item small {
+      color: #94a3b8;
+      word-break: break-all;
+      direction: ltr;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>إعدادات GitHub — alawitv-data</h2>
+
+    <label>GitHub Token (بصلاحية Contents: Read and write على المستودع الجديد)</label>
+    <input id="tokenInput" type="password" placeholder="github_pat_..." />
+
+    <label>المستودع (Owner / Repo)</label>
+    <input id="repoInput" type="text" value="alisonecena-ops/alawitv-data" />
+
+    <label>الفرع والملف المستهدف</label>
+    <div class="row" style="margin-top: 4px;">
+      <select id="presetFileSelect" onchange="applyPresetFile()" style="flex: 1; min-width: 200px;">
+        <option value="main:videos.json">main:videos.json</option>
+        <option value="main:series.json">main:series.json</option>
+        <option value="main:accounts.json">main:accounts.json</option>
+        <option value="main:comments.json">main:comments.json</option>
+      </select>
+      <input id="fileInput" type="text" value="main:videos.json" style="flex: 1.5; min-width: 220px;" />
+    </div>
+
+    <div class="row">
+      <button class="btn-load" onclick="saveSettingsAndLoad()">حفظ وجلب الملف</button>
+      <button class="btn-clear" onclick="clearToken()">مسح التوكن</button>
+    </div>
+    <div id="statusBox" class="status">Status: Ready. Enter token and click "حفظ وجلب الملف".</div>
+  </div>
+
+  <div class="box">
+    <h3>إضافة عنصر سريع</h3>
+    <label>العنوان (title)</label>
+    <input id="vidTitle" type="text" placeholder="اسم الفيلم أو المسلسل أو العرض" />
+
+    <label>الرابط (url)</label>
+    <input id="vidUrl" type="text" placeholder="https://..." />
+
+    <label>القسم (category)</label>
+    <input id="vidCategory" type="text" value="أفلام" placeholder="أفلام / مسلسلات / مصارعة / قنوات" />
+
+    <label>رابط الصورة (thumbnailUrl - اختياري)</label>
+    <input id="vidThumb" type="text" placeholder="https://..." />
+
+    <div class="row">
+      <button class="btn-load" onclick="addVideoItem()">إضافة للقائمة</button>
+      <button class="btn-save" onclick="publishToGitHub()">نشر وحفظ على GitHub (PUT)</button>
+    </div>
+
+    <div id="itemsList"></div>
+
+    <label>محتوى JSON المباشر</label>
+    <textarea id="jsonEditor">{ "videos": [] }</textarea>
+  </div>
+
+  <script>
+    let currentSha = "";
+
+    function setStatus(msg, isError = false) {
+      const el = document.getElementById("statusBox");
+      el.style.borderColor = isError ? "#ef4444" : "#22c55e";
+      el.textContent = msg;
+    }
+
+    function applyPresetFile() {
+      const val = document.getElementById("presetFileSelect").value;
+      document.getElementById("fileInput").value = val;
+      currentSha = "";
+      if (val.endsWith("series.json")) {
+        document.getElementById("jsonEditor").value = JSON.stringify({ series: [] }, null, 2);
+      } else if (val.endsWith("accounts.json")) {
+        document.getElementById("jsonEditor").value = JSON.stringify({ accounts: {} }, null, 2);
+      } else if (val.endsWith("comments.json")) {
+        document.getElementById("jsonEditor").value = JSON.stringify({ comments: [] }, null, 2);
+      } else {
+        document.getElementById("jsonEditor").value = JSON.stringify({ videos: [] }, null, 2);
+      }
+      renderItemsFromEditor();
+    }
+
+    function getConfig() {
+      let token = document.getElementById("tokenInput").value.trim();
+      if (token.startsWith("Github_pat_")) token = "g" + token.slice(1);
+      const repoFull = document.getElementById("repoInput").value.trim();
+      const [owner, repo] = repoFull.split("/");
+      const branchFile = document.getElementById("fileInput").value.trim();
+      const [branch, file] = branchFile.split(":");
+      return {
+        token,
+        owner: (owner || "alisonecena-ops").trim(),
+        repo: (repo || "alawitv-data").trim(),
+        branch: (branch || "main").trim(),
+        file: (file || "videos.json").trim()
+      };
+    }
+
+    function saveSettings() {
+      const cfg = getConfig();
+      localStorage.setItem("alawi_v3_token", cfg.token);
+      localStorage.setItem("alawi_v3_repo", `${cfg.owner}/${cfg.repo}`);
+      localStorage.setItem("alawi_v3_bf", `${cfg.branch}:${cfg.file}`);
+    }
+
+    function loadSavedSettings() {
+      const t = localStorage.getItem("alawi_v3_token");
+      const r = localStorage.getItem("alawi_v3_repo");
+      const bf = localStorage.getItem("alawi_v3_bf");
+      if (t) document.getElementById("tokenInput").value = t;
+      if (r) document.getElementById("repoInput").value = r;
+      if (bf) {
+        document.getElementById("fileInput").value = bf;
+        const sel = document.getElementById("presetFileSelect");
+        for (let i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === bf) {
+            sel.selectedIndex = i;
+            break;
+          }
+        }
+      }
+      renderItemsFromEditor();
+    }
+
+    function clearToken() {
+      localStorage.removeItem("alawi_v3_token");
+      document.getElementById("tokenInput").value = "";
+      setStatus("Cleared saved token from browser.");
+    }
+
+    function decodeBase64Utf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+
+    function encodeBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function getTargetArray(data) {
+      if (Array.isArray(data)) return data;
+      if (Array.isArray(data.videos)) return data.videos;
+      if (Array.isArray(data.series)) return data.series;
+      return null;
+    }
+
+    function renderItemsFromEditor() {
+      const container = document.getElementById("itemsList");
+      container.innerHTML = "";
+      try {
+        const data = JSON.parse(document.getElementById("jsonEditor").value);
+        const list = getTargetArray(data);
+        if (!list) return;
+        list.forEach((item, idx) => {
+          const div = document.createElement("div");
+          div.className = "item";
+          const title = item.title || item.name || `Item #${idx + 1}`;
+          const cat = item.category ? ` [${item.category}]` : "";
+          const url = item.videoUrl || item.url || item.link || "";
+          div.innerHTML = `<div><strong>${title}${cat}</strong><br><small>${url}</small></div>`;
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn-clear";
+          delBtn.textContent = "حذف";
+          delBtn.onclick = () => removeItem(idx);
+          div.appendChild(delBtn);
+          container.appendChild(div);
+        });
+      } catch (_) {}
+    }
+
+    function removeItem(index) {
+      try {
+        const data = JSON.parse(document.getElementById("jsonEditor").value);
+        const list = getTargetArray(data);
+        if (!list) return;
+        list.splice(index, 1);
+        document.getElementById("jsonEditor").value = JSON.stringify(data, null, 2);
+        renderItemsFromEditor();
+      } catch (e) {
+        setStatus("JSON error: " + e.message, true);
+      }
+    }
+
+    function addVideoItem() {
+      const title = document.getElementById("vidTitle").value.trim();
+      const url = document.getElementById("vidUrl").value.trim();
+      const category = document.getElementById("vidCategory").value.trim() || "أفلام";
+      const thumbnailUrl = document.getElementById("vidThumb").value.trim();
+
+      if (!title && !url) {
+        setStatus("Enter a title or URL first.", true);
+        return;
+      }
+
+      try {
+        let data = JSON.parse(document.getElementById("jsonEditor").value);
+        const newObj = {
+          id: "v_" + Date.now(),
+          title,
+          url,
+          videoUrl: url,
+          thumbnailUrl,
+          category
+        };
+
+        if (Array.isArray(data)) {
+          data.push(newObj);
+        } else if (Array.isArray(data.series)) {
+          data.series.push(newObj);
+        } else {
+          if (!Array.isArray(data.videos)) data.videos = [];
+          data.videos.push(newObj);
+        }
+
+        document.getElementById("jsonEditor").value = JSON.stringify(data, null, 2);
+        document.getElementById("vidTitle").value = "";
+        document.getElementById("vidUrl").value = "";
+        document.getElementById("vidThumb").value = "";
+        renderItemsFromEditor();
+        setStatus("Added locally. Click 'نشر وحفظ على GitHub (PUT)' to push.");
+      } catch (e) {
+        setStatus("JSON parse error: " + e.message, true);
+      }
+    }
+
+    async function saveSettingsAndLoad() {
+      saveSettings();
+      const cfg = getConfig();
+      if (!cfg.token) {
+        setStatus("Please enter GitHub Token first.", true);
+        return;
+      }
+      setStatus(`Fetching ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file})...`);
+      const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(cfg.file)}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
+      const res = await fetch(url, {
+        headers: {
+          "Authorization": `Bearer ${cfg.token}`,
+          "Accept": "application/vnd.github+json"
+        }
+      });
+      const text = await res.text();
+      if (!res.ok) {
+        currentSha = "";
+        setStatus(`GET failed (HTTP ${res.status}):\n${text}`, true);
+        return;
+      }
+      const json = JSON.parse(text);
+      currentSha = json.sha || "";
+      const decoded = decodeBase64Utf8(json.content || "");
+      document.getElementById("jsonEditor").value = decoded;
+      renderItemsFromEditor();
+      setStatus(`GET OK (HTTP ${res.status}) | SHA: ${currentSha.slice(0, 10)}...`);
+    }
+
+    async function publishToGitHub() {
+      saveSettings();
+      const cfg = getConfig();
+      if (!cfg.token) {
+        setStatus("Please enter GitHub Token first.", true);
+        return;
+      }
+      const rawEditor = document.getElementById("jsonEditor").value;
+      try {
+        JSON.parse(rawEditor);
+      } catch (e) {
+        setStatus("Invalid JSON:\n" + e.message, true);
+        return;
+      }
+
+      setStatus(`Publishing PUT to ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file})...`);
+      const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(cfg.file)}`;
+      const body = {
+        message: `update ${cfg.file} from alawiTV admin`,
+        content: encodeBase64Utf8(rawEditor),
+        branch: cfg.branch
+      };
+      if (currentSha) body.sha = currentSha;
+
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: {
+          "Authorization": `Bearer ${cfg.token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+      const text = await res.text();
+      if (!res.ok) {
+        setStatus(`PUT failed (HTTP ${res.status}):\n${text}`, true);
+        return;
+      }
+      const out = JSON.parse(text);
+      currentSha = out.content?.sha || currentSha;
+      setStatus(`PUT OK (HTTP ${res.status}) | Commit: ${(out.commit?.sha || "").slice(0, 10)}`);
+    }
+
+    document.getElementById("jsonEditor").addEventListener("input", renderItemsFromEditor);
+    loadSavedSettings();
+  </script>
+</body>
+</html>
