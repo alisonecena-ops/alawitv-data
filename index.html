@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة تحكم alawiTV</title>
+  <title>لوحة تحكم alawiTV — مصارعة</title>
   <style>
     body {
       font-family: Tahoma, Arial, sans-serif;
@@ -13,7 +13,7 @@
       padding: 16px;
     }
     .box {
-      max-width: 860px;
+      max-width: 900px;
       margin: 0 auto 16px;
       background: #1e293b;
       border: 1px solid #334155;
@@ -41,10 +41,15 @@
       font-size: 14px;
     }
     textarea {
-      min-height: 210px;
+      min-height: 240px;
       font-family: monospace;
       direction: ltr;
       text-align: left;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
     }
     .row {
       display: flex;
@@ -63,6 +68,7 @@
     .btn-save { background: #22c55e; color: #052e16; }
     .btn-load { background: #38bdf8; color: #082f49; }
     .btn-clear { background: #ef4444; color: #fff; }
+    .btn-secondary { background: #475569; color: #fff; }
     .status {
       margin-top: 12px;
       padding: 10px;
@@ -91,6 +97,15 @@
       direction: ltr;
       display: inline-block;
     }
+    .badge {
+      display: inline-block;
+      background: #334155;
+      color: #f8fafc;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      margin-right: 6px;
+    }
   </style>
 </head>
 <body>
@@ -101,7 +116,7 @@
     <input id="tokenInput" type="password" placeholder="github_pat_..." />
 
     <label>المستودع (Owner / Repo)</label>
-    <input id="repoInput" type="text" value="alisonecena-ops/alawitv-data" />
+    <input id="repoInput" type="text" value="alisonecena-ops/alawitv-data" oninput="currentSha = '';" />
 
     <label>الفرع والملف المستهدف</label>
     <div class="row" style="margin-top: 4px;">
@@ -111,7 +126,7 @@
         <option value="main:accounts.json">main:accounts.json</option>
         <option value="main:comments.json">main:comments.json</option>
       </select>
-      <input id="fileInput" type="text" value="main:videos.json" style="flex: 1.5; min-width: 220px;" />
+      <input id="fileInput" type="text" value="main:videos.json" oninput="currentSha = '';" style="flex: 1.5; min-width: 220px;" />
     </div>
 
     <div class="row">
@@ -122,28 +137,87 @@
   </div>
 
   <div class="box">
-    <h3>إضافة عنصر سريع</h3>
-    <label>العنوان (title)</label>
-    <input id="vidTitle" type="text" placeholder="اسم الفيلم أو المسلسل أو العرض" />
+    <h3>إضافة عرض مصارعة (WWE / UFC / AEW)</h3>
 
-    <label>الرابط (url)</label>
-    <input id="vidUrl" type="text" placeholder="https://..." />
+    <div class="grid2">
+      <div>
+        <label>العنوان (title)</label>
+        <input id="vidTitle" type="text" placeholder="مثال: WWE Raw / UFC 300 / AEW Dynamite" />
+      </div>
+      <div>
+        <label>التصنيف (category)</label>
+        <select id="vidCategory">
+          <option value="مصارعة WWE" selected>مصارعة WWE</option>
+          <option value="مصارعة UFC">مصارعة UFC</option>
+          <option value="مصارعة AEW">مصارعة AEW</option>
+          <option value="مصارعة">مصارعة (عام)</option>
+        </select>
+      </div>
+    </div>
 
-    <label>القسم (category)</label>
-    <input id="vidCategory" type="text" value="أفلام" placeholder="أفلام / مسلسلات / مصارعة / قنوات" />
+    <div class="grid2">
+      <div>
+        <label>اللغة / النمط (wrestlingMode)</label>
+        <select id="vidMode">
+          <option value="عربي" selected>عربي</option>
+          <option value="أجنبي">أجنبي</option>
+        </select>
+      </div>
+      <div>
+        <label>ترتيب TOP 10 (اختياري 1-10، أو 0)</label>
+        <input id="vidRank" type="number" min="0" max="10" value="0" />
+      </div>
+    </div>
 
-    <label>رابط الصورة (thumbnailUrl - اختياري)</label>
-    <input id="vidThumb" type="text" placeholder="https://..." />
+    <label>الوصف (description - اختياري)</label>
+    <input id="vidDesc" type="text" placeholder="تفاصيل العرض أو النزال..." />
+
+    <div class="grid2">
+      <div>
+        <label>رابط مباشر أو بث (videoUrl / vidframeUrl)</label>
+        <input id="vidUrl" type="text" placeholder="https://... (.mp4 / .m3u8)" />
+      </div>
+      <div>
+        <label>رابط الصورة (thumbnailUrl - اختياري)</label>
+        <input id="vidThumb" type="text" placeholder="https://..." />
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label>رابط الجزء 1 — 720p (اختياري)</label>
+        <input id="part1_720" type="text" placeholder="https://..." />
+      </div>
+      <div>
+        <label>رابط الجزء 1 — 480p (اختياري)</label>
+        <input id="part1_480" type="text" placeholder="https://..." />
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label>رابط الجزء 2 — 720p (اختياري)</label>
+        <input id="part2_720" type="text" placeholder="https://..." />
+      </div>
+      <div>
+        <label>رابط الجزء 2 — 480p (اختياري)</label>
+        <input id="part2_480" type="text" placeholder="https://..." />
+      </div>
+    </div>
 
     <div class="row">
       <button class="btn-load" onclick="addVideoItem()">إضافة للقائمة</button>
+      <button class="btn-secondary" onclick="formatJsonEditor()">تنسيق JSON</button>
       <button class="btn-save" onclick="publishToGitHub()">نشر وحفظ على GitHub (PUT)</button>
     </div>
 
+    <label style="margin-top: 16px;">بحث في العناصر الحالية</label>
+    <input id="searchItems" type="text" placeholder="ابحث بالعنوان أو WWE / UFC / AEW..." oninput="renderItemsFromEditor()" />
+
     <div id="itemsList"></div>
 
-    <label>محتوى JSON المباشر</label>
-    <textarea id="jsonEditor">{ "videos": [] }</textarea>
+    <label style="margin-top: 16px;">محتوى JSON المباشر</label>
+    <textarea id="jsonEditor">[]</textarea>
   </div>
 
   <script>
@@ -160,13 +234,13 @@
       document.getElementById("fileInput").value = val;
       currentSha = "";
       if (val.endsWith("series.json")) {
-        document.getElementById("jsonEditor").value = JSON.stringify({ series: [] }, null, 2);
+        document.getElementById("jsonEditor").value = "[]";
       } else if (val.endsWith("accounts.json")) {
         document.getElementById("jsonEditor").value = JSON.stringify({ accounts: {} }, null, 2);
       } else if (val.endsWith("comments.json")) {
         document.getElementById("jsonEditor").value = JSON.stringify({ comments: [] }, null, 2);
       } else {
-        document.getElementById("jsonEditor").value = JSON.stringify({ videos: [] }, null, 2);
+        document.getElementById("jsonEditor").value = "[]";
       }
       renderItemsFromEditor();
     }
@@ -240,20 +314,42 @@
       return null;
     }
 
+    function formatJsonEditor() {
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonEditor").value);
+        document.getElementById("jsonEditor").value = JSON.stringify(parsed, null, 2);
+        renderItemsFromEditor();
+        setStatus("Formatted JSON successfully.");
+      } catch (e) {
+        setStatus("Invalid JSON: " + e.message, true);
+      }
+    }
+
     function renderItemsFromEditor() {
       const container = document.getElementById("itemsList");
       container.innerHTML = "";
+      const q = (document.getElementById("searchItems")?.value || "").trim().toLowerCase();
       try {
         const data = JSON.parse(document.getElementById("jsonEditor").value);
         const list = getTargetArray(data);
         if (!list) return;
         list.forEach((item, idx) => {
+          const title = item.title || item.name || `Item #${idx + 1}`;
+          const cat = item.category || "";
+          const mode = item.wrestlingMode || "";
+          const url = item.videoUrl || item.vidframeUrl || item.url || item.link || "";
+          if (q && !(`${title} ${cat} ${mode} ${url}`).toLowerCase().includes(q)) return;
+
           const div = document.createElement("div");
           div.className = "item";
-          const title = item.title || item.name || `Item #${idx + 1}`;
-          const cat = item.category ? ` [${item.category}]` : "";
-          const url = item.videoUrl || item.url || item.link || "";
-          div.innerHTML = `<div><strong>${title}${cat}</strong><br><small>${url}</small></div>`;
+          div.innerHTML = `
+            <div>
+              <strong>${title}</strong>
+              ${cat ? `<span class="badge">${cat}</span>` : ""}
+              ${mode ? `<span class="badge">${mode}</span>` : ""}
+              <br><small>${url || "أجزاء / بدون رابط مباشر"}</small>
+            </div>
+          `;
           const delBtn = document.createElement("button");
           delBtn.className = "btn-clear";
           delBtn.textContent = "حذف";
@@ -279,24 +375,58 @@
 
     function addVideoItem() {
       const title = document.getElementById("vidTitle").value.trim();
+      const category = document.getElementById("vidCategory").value.trim() || "مصارعة WWE";
+      const wrestlingMode = document.getElementById("vidMode").value.trim() || "عربي";
+      const rankNum = parseInt(document.getElementById("vidRank").value, 10);
+      const topRank = (!isNaN(rankNum) && rankNum >= 1 && rankNum <= 10) ? rankNum : 0;
+      const description = document.getElementById("vidDesc").value.trim();
       const url = document.getElementById("vidUrl").value.trim();
-      const category = document.getElementById("vidCategory").value.trim() || "أفلام";
       const thumbnailUrl = document.getElementById("vidThumb").value.trim();
 
-      if (!title && !url) {
-        setStatus("Enter a title or URL first.", true);
+      const p1_720 = document.getElementById("part1_720").value.trim();
+      const p1_480 = document.getElementById("part1_480").value.trim();
+      const p2_720 = document.getElementById("part2_720").value.trim();
+      const p2_480 = document.getElementById("part2_480").value.trim();
+
+      const dailymotionParts = [];
+      if (p1_720 || p1_480) {
+        dailymotionParts.push({
+          number: 1,
+          title: "الجزء 1",
+          url720: p1_720,
+          url480: p1_480
+        });
+      }
+      if (p2_720 || p2_480) {
+        dailymotionParts.push({
+          number: 2,
+          title: "الجزء 2",
+          url720: p2_720,
+          url480: p2_480
+        });
+      }
+
+      const firstPartUrl = dailymotionParts[0]?.url720 || dailymotionParts[0]?.url480 || "";
+      const finalVideoUrl = url || firstPartUrl;
+
+      if (!title && !finalVideoUrl) {
+        setStatus("Enter a title or stream/part URL first.", true);
         return;
       }
 
       try {
         let data = JSON.parse(document.getElementById("jsonEditor").value);
         const newObj = {
-          id: "v_" + Date.now(),
-          title,
-          url,
-          videoUrl: url,
+          id: "wrest_" + Date.now(),
+          title: title || "عرض مصارعة",
+          description,
+          videoUrl: finalVideoUrl,
+          vidframeUrl: url,
           thumbnailUrl,
-          category
+          category,
+          wrestlingMode,
+          topRank,
+          dailymotionParts
         };
 
         if (Array.isArray(data)) {
@@ -309,14 +439,28 @@
         }
 
         document.getElementById("jsonEditor").value = JSON.stringify(data, null, 2);
-        document.getElementById("vidTitle").value = "";
-        document.getElementById("vidUrl").value = "";
-        document.getElementById("vidThumb").value = "";
+        ["vidTitle", "vidDesc", "vidUrl", "vidThumb", "part1_720", "part1_480", "part2_720", "part2_480"].forEach(id => {
+          document.getElementById(id).value = "";
+        });
+        document.getElementById("vidRank").value = "0";
         renderItemsFromEditor();
-        setStatus("Added locally. Click 'نشر وحفظ على GitHub (PUT)' to push.");
+        setStatus("Added wrestling item locally. Click 'نشر وحفظ على GitHub (PUT)' to publish.");
       } catch (e) {
         setStatus("JSON parse error: " + e.message, true);
       }
+    }
+
+    async function fetchLatestSha(cfg) {
+      const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(cfg.file)}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
+      const res = await fetch(url, {
+        headers: {
+          "Authorization": `Bearer ${cfg.token}`,
+          "Accept": "application/vnd.github+json"
+        }
+      });
+      if (!res.ok) return "";
+      const json = await res.json();
+      return json.sha || "";
     }
 
     async function saveSettingsAndLoad() {
@@ -361,6 +505,10 @@
       } catch (e) {
         setStatus("Invalid JSON:\n" + e.message, true);
         return;
+      }
+
+      if (!currentSha) {
+        currentSha = await fetchLatestSha(cfg);
       }
 
       setStatus(`Publishing PUT to ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file})...`);
