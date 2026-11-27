@@ -43,23 +43,27 @@
   },
   {
     "id": "aew_1",
-    "title": "عرض AEW Dynamite - أجزاء العرض",
+    "title": "AEW",
     "description": "عرض مصارعة AEW الأسبوعي",
+    "videoUrl": "https://example.com/aew-p1-720.mp4",
+    "thumbnailUrl": "",
     "category": "مصارعة AEW",
     "wrestlingMode": "عربي",
     "topRank": 3,
-    "thumbnailUrl": "https://images.unsplash.com/photo-1544698310-74ea9d1c8258?w=600&q=80",
     "dailymotionParts": [
       {
         "number": 1,
         "title": "الجزء 1",
+        "url": "https://example.com/aew-p1-720.mp4",
         "url720": "https://example.com/aew-p1-720.mp4",
         "url480": "https://example.com/aew-p1-480.mp4"
       },
       {
         "number": 2,
         "title": "الجزء 2",
-        "url720": "https://example.com/aew-p2-720.mp4"
+        "url": "https://example.com/aew-p2-720.mp4",
+        "url720": "https://example.com/aew-p2-720.mp4",
+        "url480": ""
       }
     ]
   }
