@@ -757,11 +757,14 @@
     }
 
     async function fetchRemoteFileState(cfg) {
-      const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(cfg.file)}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
+      const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(cfg.file)}?ref=${encodeURIComponent(cfg.branch)}&nocache=${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const res = await fetch(url, {
+        cache: "no-store",
         headers: {
           "Authorization": `Bearer ${cfg.token}`,
-          "Accept": "application/vnd.github+json"
+          "Accept": "application/vnd.github+json",
+          "Cache-Control": "no-cache, no-store, must-revalidate",
+          "Pragma": "no-cache"
         }
       });
       if (res.status === 404) {
@@ -805,7 +808,7 @@
       }
     }
 
-    async function pushContentToGitHub(cfg, rawEditor) {
+    async function pushContentToGitHub(cfg, rawEditor, allowRetryOn409 = true) {
       const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(cfg.file)}`;
       const body = {
         message: `update ${cfg.file} from alawiTV admin`,
@@ -816,14 +819,23 @@
 
       const res = await fetch(url, {
         method: "PUT",
+        cache: "no-store",
         headers: {
           "Authorization": `Bearer ${cfg.token}`,
           "Accept": "application/vnd.github+json",
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "Cache-Control": "no-cache"
         },
         body: JSON.stringify(body)
       });
       const text = await res.text();
+
+      if (res.status === 409 && allowRetryOn409) {
+        const latest = await fetchRemoteFileState(cfg);
+        currentSha = latest.sha;
+        return await pushContentToGitHub(cfg, rawEditor, false);
+      }
+
       if (!res.ok) {
         throw new Error(`PUT failed (HTTP ${res.status}):\n${text}`);
       }
