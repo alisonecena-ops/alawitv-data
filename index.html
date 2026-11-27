@@ -1,72 +1,72 @@
-    async function fetchRemoteFileState(cfg) {
-      const cleanFile = encodeURIComponent(cfg.file.trim());
-      const cleanBranch = encodeURIComponent(cfg.branch.trim());
-      const url = `https://api.github.com/repos/${cfg.owner.trim()}/${cfg.repo.trim()}/contents/${cleanFile}?ref=${cleanBranch}&t=${Date.now()}`;
+async function fetchRemoteFileState(cfg) {
+  const cleanFile = encodeURIComponent(cfg.file.trim());
+  const cleanBranch = encodeURIComponent(cfg.branch.trim());
+  const url = `https://api.github.com/repos/${cfg.owner.trim()}/${cfg.repo.trim()}/contents/${cleanFile}?ref=${cleanBranch}&t=${Date.now()}`;
 
-      let res;
-      try {
-        res = await fetch(url, {
-          headers: {
-            "Authorization": `Bearer ${cfg.token}`,
-            "Accept": "application/vnd.github+json"
-          }
-        });
-      } catch (netErr) {
-        throw new Error(`Network / Failed to fetch (GET): ${netErr.message || netErr}`);
+  let res;
+  try {
+    res = await fetch(url, {
+      headers: {
+        "Authorization": `Bearer ${cfg.token}`,
+        "Accept": "application/vnd.github+json"
       }
+    });
+  } catch (netErr) {
+    throw new Error(`Network / Failed to fetch (GET): ${netErr.message || netErr}`);
+  }
 
-      if (res.status === 404) {
-        return { exists: false, sha: "", content: "" };
-      }
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`GET failed (HTTP ${res.status}): ${errText}`);
-      }
-      const json = await res.json();
-      return {
-        exists: true,
-        sha: json.sha || "",
-        content: decodeBase64Utf8(json.content || "")
-      };
-    }
+  if (res.status === 404) {
+    return { exists: false, sha: "", content: "" };
+  }
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`GET failed (HTTP ${res.status}): ${errText}`);
+  }
+  const json = await res.json();
+  return {
+    exists: true,
+    sha: json.sha || "",
+    content: decodeBase64Utf8(json.content || "")
+  };
+}
 
-    async function pushContentToGitHub(cfg, rawEditor, allowRetryOn409 = true) {
-      const cleanFile = encodeURIComponent(cfg.file.trim());
-      const url = `https://api.github.com/repos/${cfg.owner.trim()}/${cfg.repo.trim()}/contents/${cleanFile}`;
-      const body = {
-        message: `update ${cfg.file.trim()} from alawiTV admin`,
-        content: encodeBase64Utf8(rawEditor),
-        branch: cfg.branch.trim()
-      };
-      if (currentSha) body.sha = currentSha;
+async function pushContentToGitHub(cfg, rawEditor, allowRetryOn409 = true) {
+  const cleanFile = encodeURIComponent(cfg.file.trim());
+  const url = `https://api.github.com/repos/${cfg.owner.trim()}/${cfg.repo.trim()}/contents/${cleanFile}`;
+  const body = {
+    message: `update ${cfg.file.trim()} from alawiTV admin`,
+    content: encodeBase64Utf8(rawEditor),
+    branch: cfg.branch.trim()
+  };
+  if (currentSha) body.sha = currentSha;
 
-      let res;
-      try {
-        res = await fetch(url, {
-          method: "PUT",
-          headers: {
-            "Authorization": `Bearer ${cfg.token}`,
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(body)
-        });
-      } catch (netErr) {
-        throw new Error(`Network / Failed to fetch (PUT): ${netErr.message || netErr}`);
-      }
+  let res;
+  try {
+    res = await fetch(url, {
+      method: "PUT",
+      headers: {
+        "Authorization": `Bearer ${cfg.token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+  } catch (netErr) {
+    throw new Error(`Network / Failed to fetch (PUT): ${netErr.message || netErr}`);
+  }
 
-      const text = await res.text();
+  const text = await res.text();
 
-      if (res.status === 409 && allowRetryOn409) {
-        const latest = await fetchRemoteFileState(cfg);
-        currentSha = latest.sha;
-        return await pushContentToGitHub(cfg, rawEditor, false);
-      }
+  if (res.status === 409 && allowRetryOn409) {
+    const latest = await fetchRemoteFileState(cfg);
+    currentSha = latest.sha;
+    return await pushContentToGitHub(cfg, rawEditor, false);
+  }
 
-      if (!res.ok) {
-        throw new Error(`PUT failed (HTTP ${res.status}):\n${text}`);
-      }
-      const out = JSON.parse(text);
-      currentSha = out.content?.sha || currentSha;
-      return out;
-    }
+  if (!res.ok) {
+    throw new Error(`PUT failed (HTTP ${res.status}):\n${text}`);
+  }
+  const out = JSON.parse(text);
+  currentSha = out.content?.sha || currentSha;
+  return out;
+}
