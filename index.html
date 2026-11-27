@@ -1,13 +1,20 @@
 async function fetchRemoteFileState(cfg) {
-  const cleanFile = encodeURIComponent(cfg.file.trim());
-  const cleanBranch = encodeURIComponent(cfg.branch.trim());
-  const url = `https://api.github.com/repos/${cfg.owner.trim()}/${cfg.repo.trim()}/contents/${cleanFile}?ref=${cleanBranch}&t=${Date.now()}`;
+  const token = (cfg.token || "").trim();
+  const owner = (cfg.owner || "").trim();
+  const repo = (cfg.repo || "").trim();
+  const cleanFile = encodeURIComponent((cfg.file || "").trim());
+  const cleanBranch = encodeURIComponent((cfg.branch || "main").trim());
+
+  if (!token) throw new Error("GitHub Token is empty.");
+  if (!owner || !repo) throw new Error("Owner/Repo is invalid.");
+
+  const url = `https://api.github.com/repos/${owner}/${repo}/contents/${cleanFile}?ref=${cleanBranch}&t=${Date.now()}`;
 
   let res;
   try {
     res = await fetch(url, {
       headers: {
-        "Authorization": `Bearer ${cfg.token}`,
+        "Authorization": `Bearer ${token}`,
         "Accept": "application/vnd.github+json"
       }
     });
@@ -22,6 +29,7 @@ async function fetchRemoteFileState(cfg) {
     const errText = await res.text();
     throw new Error(`GET failed (HTTP ${res.status}): ${errText}`);
   }
+
   const json = await res.json();
   return {
     exists: true,
@@ -31,12 +39,21 @@ async function fetchRemoteFileState(cfg) {
 }
 
 async function pushContentToGitHub(cfg, rawEditor, allowRetryOn409 = true) {
-  const cleanFile = encodeURIComponent(cfg.file.trim());
-  const url = `https://api.github.com/repos/${cfg.owner.trim()}/${cfg.repo.trim()}/contents/${cleanFile}`;
+  const token = (cfg.token || "").trim();
+  const owner = (cfg.owner || "").trim();
+  const repo = (cfg.repo || "").trim();
+  const fileName = (cfg.file || "").trim();
+  const branchName = (cfg.branch || "main").trim();
+  const cleanFile = encodeURIComponent(fileName);
+
+  if (!token) throw new Error("GitHub Token is empty.");
+  if (!owner || !repo || !fileName) throw new Error("Repository or file name is missing.");
+
+  const url = `https://api.github.com/repos/${owner}/${repo}/contents/${cleanFile}`;
   const body = {
-    message: `update ${cfg.file.trim()} from alawiTV admin`,
+    message: `update ${fileName} from alawiTV admin`,
     content: encodeBase64Utf8(rawEditor),
-    branch: cfg.branch.trim()
+    branch: branchName
   };
   if (currentSha) body.sha = currentSha;
 
@@ -45,7 +62,7 @@ async function pushContentToGitHub(cfg, rawEditor, allowRetryOn409 = true) {
     res = await fetch(url, {
       method: "PUT",
       headers: {
-        "Authorization": `Bearer ${cfg.token}`,
+        "Authorization": `Bearer ${token}`,
         "Accept": "application/vnd.github+json",
         "Content-Type": "application/json"
       },
@@ -58,14 +75,15 @@ async function pushContentToGitHub(cfg, rawEditor, allowRetryOn409 = true) {
   const text = await res.text();
 
   if (res.status === 409 && allowRetryOn409) {
-    const latest = await fetchRemoteFileState(cfg);
+    const latest = await fetchRemoteFileState({ ...cfg, token, owner, repo, file: fileName, branch: branchName });
     currentSha = latest.sha;
-    return await pushContentToGitHub(cfg, rawEditor, false);
+    return await pushContentToGitHub({ ...cfg, token, owner, repo, file: fileName, branch: branchName }, rawEditor, false);
   }
 
   if (!res.ok) {
     throw new Error(`PUT failed (HTTP ${res.status}):\n${text}`);
   }
+
   const out = JSON.parse(text);
   currentSha = out.content?.sha || currentSha;
   return out;
