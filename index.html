@@ -13,14 +13,14 @@
       padding: 16px;
     }
     .box {
-      max-width: 900px;
+      max-width: 920px;
       margin: 0 auto 16px;
       background: #1e293b;
       border: 1px solid #334155;
       border-radius: 12px;
       padding: 16px;
     }
-    h2, h3 {
+    h2, h3, h4 {
       margin-top: 0;
       color: #38bdf8;
     }
@@ -41,7 +41,7 @@
       font-size: 14px;
     }
     textarea {
-      min-height: 240px;
+      min-height: 220px;
       font-family: monospace;
       direction: ltr;
       text-align: left;
@@ -58,15 +58,16 @@
       margin-top: 12px;
     }
     button {
-      padding: 10px 16px;
+      padding: 10px 15px;
       border: 0;
       border-radius: 8px;
       cursor: pointer;
       font-weight: bold;
-      font-size: 14px;
+      font-size: 13.5px;
     }
     .btn-save { background: #22c55e; color: #052e16; }
     .btn-load { background: #38bdf8; color: #082f49; }
+    .btn-edit { background: #eab308; color: #1e293b; }
     .btn-clear { background: #ef4444; color: #fff; }
     .btn-secondary { background: #475569; color: #fff; }
     .status {
@@ -90,6 +91,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .item small {
       color: #94a3b8;
@@ -105,6 +107,39 @@
       border-radius: 6px;
       font-size: 11px;
       margin-right: 6px;
+    }
+    .srv-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .img-preview-box {
+      margin-top: 10px;
+      background: #0f172a;
+      border: 1px dashed #475569;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .img-preview-box img {
+      width: 84px;
+      height: 62px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #1e293b;
+      display: none;
+    }
+    .edit-panel {
+      margin-top: 16px;
+      background: #0b1324;
+      border: 1px solid #eab308;
+      border-radius: 12px;
+      padding: 14px;
+      display: none;
     }
   </style>
 </head>
@@ -131,6 +166,7 @@
 
     <div class="row">
       <button class="btn-load" onclick="saveSettingsAndLoad()">حفظ وجلب الملف</button>
+      <button class="btn-save" onclick="syncAndPublishToGitHub()">تحديث من GitHub ونشر (PUT)</button>
       <button class="btn-clear" onclick="clearToken()">مسح التوكن</button>
     </div>
     <div id="statusBox" class="status">Status: Ready. Enter token and click "حفظ وجلب الملف".</div>
@@ -172,51 +208,100 @@
     <label>الوصف (description - اختياري)</label>
     <input id="vidDesc" type="text" placeholder="تفاصيل العرض أو النزال..." />
 
-    <div class="grid2">
-      <div>
-        <label>رابط مباشر أو بث (videoUrl / vidframeUrl)</label>
-        <input id="vidUrl" type="text" placeholder="https://... (.mp4 / .m3u8)" />
-      </div>
-      <div>
-        <label>رابط الصورة (thumbnailUrl - اختياري)</label>
-        <input id="vidThumb" type="text" placeholder="https://..." />
-      </div>
+    <label>رابط الصورة (thumbnailUrl — يدعم jpg, png, webp, gif, avif, bmp, svg وكل الروابط)</label>
+    <input id="vidThumb" type="text" placeholder="https://.../poster.webp أو .jpg أو .png" oninput="previewImageUrl(this.value, 'addImgPrev', 'addImgInfo')" />
+    <div class="img-preview-box">
+      <img id="addImgPrev" alt="معاينة الصورة" />
+      <small id="addImgInfo" style="color:#94a3b8;">أدخل رابط صورة لمعاينته وفحص صيغته.</small>
     </div>
 
-    <div class="grid2">
-      <div>
-        <label>رابط الجزء 1 — 720p (اختياري)</label>
-        <input id="part1_720" type="text" placeholder="https://..." />
-      </div>
-      <div>
-        <label>رابط الجزء 1 — 480p (اختياري)</label>
-        <input id="part1_480" type="text" placeholder="https://..." />
-      </div>
-    </div>
+    <label style="margin-top: 14px;">كم سيرفر تريد؟ (1 إلى 5)</label>
+    <select id="serverCountSelect" onchange="renderServerInputs('serversContainer', this.value)">
+      <option value="1">1 سيرفر</option>
+      <option value="2" selected>2 سيرفر</option>
+      <option value="3">3 سيرفرات</option>
+      <option value="4">4 سيرفرات</option>
+      <option value="5">5 سيرفرات</option>
+    </select>
 
-    <div class="grid2">
-      <div>
-        <label>رابط الجزء 2 — 720p (اختياري)</label>
-        <input id="part2_720" type="text" placeholder="https://..." />
-      </div>
-      <div>
-        <label>رابط الجزء 2 — 480p (اختياري)</label>
-        <input id="part2_480" type="text" placeholder="https://..." />
-      </div>
-    </div>
+    <div id="serversContainer"></div>
 
     <div class="row">
       <button class="btn-load" onclick="addVideoItem()">إضافة للقائمة</button>
       <button class="btn-secondary" onclick="formatJsonEditor()">تنسيق JSON</button>
       <button class="btn-save" onclick="publishToGitHub()">نشر وحفظ على GitHub (PUT)</button>
+      <button class="btn-save" onclick="syncAndPublishToGitHub()">تحديث من GitHub ونشر (PUT)</button>
     </div>
 
-    <label style="margin-top: 16px;">بحث في العناصر الحالية</label>
+    <label style="margin-top: 18px;">بحث في العناصر الحالية</label>
     <input id="searchItems" type="text" placeholder="ابحث بالعنوان أو WWE / UFC / AEW..." oninput="renderItemsFromEditor()" />
 
     <div id="itemsList"></div>
 
-    <label style="margin-top: 16px;">محتوى JSON المباشر</label>
+    <!-- قسم التعديل أسفل العناصر -->
+    <div id="editPanel" class="edit-panel">
+      <h4>تعديل العنصر المحدد: <span id="editingItemTitleLabel"></span></h4>
+      <input type="hidden" id="editIndex" />
+
+      <div class="grid2">
+        <div>
+          <label>العنوان (title)</label>
+          <input id="editTitle" type="text" />
+        </div>
+        <div>
+          <label>التصنيف (category)</label>
+          <select id="editCategory">
+            <option value="مصارعة WWE">مصارعة WWE</option>
+            <option value="مصارعة UFC">مصارعة UFC</option>
+            <option value="مصارعة AEW">مصارعة AEW</option>
+            <option value="مصارعة">مصارعة (عام)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>اللغة / النمط (wrestlingMode)</label>
+          <select id="editMode">
+            <option value="عربي">عربي</option>
+            <option value="أجنبي">أجنبي</option>
+          </select>
+        </div>
+        <div>
+          <label>ترتيب TOP 10 (1-10 أو 0)</label>
+          <input id="editRank" type="number" min="0" max="10" />
+        </div>
+      </div>
+
+      <label>الوصف (description)</label>
+      <input id="editDesc" type="text" />
+
+      <label>رابط الصورة (thumbnailUrl — كل الصيغ)</label>
+      <input id="editThumb" type="text" oninput="previewImageUrl(this.value, 'editImgPrev', 'editImgInfo')" />
+      <div class="img-preview-box">
+        <img id="editImgPrev" alt="معاينة التعديل" />
+        <small id="editImgInfo" style="color:#94a3b8;">معاينة رابط الصورة المعدّل.</small>
+      </div>
+
+      <label style="margin-top: 12px;">عدد السيرفرات (1 إلى 5)</label>
+      <select id="editServerCountSelect" onchange="renderServerInputs('editServersContainer', this.value)">
+        <option value="1">1 سيرفر</option>
+        <option value="2">2 سيرفر</option>
+        <option value="3">3 سيرفرات</option>
+        <option value="4">4 سيرفرات</option>
+        <option value="5">5 سيرفرات</option>
+      </select>
+
+      <div id="editServersContainer"></div>
+
+      <div class="row">
+        <button class="btn-save" onclick="saveEditedItem()">حفظ التعديل في القائمة</button>
+        <button class="btn-save" onclick="saveEditAndPublish()">حفظ التعديل ونشر على GitHub</button>
+        <button class="btn-secondary" onclick="cancelEditItem()">إلغاء التعديل</button>
+      </div>
+    </div>
+
+    <label style="margin-top: 18px;">محتوى JSON المباشر</label>
     <textarea id="jsonEditor">[]</textarea>
   </div>
 
@@ -229,10 +314,125 @@
       el.textContent = msg;
     }
 
+    function normalizeImageUrl(raw) {
+      const s = (raw || "").replace(/[\u200E\u200F\u200B-\u200D\uFEFF]/g, "").trim();
+      if (!s || s.toLowerCase() === "null") return "";
+      const low = s.toLowerCase();
+      const iS = low.indexOf("https://");
+      if (iS >= 0) return "https://" + s.substring(iS + 8).trim();
+      const iH = low.indexOf("http://");
+      if (iH >= 0) return "http://" + s.substring(iH + 7).trim();
+      return s;
+    }
+
+    function detectImageFormat(url) {
+      const clean = normalizeImageUrl(url);
+      if (!clean) return "";
+      const pathOnly = clean.split("?")[0].split("#")[0].toLowerCase();
+      const ext = pathOnly.includes(".") ? pathOnly.split(".").pop() : "";
+      const known = ["jpg", "jpeg", "png", "webp", "gif", "avif", "bmp", "svg", "heic", "heif"];
+      return known.includes(ext) ? ext.toUpperCase() : "رابط عام / غير محدد الامتداد";
+    }
+
+    function previewImageUrl(rawUrl, imgId, infoId) {
+      const img = document.getElementById(imgId);
+      const info = document.getElementById(infoId);
+      const clean = normalizeImageUrl(rawUrl);
+      if (!clean) {
+        img.style.display = "none";
+        img.removeAttribute("src");
+        info.textContent = "لا يوجد رابط صورة (سيستخدم التطبيق صورة افتراضية للمصارعة إذا وُجد رابط تشغيل).";
+        return;
+      }
+      const fmt = detectImageFormat(clean);
+      info.textContent = `الصيغة: ${fmt} | ${clean}`;
+      img.style.display = "block";
+      img.onload = () => {
+        info.textContent = `✅ تم تحميل الصورة (${fmt}) — ${img.naturalWidth}×${img.naturalHeight}`;
+      };
+      img.onerror = () => {
+        info.textContent = `⚠️ تعذر معاينة الصورة في المتصفح (${fmt}) — قد يظل الرابط صالحاً داخل التطبيق حسب السيرفر.`;
+      };
+      img.src = clean;
+    }
+
+    function renderServerInputs(containerId, countVal, existingParts = []) {
+      const container = document.getElementById(containerId);
+      const count = Math.min(5, Math.max(1, parseInt(countVal, 10) || 1));
+      container.innerHTML = "";
+
+      for (let i = 1; i <= count; i++) {
+        const part = existingParts[i - 1] || {};
+        const card = document.createElement("div");
+        card.className = "srv-card";
+        card.innerHTML = `
+          <strong>سيرفر ${i}</strong>
+          <div class="grid2" style="margin-top: 6px;">
+            <div>
+              <label style="margin-top: 2px;">اسم السيرفر (اختياري)</label>
+              <input type="text" class="srv-label" data-srv="${i}" value="${escapeAttr(part.title || `سيرفر ${i}`)}" placeholder="سيرفر ${i}" />
+            </div>
+            <div>
+              <label style="margin-top: 2px;">رابط السيرفر الرئيسي (مطلوب لهذا السيرفر)</label>
+              <input type="text" class="srv-main" data-srv="${i}" value="${escapeAttr(part.url720 || part.url || part.url480 || "")}" placeholder="https://..." />
+            </div>
+          </div>
+          <div class="grid2" style="margin-top: 6px;">
+            <div>
+              <label style="margin-top: 2px;">رابط 720p (اختياري)</label>
+              <input type="text" class="srv-720" data-srv="${i}" value="${escapeAttr(part.url720 || "")}" placeholder="https://... (720p)" />
+            </div>
+            <div>
+              <label style="margin-top: 2px;">رابط 480p (اختياري)</label>
+              <input type="text" class="srv-480" data-srv="${i}" value="${escapeAttr(part.url480 || "")}" placeholder="https://... (480p)" />
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+    }
+
+    function escapeAttr(val) {
+      return String(val || "").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function collectServersFromContainer(containerId, countVal) {
+      const container = document.getElementById(containerId);
+      const count = Math.min(5, Math.max(1, parseInt(countVal, 10) || 1));
+      const parts = [];
+
+      for (let i = 1; i <= count; i++) {
+        const lblEl = container.querySelector(`.srv-label[data-srv="${i}"]`);
+        const mainEl = container.querySelector(`.srv-main[data-srv="${i}"]`);
+        const u720El = container.querySelector(`.srv-720[data-srv="${i}"]`);
+        const u480El = container.querySelector(`.srv-480[data-srv="${i}"]`);
+
+        const title = (lblEl?.value || `سيرفر ${i}`).trim() || `سيرفر ${i}`;
+        const mainUrl = normalizeImageUrl(mainEl?.value || "");
+        const url720 = normalizeImageUrl(u720El?.value || "") || mainUrl;
+        const url480 = normalizeImageUrl(u480El?.value || "");
+
+        if (!mainUrl && !url720 && !url480) {
+          return { error: `يرجى إدخال رابط لـ (${title}) لأن عدد السيرفرات المحدد ${count}.` };
+        }
+
+        parts.push({
+          number: i,
+          title,
+          url: url720 || url480,
+          url720,
+          url480
+        });
+      }
+
+      return { parts };
+    }
+
     function applyPresetFile() {
       const val = document.getElementById("presetFileSelect").value;
       document.getElementById("fileInput").value = val;
       currentSha = "";
+      cancelEditItem();
       if (val.endsWith("series.json")) {
         document.getElementById("jsonEditor").value = "[]";
       } else if (val.endsWith("accounts.json")) {
@@ -284,6 +484,7 @@
           }
         }
       }
+      renderServerInputs("serversContainer", document.getElementById("serverCountSelect").value);
       renderItemsFromEditor();
     }
 
@@ -337,7 +538,8 @@
           const title = item.title || item.name || `Item #${idx + 1}`;
           const cat = item.category || "";
           const mode = item.wrestlingMode || "";
-          const url = item.videoUrl || item.vidframeUrl || item.url || item.link || "";
+          const srvCount = Array.isArray(item.dailymotionParts) ? item.dailymotionParts.length : 0;
+          const url = item.videoUrl || item.url || item.link || "";
           if (q && !(`${title} ${cat} ${mode} ${url}`).toLowerCase().includes(q)) return;
 
           const div = document.createElement("div");
@@ -347,17 +549,136 @@
               <strong>${title}</strong>
               ${cat ? `<span class="badge">${cat}</span>` : ""}
               ${mode ? `<span class="badge">${mode}</span>` : ""}
-              <br><small>${url || "أجزاء / بدون رابط مباشر"}</small>
+              ${srvCount > 0 ? `<span class="badge">${srvCount} سيرفر</span>` : ""}
+              <br><small>${url || "بدون رابط"}</small>
             </div>
           `;
+
+          const actions = document.createElement("div");
+          actions.style.display = "flex";
+          actions.style.gap = "6px";
+
+          const editBtn = document.createElement("button");
+          editBtn.className = "btn-edit";
+          editBtn.textContent = "تعديل";
+          editBtn.onclick = () => startEditItem(idx);
+
           const delBtn = document.createElement("button");
           delBtn.className = "btn-clear";
           delBtn.textContent = "حذف";
           delBtn.onclick = () => removeItem(idx);
-          div.appendChild(delBtn);
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+          div.appendChild(actions);
           container.appendChild(div);
         });
       } catch (_) {}
+    }
+
+    function startEditItem(index) {
+      try {
+        const data = JSON.parse(document.getElementById("jsonEditor").value);
+        const list = getTargetArray(data);
+        if (!list || !list[index]) return;
+        const item = list[index];
+
+        document.getElementById("editIndex").value = String(index);
+        document.getElementById("editingItemTitleLabel").textContent = item.title || `#${index + 1}`;
+        document.getElementById("editTitle").value = item.title || "";
+        document.getElementById("editCategory").value = item.category || "مصارعة WWE";
+        document.getElementById("editMode").value = item.wrestlingMode || "عربي";
+        document.getElementById("editRank").value = String(item.topRank || 0);
+        document.getElementById("editDesc").value = item.description || "";
+        document.getElementById("editThumb").value = item.thumbnailUrl || "";
+        previewImageUrl(item.thumbnailUrl || "", "editImgPrev", "editImgInfo");
+
+        const existingParts = Array.isArray(item.dailymotionParts) && item.dailymotionParts.length > 0
+          ? item.dailymotionParts
+          : [{ number: 1, title: "سيرفر 1", url: item.videoUrl || "", url720: item.videoUrl || "", url480: "" }];
+
+        const srvCount = Math.min(5, Math.max(1, existingParts.length));
+        document.getElementById("editServerCountSelect").value = String(srvCount);
+        renderServerInputs("editServersContainer", srvCount, existingParts);
+
+        const panel = document.getElementById("editPanel");
+        panel.style.display = "block";
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } catch (e) {
+        setStatus("Edit error: " + e.message, true);
+      }
+    }
+
+    function cancelEditItem() {
+      document.getElementById("editPanel").style.display = "none";
+      document.getElementById("editIndex").value = "";
+      document.getElementById("editServersContainer").innerHTML = "";
+    }
+
+    function applyEditToList(publishAfter = false) {
+      const idx = parseInt(document.getElementById("editIndex").value, 10);
+      if (isNaN(idx)) return;
+
+      const title = document.getElementById("editTitle").value.trim();
+      const category = document.getElementById("editCategory").value.trim() || "مصارعة WWE";
+      const wrestlingMode = document.getElementById("editMode").value.trim() || "عربي";
+      const rankNum = parseInt(document.getElementById("editRank").value, 10);
+      const topRank = (!isNaN(rankNum) && rankNum >= 1 && rankNum <= 10) ? rankNum : 0;
+      const description = document.getElementById("editDesc").value.trim();
+      const thumbnailUrl = normalizeImageUrl(document.getElementById("editThumb").value);
+      const srvCountVal = document.getElementById("editServerCountSelect").value;
+
+      const collected = collectServersFromContainer("editServersContainer", srvCountVal);
+      if (collected.error) {
+        setStatus(collected.error, true);
+        return;
+      }
+
+      const dailymotionParts = collected.parts;
+      const firstUrl = dailymotionParts[0]?.url720 || dailymotionParts[0]?.url480 || "";
+
+      if (!title && !firstUrl) {
+        setStatus("Enter a title or server URL.", true);
+        return;
+      }
+
+      try {
+        const data = JSON.parse(document.getElementById("jsonEditor").value);
+        const list = getTargetArray(data);
+        if (!list || !list[idx]) return;
+
+        const old = list[idx];
+        list[idx] = {
+          id: old.id || ("wrest_" + Date.now()),
+          title: title || "عرض مصارعة",
+          description,
+          videoUrl: firstUrl,
+          thumbnailUrl,
+          category,
+          wrestlingMode,
+          topRank,
+          dailymotionParts
+        };
+
+        document.getElementById("jsonEditor").value = JSON.stringify(data, null, 2);
+        renderItemsFromEditor();
+        cancelEditItem();
+        setStatus(`Updated item #${idx + 1} locally.`);
+
+        if (publishAfter) {
+          syncAndPublishToGitHub();
+        }
+      } catch (e) {
+        setStatus("JSON error: " + e.message, true);
+      }
+    }
+
+    function saveEditedItem() {
+      applyEditToList(false);
+    }
+
+    function saveEditAndPublish() {
+      applyEditToList(true);
     }
 
     function removeItem(index) {
@@ -367,6 +688,7 @@
         if (!list) return;
         list.splice(index, 1);
         document.getElementById("jsonEditor").value = JSON.stringify(data, null, 2);
+        cancelEditItem();
         renderItemsFromEditor();
       } catch (e) {
         setStatus("JSON error: " + e.message, true);
@@ -380,37 +702,20 @@
       const rankNum = parseInt(document.getElementById("vidRank").value, 10);
       const topRank = (!isNaN(rankNum) && rankNum >= 1 && rankNum <= 10) ? rankNum : 0;
       const description = document.getElementById("vidDesc").value.trim();
-      const url = document.getElementById("vidUrl").value.trim();
-      const thumbnailUrl = document.getElementById("vidThumb").value.trim();
+      const thumbnailUrl = normalizeImageUrl(document.getElementById("vidThumb").value);
+      const srvCountVal = document.getElementById("serverCountSelect").value;
 
-      const p1_720 = document.getElementById("part1_720").value.trim();
-      const p1_480 = document.getElementById("part1_480").value.trim();
-      const p2_720 = document.getElementById("part2_720").value.trim();
-      const p2_480 = document.getElementById("part2_480").value.trim();
-
-      const dailymotionParts = [];
-      if (p1_720 || p1_480) {
-        dailymotionParts.push({
-          number: 1,
-          title: "الجزء 1",
-          url720: p1_720,
-          url480: p1_480
-        });
-      }
-      if (p2_720 || p2_480) {
-        dailymotionParts.push({
-          number: 2,
-          title: "الجزء 2",
-          url720: p2_720,
-          url480: p2_480
-        });
+      const collected = collectServersFromContainer("serversContainer", srvCountVal);
+      if (collected.error) {
+        setStatus(collected.error, true);
+        return;
       }
 
+      const dailymotionParts = collected.parts;
       const firstPartUrl = dailymotionParts[0]?.url720 || dailymotionParts[0]?.url480 || "";
-      const finalVideoUrl = url || firstPartUrl;
 
-      if (!title && !finalVideoUrl) {
-        setStatus("Enter a title or stream/part URL first.", true);
+      if (!title && !firstPartUrl) {
+        setStatus("Enter a title or server URL first.", true);
         return;
       }
 
@@ -420,8 +725,7 @@
           id: "wrest_" + Date.now(),
           title: title || "عرض مصارعة",
           description,
-          videoUrl: finalVideoUrl,
-          vidframeUrl: url,
+          videoUrl: firstPartUrl,
           thumbnailUrl,
           category,
           wrestlingMode,
@@ -439,18 +743,20 @@
         }
 
         document.getElementById("jsonEditor").value = JSON.stringify(data, null, 2);
-        ["vidTitle", "vidDesc", "vidUrl", "vidThumb", "part1_720", "part1_480", "part2_720", "part2_480"].forEach(id => {
+        ["vidTitle", "vidDesc", "vidThumb"].forEach(id => {
           document.getElementById(id).value = "";
         });
         document.getElementById("vidRank").value = "0";
+        previewImageUrl("", "addImgPrev", "addImgInfo");
+        renderServerInputs("serversContainer", document.getElementById("serverCountSelect").value);
         renderItemsFromEditor();
-        setStatus("Added wrestling item locally. Click 'نشر وحفظ على GitHub (PUT)' to publish.");
+        setStatus("Added wrestling item with servers locally. Click PUT to publish.");
       } catch (e) {
         setStatus("JSON parse error: " + e.message, true);
       }
     }
 
-    async function fetchLatestSha(cfg) {
+    async function fetchRemoteFileState(cfg) {
       const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(cfg.file)}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
       const res = await fetch(url, {
         headers: {
@@ -458,9 +764,19 @@
           "Accept": "application/vnd.github+json"
         }
       });
-      if (!res.ok) return "";
+      if (res.status === 404) {
+        return { exists: false, sha: "", content: "" };
+      }
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`GET failed (HTTP ${res.status}): ${errText}`);
+      }
       const json = await res.json();
-      return json.sha || "";
+      return {
+        exists: true,
+        sha: json.sha || "",
+        content: decodeBase64Utf8(json.content || "")
+      };
     }
 
     async function saveSettingsAndLoad() {
@@ -471,47 +787,25 @@
         return;
       }
       setStatus(`Fetching ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file})...`);
-      const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(cfg.file)}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
-      const res = await fetch(url, {
-        headers: {
-          "Authorization": `Bearer ${cfg.token}`,
-          "Accept": "application/vnd.github+json"
+      try {
+        const remote = await fetchRemoteFileState(cfg);
+        if (!remote.exists) {
+          currentSha = "";
+          setStatus(`File not found on GitHub yet (HTTP 404). Click PUT to create ${cfg.file}.`, true);
+          return;
         }
-      });
-      const text = await res.text();
-      if (!res.ok) {
+        currentSha = remote.sha;
+        document.getElementById("jsonEditor").value = remote.content;
+        cancelEditItem();
+        renderItemsFromEditor();
+        setStatus(`GET OK (HTTP 200) | SHA: ${currentSha.slice(0, 10)}...`);
+      } catch (e) {
         currentSha = "";
-        setStatus(`GET failed (HTTP ${res.status}):\n${text}`, true);
-        return;
+        setStatus(e.message, true);
       }
-      const json = JSON.parse(text);
-      currentSha = json.sha || "";
-      const decoded = decodeBase64Utf8(json.content || "");
-      document.getElementById("jsonEditor").value = decoded;
-      renderItemsFromEditor();
-      setStatus(`GET OK (HTTP ${res.status}) | SHA: ${currentSha.slice(0, 10)}...`);
     }
 
-    async function publishToGitHub() {
-      saveSettings();
-      const cfg = getConfig();
-      if (!cfg.token) {
-        setStatus("Please enter GitHub Token first.", true);
-        return;
-      }
-      const rawEditor = document.getElementById("jsonEditor").value;
-      try {
-        JSON.parse(rawEditor);
-      } catch (e) {
-        setStatus("Invalid JSON:\n" + e.message, true);
-        return;
-      }
-
-      if (!currentSha) {
-        currentSha = await fetchLatestSha(cfg);
-      }
-
-      setStatus(`Publishing PUT to ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file})...`);
+    async function pushContentToGitHub(cfg, rawEditor) {
       const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(cfg.file)}`;
       const body = {
         message: `update ${cfg.file} from alawiTV admin`,
@@ -531,12 +825,103 @@
       });
       const text = await res.text();
       if (!res.ok) {
-        setStatus(`PUT failed (HTTP ${res.status}):\n${text}`, true);
-        return;
+        throw new Error(`PUT failed (HTTP ${res.status}):\n${text}`);
       }
       const out = JSON.parse(text);
       currentSha = out.content?.sha || currentSha;
-      setStatus(`PUT OK (HTTP ${res.status}) | Commit: ${(out.commit?.sha || "").slice(0, 10)}`);
+      return out;
+    }
+
+    async function publishToGitHub() {
+      saveSettings();
+      const cfg = getConfig();
+      if (!cfg.token) {
+        setStatus("Please enter GitHub Token first.", true);
+        return;
+      }
+      const rawEditor = document.getElementById("jsonEditor").value;
+      try {
+        JSON.parse(rawEditor);
+      } catch (e) {
+        setStatus("Invalid JSON:\n" + e.message, true);
+        return;
+      }
+
+      try {
+        if (!currentSha) {
+          const remote = await fetchRemoteFileState(cfg);
+          currentSha = remote.sha;
+        }
+        setStatus(`Publishing PUT to ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file})...`);
+        const out = await pushContentToGitHub(cfg, rawEditor);
+        setStatus(`PUT OK (HTTP 200) | Commit: ${(out.commit?.sha || "").slice(0, 10)}`);
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    }
+
+    async function syncAndPublishToGitHub() {
+      saveSettings();
+      const cfg = getConfig();
+      if (!cfg.token) {
+        setStatus("Please enter GitHub Token first.", true);
+        return;
+      }
+
+      let localData;
+      try {
+        localData = JSON.parse(document.getElementById("jsonEditor").value);
+      } catch (e) {
+        setStatus("Invalid JSON in editor:\n" + e.message, true);
+        return;
+      }
+
+      setStatus(`Syncing latest ${cfg.file} from GitHub before PUT...`);
+      try {
+        const remote = await fetchRemoteFileState(cfg);
+        currentSha = remote.sha;
+
+        let mergedJsonStr = JSON.stringify(localData, null, 2);
+        if (remote.exists && remote.content.trim()) {
+          try {
+            const remoteData = JSON.parse(remote.content);
+            const localArr = getTargetArray(localData);
+            const remoteArr = getTargetArray(remoteData);
+
+            if (Array.isArray(localArr) && Array.isArray(remoteArr)) {
+              const mapById = new Map();
+              remoteArr.forEach((it, idx) => {
+                const key = (it && it.id) ? String(it.id) : `rem_${idx}`;
+                mapById.set(key, it);
+              });
+              localArr.forEach((it, idx) => {
+                const key = (it && it.id) ? String(it.id) : `loc_${idx}`;
+                mapById.set(key, it);
+              });
+              const mergedList = Array.from(mapById.values());
+              if (Array.isArray(localData)) {
+                mergedJsonStr = JSON.stringify(mergedList, null, 2);
+              } else if (Array.isArray(localData.videos)) {
+                localData.videos = mergedList;
+                mergedJsonStr = JSON.stringify(localData, null, 2);
+              } else if (Array.isArray(localData.series)) {
+                localData.series = mergedList;
+                mergedJsonStr = JSON.stringify(localData, null, 2);
+              }
+            } else if (typeof remoteData === "object" && !Array.isArray(remoteData) && typeof localData === "object" && !Array.isArray(localData)) {
+              mergedJsonStr = JSON.stringify({ ...remoteData, ...localData }, null, 2);
+            }
+          } catch (_) {}
+        }
+
+        document.getElementById("jsonEditor").value = mergedJsonStr;
+        renderItemsFromEditor();
+
+        const out = await pushContentToGitHub(cfg, mergedJsonStr);
+        setStatus(`SYNC + PUT OK | Commit: ${(out.commit?.sha || "").slice(0, 10)}`);
+      } catch (e) {
+        setStatus(e.message, true);
+      }
     }
 
     document.getElementById("jsonEditor").addEventListener("input", renderItemsFromEditor);
