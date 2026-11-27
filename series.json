@@ -1,0 +1,23 @@
+[
+  {
+    "id": "wwe_ppv_2026",
+    "title": "سلسلة عروض WWE الشهرية",
+    "description": "أجزاء وعروض WWE الخاصة",
+    "category": "مصارعة مسلسلات",
+    "thumbnailUrl": "https://images.unsplash.com/photo-1544698310-74ea9d1c8258?w=600&q=80",
+    "episodes": [
+      {
+        "number": 1,
+        "season": 1,
+        "title": "العرض الأول",
+        "videoUrl": "https://example.com/wwe-show1.mp4"
+      },
+      {
+        "number": 2,
+        "season": 1,
+        "title": "العرض الثاني",
+        "videoUrl": "https://example.com/wwe-show2.mp4"
+      }
+    ]
+  }
+]
