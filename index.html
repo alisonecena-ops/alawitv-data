@@ -91,8 +91,8 @@
 
     <div class="grid2">
       <div>
-        <label>رابط الصورة أو صورة مرفوعة (اختياري)</label>
-        <input id="editThumb" type="text" placeholder="https://... أو ارفع صورة" oninput="updateImgPreview('editThumb', 'editThumbPreview')" />
+        <label>رابط الصورة أو صورة مرفوعة (يفضل رابط صورة لتخفيف JSON)</label>
+        <input id="editThumb" type="text" placeholder="https://..." oninput="updateImgPreview('editThumb', 'editThumbPreview')" />
       </div>
       <div>
         <label>رفع صورة من الجهاز (اختياري)</label>
@@ -105,13 +105,13 @@
     </div>
 
     <label>وصف / ملاحظة (اختياري)</label>
-    <input id="editDesc" type="text" placeholder="مثال: ينزل الرابط وقت البث..." />
+    <input id="editDesc" type="text" placeholder="مثال: رابط MP4 ثابت..." />
 
     <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 5 — اترك الرابط فارغاً إذا لم يجهز بعد)</label>
     <select id="editServerCountSelect" onchange="renderServerInputs('editServersContainer', this.value)">
       <option value="0">0 سيرفر (بدون روابط حالياً)</option>
       <option value="1">1 سيرفر</option>
-      <option value="2">2 سيرفر</option>
+      <option value="2">2 سيرفرات</option>
       <option value="3">3 سيرفرات</option>
       <option value="4">4 سيرفرات</option>
       <option value="5">5 سيرفرات</option>
@@ -126,7 +126,7 @@
   </div>
 
   <div class="box">
-    <h3>إضافة عرض مصارعة أو قناة (بدون إجبار على رابط)</h3>
+    <h3>إضافة عرض مصارعة أو قناة (يفضل استخدام رابط MP4 ثابت)</h3>
 
     <div class="grid2">
       <div>
@@ -147,8 +147,8 @@
 
     <div class="grid2">
       <div>
-        <label>رابط الصورة (اختياري)</label>
-        <input id="vidThumb" type="text" placeholder="https://... أو ارفع صورة" oninput="updateImgPreview('vidThumb', 'vidThumbPreview')" />
+        <label>رابط الصورة (يفضل رابط مباشر لتقليل حجم JSON)</label>
+        <input id="vidThumb" type="text" placeholder="https://..." oninput="updateImgPreview('vidThumb', 'vidThumbPreview')" />
       </div>
       <div>
         <label>إضافة صورة من الجهاز (اختياري)</label>
@@ -161,11 +161,11 @@
     </div>
 
     <label>وصف / موعد العرض (اختياري)</label>
-    <input id="vidDesc" type="text" placeholder="مثال: جاهز بالصورة والاسم — الرابط وقت البث" />
+    <input id="vidDesc" type="text" placeholder="مثال: رابط MP4 ثابت" />
 
-    <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 5 — يمكن تركها فارغة والنشر فوراً)</label>
+    <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 5)</label>
     <select id="serverCountSelect" onchange="renderServerInputs('serversContainer', this.value)">
-      <option value="0" selected>0 سيرفر (تجهيز الآن بدون رابط)</option>
+      <option value="0" selected>0 سيرفر (بدون رابط)</option>
       <option value="1">1 سيرفر</option>
       <option value="2">2 سيرفر</option>
       <option value="3">3 سيرفرات</option>
@@ -186,7 +186,7 @@
     <div id="itemsList"></div>
 
     <div class="row">
-      <button type="button" class="btn-save" onclick="syncAndPublishToGitHub()">تحديث ونشر سريع</button>
+      <button type="button" class="btn-save" onclick="publishToGitHub()">نشر التعديلات الحالية مباشرة</button>
     </div>
 
     <label style="margin-top: 18px;">محتوى JSON المباشر</label>
@@ -196,6 +196,10 @@
   <script>
     let currentSha = "";
     let isPublishing = false;
+
+    window.addEventListener("error", function(e) {
+      setStatus("JS Error: " + (e.message || "Unknown error"), true);
+    });
 
     function setStatus(msg, isError = false) {
       const el = document.getElementById("statusBox");
@@ -243,7 +247,7 @@
       reader.onload = function(ev) {
         const img = new Image();
         img.onload = function() {
-          const maxSide = 320;
+          const maxSide = 220;
           let w = img.width || maxSide;
           let h = img.height || maxSide;
           if (w > h && w > maxSide) {
@@ -258,7 +262,7 @@
           canvas.height = Math.max(1, h);
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL("image/jpeg", 0.6);
+          const compressed = canvas.toDataURL("image/jpeg", 0.45);
           document.getElementById(targetInputId).value = compressed;
           updateImgPreview(targetInputId, previewId);
         };
@@ -285,8 +289,8 @@
               <input type="text" class="srv-label" data-srv="${i}" value="${escapeAttr(part.title || `سيرفر ${i}`)}" placeholder="سيرفر ${i}" />
             </div>
             <div>
-              <label style="margin-top: 2px;">رابط السيرفر الرئيسي</label>
-              <input type="text" class="srv-main" data-srv="${i}" value="${escapeAttr(part.url720 || part.url || part.url480 || "")}" placeholder="https://... (يمكن تركه فارغاً)" />
+              <label style="margin-top: 2px;">رابط السيرفر الرئيسي (MP4)</label>
+              <input type="text" class="srv-main" data-srv="${i}" value="${escapeAttr(part.url720 || part.url || part.url480 || "")}" placeholder="https://.../video.mp4" />
             </div>
           </div>
           <div class="grid2" style="margin-top: 6px;">
@@ -349,8 +353,7 @@
     }
 
     function getConfig() {
-      let token = document.getElementById("tokenInput").value.trim();
-      if (token.startsWith("Github_pat_")) token = "g" + token.slice(1);
+      const token = document.getElementById("tokenInput").value.trim();
       const repoFull = document.getElementById("repoInput").value.trim();
       const parts = repoFull.split("/");
       const branchFile = document.getElementById("fileInput").value.trim();
@@ -718,7 +721,7 @@
         document.getElementById("jsonEditor").value = remote.content;
         cancelEditItem();
         renderItemsFromEditor();
-        setStatus(`GET OK | SHA: ${currentSha.slice(0, 10)}`);
+        setStatus(`GET OK | SHA: ${currentSha.slice(0, 10)} | Length: ${remote.content.length}`);
       } catch (e) {
         currentSha = "";
         setStatus(e.message, true);
@@ -735,53 +738,9 @@
 
       isPublishing = true;
       try {
-        setStatus(`Publishing to ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file})...`);
+        setStatus(`Publishing (${rawEditor.length} chars) to ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file})...`);
         const out = await pushContentToGitHub(cfg, rawEditor);
         setStatus(`PUBLISHED OK | Commit: ${(out.commit?.sha || "").slice(0, 10)} — اضغط ⟳ في التطبيق لتحديث فوري`);
-      } catch (e) {
-        setStatus(e.message, true);
-      } finally {
-        isPublishing = false;
-      }
-    }
-
-    async function syncAndPublishToGitHub() {
-      if (isPublishing) return;
-      saveSettings();
-      const cfg = getConfig();
-      if (!cfg.token) { setStatus("Please enter GitHub Token first.", true); return; }
-      let localData;
-      try { localData = JSON.parse(document.getElementById("jsonEditor").value); } catch (e) { setStatus("Invalid JSON:\n" + e.message, true); return; }
-
-      isPublishing = true;
-      setStatus("Syncing & publishing...");
-      try {
-        const remote = await fetchRemoteFileState(cfg);
-        currentSha = remote.sha;
-        let mergedJsonStr = JSON.stringify(localData, null, 2);
-
-        if (remote.exists && remote.content.trim()) {
-          try {
-            const remoteData = JSON.parse(remote.content);
-            const localArr = getTargetArray(localData);
-            const remoteArr = getTargetArray(remoteData);
-            if (Array.isArray(localArr) && Array.isArray(remoteArr)) {
-              const mapById = new Map();
-              remoteArr.forEach((it, idx) => mapById.set((it && it.id) ? String(it.id) : `rem_${idx}`, it));
-              localArr.forEach((it, idx) => mapById.set((it && it.id) ? String(it.id) : `loc_${idx}`, it));
-              const mergedList = Array.from(mapById.values());
-              if (Array.isArray(localData)) mergedJsonStr = JSON.stringify(mergedList, null, 2);
-              else if (Array.isArray(localData.videos)) { localData.videos = mergedList; mergedJsonStr = JSON.stringify(localData, null, 2); }
-              else if (Array.isArray(localData.series)) { localData.series = mergedList; mergedJsonStr = JSON.stringify(localData, null, 2); }
-            }
-          } catch (_) {}
-        }
-
-        document.getElementById("jsonEditor").value = mergedJsonStr;
-        cancelEditItem();
-        renderItemsFromEditor();
-        const out = await pushContentToGitHub(cfg, mergedJsonStr);
-        setStatus(`SYNC + PUBLISHED OK | Commit: ${(out.commit?.sha || "").slice(0, 10)}`);
       } catch (e) {
         setStatus(e.message, true);
       } finally {
