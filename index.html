@@ -30,6 +30,7 @@
     .srv-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-top: 10px; }
     .edit-panel { margin-bottom: 16px; background: #0b1324; border: 2px solid #22c55e; border-radius: 12px; padding: 14px; display: none; }
     .img-preview { width: 84px; height: 84px; border-radius: 10px; object-fit: cover; border: 1px solid #475569; background: #0f172a; display: none; }
+    .pending-note { color: #facc15; font-size: 13px; margin-top: 8px; display: none; }
   </style>
 </head>
 <body>
@@ -63,8 +64,9 @@
 
     <div class="row">
       <button type="button" class="btn-load" onclick="saveSettingsAndLoad()">حفظ وجلب الملف</button>
-      <button type="button" class="btn-save" onclick="publishToGitHub()">نشر</button>
+      <button type="button" class="btn-save" id="topPublishBtn" onclick="publishToGitHub()">نشر</button>
     </div>
+    <div id="pendingBanner" class="pending-note">⚠️ يوجد محتوى محفوظ محلياً وجاهز — اضغط «نشر» لرفعه إلى GitHub.</div>
     <div id="statusBox" class="status">Status: Ready.</div>
   </div>
 
@@ -120,7 +122,7 @@
     <div id="editServersContainer"></div>
 
     <div class="row">
-      <button type="button" class="btn-save" onclick="saveEditAndPublish()">نشر</button>
+      <button type="button" class="btn-save" onclick="saveEditLocal()">حفظ</button>
       <button type="button" class="btn-secondary" onclick="cancelEditItem()">إلغاء التعديل</button>
     </div>
   </div>
@@ -167,7 +169,7 @@
     <select id="serverCountSelect" onchange="renderServerInputs('serversContainer', this.value)">
       <option value="0" selected>0 سيرفر (بدون رابط)</option>
       <option value="1">1 سيرفر</option>
-      <option value="2">2 سيرفر</option>
+      <option value="2">2 سيرفرات</option>
       <option value="3">3 سيرفرات</option>
       <option value="4">4 سيرفرات</option>
       <option value="5">5 سيرفرات</option>
@@ -176,7 +178,7 @@
     <div id="serversContainer"></div>
 
     <div class="row">
-      <button type="button" class="btn-save" onclick="addAndPublishVideoItem()">نشر</button>
+      <button type="button" class="btn-save" onclick="addVideoItemLocal()">إضافة وحفظ</button>
       <button type="button" class="btn-secondary" onclick="formatJsonEditor()">تنسيق JSON</button>
     </div>
 
@@ -186,7 +188,7 @@
     <div id="itemsList"></div>
 
     <div class="row">
-      <button type="button" class="btn-save" onclick="publishToGitHub()">نشر التعديلات الحالية مباشرة</button>
+      <button type="button" class="btn-save" onclick="saveEditorAndGoTop()">حفظ والذهاب للنشر</button>
     </div>
 
     <label style="margin-top: 18px;">محتوى JSON المباشر</label>
@@ -205,6 +207,21 @@
       const el = document.getElementById("statusBox");
       el.style.borderColor = isError ? "#ef4444" : "#22c55e";
       el.textContent = msg;
+    }
+
+    function setPendingPublish(hasPending, messageText = "") {
+      const banner = document.getElementById("pendingBanner");
+      banner.style.display = hasPending ? "block" : "none";
+      if (messageText) {
+        setStatus(messageText, false);
+      }
+    }
+
+    function scrollToTopPublish() {
+      const topBox = document.getElementById("topSettingsBox");
+      if (topBox) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
 
     function normalizeUrl(raw) {
@@ -531,7 +548,7 @@
       document.getElementById("editServersContainer").innerHTML = "";
     }
 
-    function saveEditAndPublish() {
+    function saveEditLocal() {
       const idx = parseInt(document.getElementById("editIndex").value, 10);
       if (isNaN(idx)) return;
 
@@ -564,7 +581,8 @@
         document.getElementById("jsonEditor").value = JSON.stringify(data, null, 2);
         renderItemsFromEditor();
         cancelEditItem();
-        publishToGitHub();
+        setPendingPublish(true, `SAVED LOCALLY: [${title}] — اضغط «نشر» بالأعلى لنشر المحتوى.`);
+        scrollToTopPublish();
       } catch (e) {
         setStatus("JSON error: " + e.message, true);
       }
@@ -579,13 +597,14 @@
         document.getElementById("jsonEditor").value = JSON.stringify(data, null, 2);
         cancelEditItem();
         renderItemsFromEditor();
-        publishToGitHub();
+        setPendingPublish(true, "REMOVED LOCALLY — اضغط «نشر» بالأعلى لتحديث المحتوى على GitHub.");
+        scrollToTopPublish();
       } catch (e) {
         setStatus("JSON error: " + e.message, true);
       }
     }
 
-    function addAndPublishVideoItem() {
+    function addVideoItemLocal() {
       const title = document.getElementById("vidTitle").value.trim() || "بدون عنوان";
       const category = document.getElementById("vidCategory").value.trim() || "مصارعة WWE";
       const thumb = normalizeUrl(document.getElementById("vidThumb").value);
@@ -623,9 +642,22 @@
         clearThumb("vidThumb", "vidThumbPreview");
         renderServerInputs("serversContainer", document.getElementById("serverCountSelect").value);
         renderItemsFromEditor();
-        publishToGitHub();
+        setPendingPublish(true, `ADDED & SAVED LOCALLY: [${title}] — اضغط «نشر» بالأعلى لنشر المحتوى.`);
+        scrollToTopPublish();
       } catch (e) {
         setStatus("JSON parse error: " + e.message, true);
+      }
+    }
+
+    function saveEditorAndGoTop() {
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonEditor").value);
+        document.getElementById("jsonEditor").value = JSON.stringify(parsed, null, 2);
+        renderItemsFromEditor();
+        setPendingPublish(true, "SAVED LOCALLY — اضغط «نشر» بالأعلى لنشر المحتوى.");
+        scrollToTopPublish();
+      } catch (e) {
+        setStatus("Invalid JSON:\n" + e.message, true);
       }
     }
 
@@ -721,6 +753,7 @@
         document.getElementById("jsonEditor").value = remote.content;
         cancelEditItem();
         renderItemsFromEditor();
+        setPendingPublish(false);
         setStatus(`GET OK | SHA: ${currentSha.slice(0, 10)} | Length: ${remote.content.length}`);
       } catch (e) {
         currentSha = "";
@@ -740,6 +773,7 @@
       try {
         setStatus(`Publishing (${rawEditor.length} chars) to ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file})...`);
         const out = await pushContentToGitHub(cfg, rawEditor);
+        setPendingPublish(false);
         setStatus(`PUBLISHED OK | Commit: ${(out.commit?.sha || "").slice(0, 10)} — اضغط ⟳ في التطبيق لتحديث فوري`);
       } catch (e) {
         setStatus(e.message, true);
