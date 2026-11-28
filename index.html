@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة تحكم alawiTV — مصارعة</title>
+  <title>لوحة تحكم alawiTV — مصارعة وقنوات</title>
   <style>
     body {
       font-family: Tahoma, Arial, sans-serif;
@@ -41,7 +41,7 @@
       font-size: 14px;
     }
     textarea {
-      min-height: 220px;
+      min-height: 200px;
       font-family: monospace;
       direction: ltr;
       text-align: left;
@@ -76,7 +76,7 @@
     }
     .btn-save { background: #22c55e; color: #052e16; }
     .btn-load { background: #38bdf8; color: #082f49; }
-    .btn-edit { background: #eab308; color: #1e293b; }
+    .btn-edit { background: #22c55e; color: #052e16; }
     .btn-clear { background: #ef4444; color: #fff; }
     .btn-secondary { background: #475569; color: #fff; }
     .status {
@@ -99,8 +99,24 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
+    }
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 220px;
+    }
+    .item-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #1e293b;
+      border: 1px solid #334155;
+      flex-shrink: 0;
     }
     .item small {
       color: #94a3b8;
@@ -115,7 +131,7 @@
       padding: 2px 7px;
       border-radius: 6px;
       font-size: 11px;
-      margin-right: 6px;
+      margin-right: 4px;
     }
     .srv-card {
       background: #0f172a;
@@ -125,11 +141,20 @@
       margin-top: 10px;
     }
     .edit-panel {
-      margin-top: 16px;
+      margin-bottom: 16px;
       background: #0b1324;
-      border: 1px solid #eab308;
+      border: 2px solid #22c55e;
       border-radius: 12px;
       padding: 14px;
+      display: none;
+    }
+    .img-preview {
+      width: 84px;
+      height: 84px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #475569;
+      background: #0f172a;
       display: none;
     }
   </style>
@@ -138,40 +163,103 @@
   <div class="box" id="topSettingsBox">
     <h2>إعدادات GitHub — alawitv-data</h2>
 
-    <label>GitHub Token (بصلاحية Contents: Read and write على المستودع الجديد)</label>
+    <label>GitHub Token (بصلاحية Contents: Read and write على المستودع)</label>
     <div class="token-row">
       <input id="tokenInput" type="password" placeholder="github_pat_..." />
       <button type="button" class="btn-clear" onclick="clearToken()">مسح التوكن</button>
     </div>
 
-    <label>المستودع (Owner / Repo)</label>
-    <input id="repoInput" type="text" value="alisonecena-ops/alawitv-data" oninput="currentSha = '';" />
-
-    <label>الفرع والملف المستهدف</label>
-    <div class="row" style="margin-top: 4px;">
-      <select id="presetFileSelect" onchange="applyPresetFile()" style="flex: 1; min-width: 200px;">
-        <option value="main:videos.json">main:videos.json</option>
-        <option value="main:series.json">main:series.json</option>
-        <option value="main:accounts.json">main:accounts.json</option>
-        <option value="main:comments.json">main:comments.json</option>
-      </select>
-      <input id="fileInput" type="text" value="main:videos.json" oninput="currentSha = '';" style="flex: 1.5; min-width: 220px;" />
+    <div class="grid2">
+      <div>
+        <label>المستودع (Owner / Repo)</label>
+        <input id="repoInput" type="text" value="alisonecena-ops/alawitv-data" oninput="currentSha = '';" />
+      </div>
+      <div>
+        <label>الفرع والملف المستهدف</label>
+        <div class="row" style="margin-top: 0;">
+          <select id="presetFileSelect" onchange="applyPresetFile()" style="flex: 1;">
+            <option value="main:videos.json">main:videos.json</option>
+            <option value="main:series.json">main:series.json</option>
+            <option value="main:accounts.json">main:accounts.json</option>
+            <option value="main:comments.json">main:comments.json</option>
+          </select>
+          <input id="fileInput" type="text" value="main:videos.json" oninput="currentSha = '';" style="flex: 1;" />
+        </div>
+      </div>
     </div>
 
     <div class="row">
       <button type="button" class="btn-load" onclick="saveSettingsAndLoad()">حفظ وجلب الملف</button>
-      <button type="button" class="btn-save" onclick="publishToGitHub()">نشر محتوى</button>
+      <button type="button" class="btn-save" onclick="publishToGitHub()">نشر</button>
     </div>
-    <div id="statusBox" class="status">Status: Ready. Enter token and click "حفظ وجلب الملف".</div>
+    <div id="statusBox" class="status">Status: Ready.</div>
   </div>
 
-  <div class="box">
-    <h3>إضافة عرض مصارعة (WWE / UFC / AEW)</h3>
+  <!-- منطقة التعديل تظهر بالأعلى عند الضغط على زر تعديل الأخضر -->
+  <div id="editPanel" class="box edit-panel">
+    <h4>تعديل العنصر: <span id="editingItemTitleLabel"></span></h4>
+    <input type="hidden" id="editIndex" />
 
     <div class="grid2">
       <div>
         <label>العنوان (title)</label>
-        <input id="vidTitle" type="text" placeholder="مثال: WWE Raw / UFC 300 / AEW Dynamite" />
+        <input id="editTitle" type="text" placeholder="اكتب أي عنوان بحريتك..." />
+      </div>
+      <div>
+        <label>التصنيف (category)</label>
+        <select id="editCategory">
+          <option value="مصارعة WWE">مصارعة WWE</option>
+          <option value="مصارعة UFC">مصارعة UFC</option>
+          <option value="مصارعة AEW">مصارعة AEW</option>
+          <option value="مصارعة">مصارعة (عام)</option>
+          <option value="قنوات">قنوات</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label>رابط الصورة أو صورة مرفوعة (اختياري)</label>
+        <input id="editThumb" type="text" placeholder="https://... أو ارفع صورة" oninput="updateImgPreview('editThumb', 'editThumbPreview')" />
+      </div>
+      <div>
+        <label>رفع صورة من الجهاز (اختياري)</label>
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'editThumb', 'editThumbPreview')" />
+      </div>
+    </div>
+    <div class="row">
+      <img id="editThumbPreview" class="img-preview" alt="معاينة الصورة" />
+      <button type="button" class="btn-secondary" onclick="clearThumb('editThumb', 'editThumbPreview')">إزالة الصورة</button>
+    </div>
+
+    <label>وصف / ملاحظة (اختياري)</label>
+    <input id="editDesc" type="text" placeholder="مثال: ينزل الرابط وقت البث..." />
+
+    <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 5 — اترك الرابط فارغاً إذا لم يجهز بعد)</label>
+    <select id="editServerCountSelect" onchange="renderServerInputs('editServersContainer', this.value)">
+      <option value="0">0 سيرفر (بدون روابط حالياً)</option>
+      <option value="1">1 سيرفر</option>
+      <option value="2">2 سيرفر</option>
+      <option value="3">3 سيرفرات</option>
+      <option value="4">4 سيرفرات</option>
+      <option value="5">5 سيرفرات</option>
+    </select>
+
+    <div id="editServersContainer"></div>
+
+    <div class="row">
+      <button type="button" class="btn-save" onclick="saveEditAndPublish()">نشر</button>
+      <button type="button" class="btn-secondary" onclick="cancelEditItem()">إلغاء التعديل</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>إضافة عرض مصارعة أو قناة (بدون إجبار على رابط)</h3>
+
+    <div class="grid2">
+      <div>
+        <label>العنوان (title)</label>
+        <input id="vidTitle" type="text" placeholder="مثال: WWE Raw / UFC 300 / قناة رياضية" />
       </div>
       <div>
         <label>التصنيف (category)</label>
@@ -180,14 +268,34 @@
           <option value="مصارعة UFC">مصارعة UFC</option>
           <option value="مصارعة AEW">مصارعة AEW</option>
           <option value="مصارعة">مصارعة (عام)</option>
+          <option value="قنوات">قنوات</option>
         </select>
       </div>
     </div>
 
-    <label style="margin-top: 14px;">كم سيرفر تريد؟ (1 إلى 5)</label>
+    <div class="grid2">
+      <div>
+        <label>رابط الصورة (اختياري)</label>
+        <input id="vidThumb" type="text" placeholder="https://... أو ارفع صورة" oninput="updateImgPreview('vidThumb', 'vidThumbPreview')" />
+      </div>
+      <div>
+        <label>إضافة صورة من الجهاز (اختياري)</label>
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'vidThumb', 'vidThumbPreview')" />
+      </div>
+    </div>
+    <div class="row">
+      <img id="vidThumbPreview" class="img-preview" alt="معاينة الصورة" />
+      <button type="button" class="btn-secondary" onclick="clearThumb('vidThumb', 'vidThumbPreview')">إزالة الصورة</button>
+    </div>
+
+    <label>وصف / موعد العرض (اختياري)</label>
+    <input id="vidDesc" type="text" placeholder="مثال: جاهز بالصورة والاسم — الرابط وقت البث" />
+
+    <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 5 — يمكن تركها فارغة والنشر فوراً)</label>
     <select id="serverCountSelect" onchange="renderServerInputs('serversContainer', this.value)">
+      <option value="0" selected>0 سيرفر (تجهيز الآن بدون رابط)</option>
       <option value="1">1 سيرفر</option>
-      <option value="2" selected>2 سيرفر</option>
+      <option value="2">2 سيرفر</option>
       <option value="3">3 سيرفرات</option>
       <option value="4">4 سيرفرات</option>
       <option value="5">5 سيرفرات</option>
@@ -200,50 +308,13 @@
       <button type="button" class="btn-secondary" onclick="formatJsonEditor()">تنسيق JSON</button>
     </div>
 
-    <div id="editPanel" class="edit-panel">
-      <h4>تعديل العنصر المحدد: <span id="editingItemTitleLabel"></span></h4>
-      <input type="hidden" id="editIndex" />
-
-      <div class="grid2">
-        <div>
-          <label>العنوان (title)</label>
-          <input id="editTitle" type="text" />
-        </div>
-        <div>
-          <label>التصنيف (category)</label>
-          <select id="editCategory">
-            <option value="مصارعة WWE">مصارعة WWE</option>
-            <option value="مصارعة UFC">مصارعة UFC</option>
-            <option value="مصارعة AEW">مصارعة AEW</option>
-            <option value="مصارعة">مصارعة (عام)</option>
-          </select>
-        </div>
-      </div>
-
-      <label style="margin-top: 12px;">عدد السيرفرات (1 إلى 5)</label>
-      <select id="editServerCountSelect" onchange="renderServerInputs('editServersContainer', this.value)">
-        <option value="1">1 سيرفر</option>
-        <option value="2">2 سيرفر</option>
-        <option value="3">3 سيرفرات</option>
-        <option value="4">4 سيرفرات</option>
-        <option value="5">5 سيرفرات</option>
-      </select>
-
-      <div id="editServersContainer"></div>
-
-      <div class="row">
-        <button type="button" class="btn-save" onclick="saveEditAndPublish()">نشر</button>
-        <button type="button" class="btn-secondary" onclick="cancelEditItem()">إلغاء التعديل</button>
-      </div>
-    </div>
-
     <label style="margin-top: 18px;">بحث في العناصر الحالية</label>
-    <input id="searchItems" type="text" placeholder="ابحث بالعنوان أو WWE / UFC / AEW..." oninput="renderItemsFromEditor()" />
+    <input id="searchItems" type="text" placeholder="ابحث بالعنوان أو WWE / UFC / AEW / قنوات..." oninput="renderItemsFromEditor()" />
 
     <div id="itemsList"></div>
 
     <div class="row">
-      <button type="button" class="btn-save" onclick="syncAndPublishToGitHub()">تحديث من GitHub ونشر (PUT)</button>
+      <button type="button" class="btn-save" onclick="syncAndPublishToGitHub()">تحديث ونشر سريع</button>
     </div>
 
     <label style="margin-top: 18px;">محتوى JSON المباشر</label>
@@ -262,6 +333,7 @@
     function normalizeUrl(raw) {
       const s = (raw || "").replace(/[\u200E\u200F\u200B-\u200D\uFEFF]/g, "").trim();
       if (!s || s.toLowerCase() === "null") return "";
+      if (s.startsWith("data:image/")) return s;
       const low = s.toLowerCase();
       const iS = low.indexOf("https://");
       if (iS >= 0) return "https://" + s.substring(iS + 8).trim();
@@ -270,9 +342,62 @@
       return s;
     }
 
+    function escapeAttr(val) {
+      return String(val || "").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function updateImgPreview(inputId, previewId) {
+      const val = normalizeUrl(document.getElementById(inputId).value);
+      const img = document.getElementById(previewId);
+      if (val) {
+        img.src = val;
+        img.style.display = "block";
+      } else {
+        img.removeAttribute("src");
+        img.style.display = "none";
+      }
+    }
+
+    function clearThumb(inputId, previewId) {
+      document.getElementById(inputId).value = "";
+      updateImgPreview(inputId, previewId);
+    }
+
+    function handleImageUpload(fileInput, targetInputId, previewId) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const maxSide = 480;
+          let w = img.width || maxSide;
+          let h = img.height || maxSide;
+          if (w > h && w > maxSide) {
+            h = Math.round((h * maxSide) / w);
+            w = maxSide;
+          } else if (h >= w && h > maxSide) {
+            w = Math.round((w * maxSide) / h);
+            h = maxSide;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, w);
+          canvas.height = Math.max(1, h);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL("image/jpeg", 0.72);
+          document.getElementById(targetInputId).value = compressed;
+          updateImgPreview(targetInputId, previewId);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      fileInput.value = "";
+    }
+
     function renderServerInputs(containerId, countVal, existingParts = []) {
       const container = document.getElementById(containerId);
-      const count = Math.min(5, Math.max(1, parseInt(countVal, 10) || 1));
+      const count = Math.min(5, Math.max(0, parseInt(countVal, 10) || 0));
       container.innerHTML = "";
 
       for (let i = 1; i <= count; i++) {
@@ -280,24 +405,24 @@
         const card = document.createElement("div");
         card.className = "srv-card";
         card.innerHTML = `
-          <strong>سيرفر ${i}</strong>
+          <strong>سيرفر ${i} (اختياري)</strong>
           <div class="grid2" style="margin-top: 6px;">
             <div>
-              <label style="margin-top: 2px;">اسم السيرفر (اختياري)</label>
+              <label style="margin-top: 2px;">اسم السيرفر</label>
               <input type="text" class="srv-label" data-srv="${i}" value="${escapeAttr(part.title || `سيرفر ${i}`)}" placeholder="سيرفر ${i}" />
             </div>
             <div>
-              <label style="margin-top: 2px;">رابط السيرفر الرئيسي (مطلوب لهذا السيرفر)</label>
-              <input type="text" class="srv-main" data-srv="${i}" value="${escapeAttr(part.url720 || part.url || part.url480 || "")}" placeholder="https://..." />
+              <label style="margin-top: 2px;">رابط السيرفر الرئيسي</label>
+              <input type="text" class="srv-main" data-srv="${i}" value="${escapeAttr(part.url720 || part.url || part.url480 || "")}" placeholder="https://... (يمكن تركه فارغاً)" />
             </div>
           </div>
           <div class="grid2" style="margin-top: 6px;">
             <div>
-              <label style="margin-top: 2px;">رابط 720p (اختياري)</label>
+              <label style="margin-top: 2px;">رابط 720p</label>
               <input type="text" class="srv-720" data-srv="${i}" value="${escapeAttr(part.url720 || "")}" placeholder="https://... (720p)" />
             </div>
             <div>
-              <label style="margin-top: 2px;">رابط 480p (اختياري)</label>
+              <label style="margin-top: 2px;">رابط 480p</label>
               <input type="text" class="srv-480" data-srv="${i}" value="${escapeAttr(part.url480 || "")}" placeholder="https://... (480p)" />
             </div>
           </div>
@@ -306,13 +431,9 @@
       }
     }
 
-    function escapeAttr(val) {
-      return String(val || "").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-    }
-
     function collectServersFromContainer(containerId, countVal) {
       const container = document.getElementById(containerId);
-      const count = Math.min(5, Math.max(1, parseInt(countVal, 10) || 1));
+      const count = Math.min(5, Math.max(0, parseInt(countVal, 10) || 0));
       const parts = [];
 
       for (let i = 1; i <= count; i++) {
@@ -326,20 +447,17 @@
         const url720 = normalizeUrl(u720El?.value || "") || mainUrl;
         const url480 = normalizeUrl(u480El?.value || "");
 
-        if (!mainUrl && !url720 && !url480) {
-          return { error: `يرجى إدخال رابط لـ (${title}) لأن عدد السيرفرات المحدد ${count}.` };
+        if (mainUrl || url720 || url480) {
+          parts.push({
+            number: parts.length + 1,
+            title,
+            url: url720 || url480,
+            url720,
+            url480
+          });
         }
-
-        parts.push({
-          number: i,
-          title,
-          url: url720 || url480,
-          url720,
-          url480
-        });
       }
-
-      return { parts };
+      return parts;
     }
 
     function applyPresetFile() {
@@ -347,9 +465,7 @@
       document.getElementById("fileInput").value = val;
       currentSha = "";
       cancelEditItem();
-      if (val.endsWith("series.json")) {
-        document.getElementById("jsonEditor").value = "[]";
-      } else if (val.endsWith("accounts.json")) {
+      if (val.endsWith("accounts.json")) {
         document.getElementById("jsonEditor").value = JSON.stringify({ accounts: {} }, null, 2);
       } else if (val.endsWith("comments.json")) {
         document.getElementById("jsonEditor").value = JSON.stringify({ comments: [] }, null, 2);
@@ -405,7 +521,7 @@
     function clearToken() {
       localStorage.removeItem("alawi_v3_token");
       document.getElementById("tokenInput").value = "";
-      setStatus("Cleared saved token from browser.");
+      setStatus("Cleared saved token.");
     }
 
     function decodeBase64Utf8(b64) {
@@ -434,7 +550,7 @@
         const parsed = JSON.parse(document.getElementById("jsonEditor").value);
         document.getElementById("jsonEditor").value = JSON.stringify(parsed, null, 2);
         renderItemsFromEditor();
-        setStatus("Formatted JSON successfully.");
+        setStatus("Formatted JSON.");
       } catch (e) {
         setStatus("Invalid JSON: " + e.message, true);
       }
@@ -449,24 +565,33 @@
         const list = getTargetArray(data);
         if (!list) return;
         list.forEach((item, idx) => {
-          const title = item.title || item.name || `Item #${idx + 1}`;
+          const title = item.title || item.name || `عنصر #${idx + 1}`;
           const cat = item.category || "";
-          const mode = item.wrestlingMode || "";
+          const thumb = normalizeUrl(item.thumbnailUrl || "");
           const srvCount = Array.isArray(item.dailymotionParts) ? item.dailymotionParts.length : 0;
-          const url = item.videoUrl || item.url || item.link || "";
-          if (q && !(`${title} ${cat} ${mode} ${url}`).toLowerCase().includes(q)) return;
+          const url = normalizeUrl(item.videoUrl || item.url || "");
+          if (q && !(`${title} ${cat} ${url}`).toLowerCase().includes(q)) return;
 
           const div = document.createElement("div");
           div.className = "item";
-          div.innerHTML = `
-            <div>
-              <strong>${title}</strong>
-              ${cat ? `<span class="badge">${cat}</span>` : ""}
-              ${mode ? `<span class="badge">${mode}</span>` : ""}
-              ${srvCount > 0 ? `<span class="badge">${srvCount} سيرفر</span>` : ""}
-              <br><small>${url || "بدون رابط"}</small>
-            </div>
+
+          const left = document.createElement("div");
+          left.className = "item-left";
+          if (thumb) {
+            const img = document.createElement("img");
+            img.className = "item-thumb";
+            img.src = thumb;
+            left.appendChild(img);
+          }
+          const info = document.createElement("div");
+          info.innerHTML = `
+            <strong>${title}</strong>
+            ${cat ? `<span class="badge">${cat}</span>` : ""}
+            <span class="badge">${srvCount} سيرفر</span>
+            <br><small>${url ? (url.startsWith("data:") ? "صورة/رابط جاهز" : url) : "بدون رابط حالياً"}</small>
           `;
+          left.appendChild(info);
+          div.appendChild(left);
 
           const actions = document.createElement("div");
           actions.style.display = "flex";
@@ -503,18 +628,22 @@
         document.getElementById("editingItemTitleLabel").textContent = item.title || `#${index + 1}`;
         document.getElementById("editTitle").value = item.title || "";
         document.getElementById("editCategory").value = item.category || "مصارعة WWE";
+        document.getElementById("editThumb").value = item.thumbnailUrl || "";
+        document.getElementById("editDesc").value = item.description || "";
+        updateImgPreview("editThumb", "editThumbPreview");
 
-        const existingParts = Array.isArray(item.dailymotionParts) && item.dailymotionParts.length > 0
-          ? item.dailymotionParts
-          : [{ number: 1, title: "سيرفر 1", url: item.videoUrl || "", url720: item.videoUrl || "", url480: "" }];
+        const existingParts = Array.isArray(item.dailymotionParts) ? item.dailymotionParts : [];
+        const srvCount = existingParts.length > 0 ? Math.min(5, existingParts.length) : (item.videoUrl ? 1 : 0);
+        const partsForUi = existingParts.length > 0
+          ? existingParts
+          : (item.videoUrl ? [{ number: 1, title: "سيرفر 1", url: item.videoUrl, url720: item.videoUrl, url480: "" }] : []);
 
-        const srvCount = Math.min(5, Math.max(1, existingParts.length));
         document.getElementById("editServerCountSelect").value = String(srvCount);
-        renderServerInputs("editServersContainer", srvCount, existingParts);
+        renderServerInputs("editServersContainer", srvCount, partsForUi);
 
         const panel = document.getElementById("editPanel");
         panel.style.display = "block";
-        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.scrollTo({ top: Math.max(0, panel.offsetTop - 16), behavior: "smooth" });
       } catch (e) {
         setStatus("Edit error: " + e.message, true);
       }
@@ -530,23 +659,13 @@
       const idx = parseInt(document.getElementById("editIndex").value, 10);
       if (isNaN(idx)) return;
 
-      const title = document.getElementById("editTitle").value.trim();
+      const title = document.getElementById("editTitle").value.trim() || "بدون عنوان";
       const category = document.getElementById("editCategory").value.trim() || "مصارعة WWE";
+      const thumb = normalizeUrl(document.getElementById("editThumb").value);
+      const desc = document.getElementById("editDesc").value.trim();
       const srvCountVal = document.getElementById("editServerCountSelect").value;
-
-      const collected = collectServersFromContainer("editServersContainer", srvCountVal);
-      if (collected.error) {
-        setStatus(collected.error, true);
-        return;
-      }
-
-      const dailymotionParts = collected.parts;
+      const dailymotionParts = collectServersFromContainer("editServersContainer", srvCountVal);
       const firstUrl = dailymotionParts[0]?.url720 || dailymotionParts[0]?.url480 || "";
-
-      if (!title && !firstUrl) {
-        setStatus("Enter a title or server URL.", true);
-        return;
-      }
 
       try {
         const data = JSON.parse(document.getElementById("jsonEditor").value);
@@ -556,10 +675,10 @@
         const old = list[idx];
         list[idx] = {
           id: old.id || ("wrest_" + Date.now()),
-          title: title || "عرض مصارعة",
-          description: old.description || "",
+          title,
+          description: desc,
           videoUrl: firstUrl,
-          thumbnailUrl: old.thumbnailUrl || "",
+          thumbnailUrl: thumb,
           category,
           wrestlingMode: old.wrestlingMode || "عربي",
           topRank: old.topRank || 0,
@@ -584,38 +703,29 @@
         document.getElementById("jsonEditor").value = JSON.stringify(data, null, 2);
         cancelEditItem();
         renderItemsFromEditor();
+        publishToGitHub();
       } catch (e) {
         setStatus("JSON error: " + e.message, true);
       }
     }
 
     function addAndPublishVideoItem() {
-      const title = document.getElementById("vidTitle").value.trim();
+      const title = document.getElementById("vidTitle").value.trim() || "بدون عنوان";
       const category = document.getElementById("vidCategory").value.trim() || "مصارعة WWE";
+      const thumb = normalizeUrl(document.getElementById("vidThumb").value);
+      const desc = document.getElementById("vidDesc").value.trim();
       const srvCountVal = document.getElementById("serverCountSelect").value;
-
-      const collected = collectServersFromContainer("serversContainer", srvCountVal);
-      if (collected.error) {
-        setStatus(collected.error, true);
-        return;
-      }
-
-      const dailymotionParts = collected.parts;
+      const dailymotionParts = collectServersFromContainer("serversContainer", srvCountVal);
       const firstPartUrl = dailymotionParts[0]?.url720 || dailymotionParts[0]?.url480 || "";
-
-      if (!title && !firstPartUrl) {
-        setStatus("Enter a title or server URL first.", true);
-        return;
-      }
 
       try {
         let data = JSON.parse(document.getElementById("jsonEditor").value);
         const newObj = {
           id: "wrest_" + Date.now(),
-          title: title || "عرض مصارعة",
-          description: "",
+          title,
+          description: desc,
           videoUrl: firstPartUrl,
-          thumbnailUrl: "",
+          thumbnailUrl: thumb,
           category,
           wrestlingMode: "عربي",
           topRank: 0,
@@ -623,16 +733,18 @@
         };
 
         if (Array.isArray(data)) {
-          data.push(newObj);
+          data.unshift(newObj);
         } else if (Array.isArray(data.series)) {
-          data.series.push(newObj);
+          data.series.unshift(newObj);
         } else {
           if (!Array.isArray(data.videos)) data.videos = [];
-          data.videos.push(newObj);
+          data.videos.unshift(newObj);
         }
 
         document.getElementById("jsonEditor").value = JSON.stringify(data, null, 2);
         document.getElementById("vidTitle").value = "";
+        document.getElementById("vidDesc").value = "";
+        clearThumb("vidThumb", "vidThumbPreview");
         renderServerInputs("serversContainer", document.getElementById("serverCountSelect").value);
         renderItemsFromEditor();
         publishToGitHub();
@@ -652,26 +764,15 @@
       if (!owner || !repo) throw new Error("Owner/Repo is invalid.");
 
       const url = `https://api.github.com/repos/${owner}/${repo}/contents/${cleanFile}?ref=${cleanBranch}&t=${Date.now()}`;
+      const res = await fetch(url, {
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/vnd.github+json"
+        }
+      });
 
-      let res;
-      try {
-        res = await fetch(url, {
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Accept": "application/vnd.github+json"
-          }
-        });
-      } catch (netErr) {
-        throw new Error(`Network / Failed to fetch (GET): ${netErr.message || netErr}`);
-      }
-
-      if (res.status === 404) {
-        return { exists: false, sha: "", content: "" };
-      }
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`GET failed (HTTP ${res.status}): ${errText}`);
-      }
+      if (res.status === 404) return { exists: false, sha: "", content: "" };
+      if (!res.ok) throw new Error(`GET failed (HTTP ${res.status}): ${await res.text()}`);
 
       const json = await res.json();
       return {
@@ -690,42 +791,31 @@
       const cleanFile = encodeURIComponent(fileName);
 
       if (!token) throw new Error("GitHub Token is empty.");
-      if (!owner || !repo || !fileName) throw new Error("Repository or file name is missing.");
-
       const url = `https://api.github.com/repos/${owner}/${repo}/contents/${cleanFile}`;
       const body = {
-        message: `update ${fileName} from alawiTV admin`,
+        message: `publish ${fileName} fast`,
         content: encodeBase64Utf8(rawEditor),
         branch: branchName
       };
       if (currentSha) body.sha = currentSha;
 
-      let res;
-      try {
-        res = await fetch(url, {
-          method: "PUT",
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(body)
-        });
-      } catch (netErr) {
-        throw new Error(`Network / Failed to fetch (PUT): ${netErr.message || netErr}`);
-      }
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
 
       const text = await res.text();
-
       if (res.status === 409 && allowRetryOn409) {
         const latest = await fetchRemoteFileState({ ...cfg, token, owner, repo, file: fileName, branch: branchName });
         currentSha = latest.sha;
         return await pushContentToGitHub({ ...cfg, token, owner, repo, file: fileName, branch: branchName }, rawEditor, false);
       }
-
-      if (!res.ok) {
-        throw new Error(`PUT failed (HTTP ${res.status}):\n${text}`);
-      }
+      if (!res.ok) throw new Error(`PUT failed (HTTP ${res.status}):\n${text}`);
 
       const out = JSON.parse(text);
       currentSha = out.content?.sha || currentSha;
@@ -735,23 +825,20 @@
     async function saveSettingsAndLoad() {
       saveSettings();
       const cfg = getConfig();
-      if (!cfg.token) {
-        setStatus("Please enter GitHub Token first.", true);
-        return;
-      }
+      if (!cfg.token) { setStatus("Please enter GitHub Token first.", true); return; }
       setStatus(`Fetching ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file})...`);
       try {
         const remote = await fetchRemoteFileState(cfg);
         if (!remote.exists) {
           currentSha = "";
-          setStatus(`File not found on GitHub yet (HTTP 404). Click نشر محتوى to create ${cfg.file}.`, true);
+          setStatus(`File not found yet. Click نشر to create ${cfg.file}.`, true);
           return;
         }
         currentSha = remote.sha;
         document.getElementById("jsonEditor").value = remote.content;
         cancelEditItem();
         renderItemsFromEditor();
-        setStatus(`GET OK (HTTP 200) | SHA: ${currentSha.slice(0, 10)}...`);
+        setStatus(`GET OK | SHA: ${currentSha.slice(0, 10)}`);
       } catch (e) {
         currentSha = "";
         setStatus(e.message, true);
@@ -761,26 +848,18 @@
     async function publishToGitHub() {
       saveSettings();
       const cfg = getConfig();
-      if (!cfg.token) {
-        setStatus("Please enter GitHub Token first.", true);
-        return;
-      }
+      if (!cfg.token) { setStatus("Please enter GitHub Token first.", true); return; }
       const rawEditor = document.getElementById("jsonEditor").value;
-      try {
-        JSON.parse(rawEditor);
-      } catch (e) {
-        setStatus("Invalid JSON:\n" + e.message, true);
-        return;
-      }
+      try { JSON.parse(rawEditor); } catch (e) { setStatus("Invalid JSON:\n" + e.message, true); return; }
 
       try {
         if (!currentSha) {
           const remote = await fetchRemoteFileState(cfg);
           currentSha = remote.sha;
         }
-        setStatus(`Publishing PUT to ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file})...`);
+        setStatus(`Publishing fast to ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file})...`);
         const out = await pushContentToGitHub(cfg, rawEditor);
-        setStatus(`PUT OK (HTTP 200) | Commit: ${(out.commit?.sha || "").slice(0, 10)}`);
+        setStatus(`PUBLISHED OK | Commit: ${(out.commit?.sha || "").slice(0, 10)} — اضغط ⟳ في التطبيق لتحديث فوري`);
       } catch (e) {
         setStatus(e.message, true);
       }
@@ -789,53 +868,29 @@
     async function syncAndPublishToGitHub() {
       saveSettings();
       const cfg = getConfig();
-      if (!cfg.token) {
-        setStatus("Please enter GitHub Token first.", true);
-        return;
-      }
-
+      if (!cfg.token) { setStatus("Please enter GitHub Token first.", true); return; }
       let localData;
-      try {
-        localData = JSON.parse(document.getElementById("jsonEditor").value);
-      } catch (e) {
-        setStatus("Invalid JSON in editor:\n" + e.message, true);
-        return;
-      }
+      try { localData = JSON.parse(document.getElementById("jsonEditor").value); } catch (e) { setStatus("Invalid JSON:\n" + e.message, true); return; }
 
-      setStatus(`Syncing latest ${cfg.file} from GitHub & updating control panel...`);
+      setStatus("Syncing & publishing...");
       try {
         const remote = await fetchRemoteFileState(cfg);
         currentSha = remote.sha;
-
         let mergedJsonStr = JSON.stringify(localData, null, 2);
+
         if (remote.exists && remote.content.trim()) {
           try {
             const remoteData = JSON.parse(remote.content);
             const localArr = getTargetArray(localData);
             const remoteArr = getTargetArray(remoteData);
-
             if (Array.isArray(localArr) && Array.isArray(remoteArr)) {
               const mapById = new Map();
-              remoteArr.forEach((it, idx) => {
-                const key = (it && it.id) ? String(it.id) : `rem_${idx}`;
-                mapById.set(key, it);
-              });
-              localArr.forEach((it, idx) => {
-                const key = (it && it.id) ? String(it.id) : `loc_${idx}`;
-                mapById.set(key, it);
-              });
+              remoteArr.forEach((it, idx) => mapById.set((it && it.id) ? String(it.id) : `rem_${idx}`, it));
+              localArr.forEach((it, idx) => mapById.set((it && it.id) ? String(it.id) : `loc_${idx}`, it));
               const mergedList = Array.from(mapById.values());
-              if (Array.isArray(localData)) {
-                mergedJsonStr = JSON.stringify(mergedList, null, 2);
-              } else if (Array.isArray(localData.videos)) {
-                localData.videos = mergedList;
-                mergedJsonStr = JSON.stringify(localData, null, 2);
-              } else if (Array.isArray(localData.series)) {
-                localData.series = mergedList;
-                mergedJsonStr = JSON.stringify(localData, null, 2);
-              }
-            } else if (typeof remoteData === "object" && !Array.isArray(remoteData) && typeof localData === "object" && !Array.isArray(localData)) {
-              mergedJsonStr = JSON.stringify({ ...remoteData, ...localData }, null, 2);
+              if (Array.isArray(localData)) mergedJsonStr = JSON.stringify(mergedList, null, 2);
+              else if (Array.isArray(localData.videos)) { localData.videos = mergedList; mergedJsonStr = JSON.stringify(localData, null, 2); }
+              else if (Array.isArray(localData.series)) { localData.series = mergedList; mergedJsonStr = JSON.stringify(localData, null, 2); }
             }
           } catch (_) {}
         }
@@ -843,9 +898,8 @@
         document.getElementById("jsonEditor").value = mergedJsonStr;
         cancelEditItem();
         renderItemsFromEditor();
-
         const out = await pushContentToGitHub(cfg, mergedJsonStr);
-        setStatus(`PANEL UPDATED + SYNC + PUT OK | Commit: ${(out.commit?.sha || "").slice(0, 10)}`);
+        setStatus(`SYNC + PUBLISHED OK | Commit: ${(out.commit?.sha || "").slice(0, 10)}`);
       } catch (e) {
         setStatus(e.message, true);
       }
