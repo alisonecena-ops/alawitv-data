@@ -24,12 +24,12 @@
     .status { margin-top: 12px; padding: 10px; border-radius: 8px; background: #0f172a; border: 1px solid #334155; white-space: pre-wrap; font-size: 13px; direction: ltr; text-align: left; }
     .item { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .item-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
-    .item-thumb { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; background: #1e293b; border: 1px solid #334155; flex-shrink: 0; }
+    .item-thumb { width: 58px; height: 58px; border-radius: 8px; object-fit: cover; background: #1e293b; border: 1px solid #334155; flex-shrink: 0; }
     .item small { color: #94a3b8; word-break: break-all; direction: ltr; display: inline-block; }
     .badge { display: inline-block; background: #334155; color: #f8fafc; padding: 2px 7px; border-radius: 6px; font-size: 11px; margin-right: 4px; }
     .srv-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-top: 10px; }
     .edit-panel { margin-bottom: 16px; background: #0b1324; border: 2px solid #22c55e; border-radius: 12px; padding: 14px; display: none; }
-    .img-preview { width: 84px; height: 84px; border-radius: 10px; object-fit: cover; border: 1px solid #475569; background: #0f172a; display: none; }
+    .img-preview { width: 88px; height: 88px; border-radius: 10px; object-fit: cover; border: 1px solid #475569; background: #0f172a; display: none; }
     .pending-note { color: #facc15; font-size: 13px; margin-top: 8px; display: none; }
   </style>
 </head>
@@ -93,8 +93,8 @@
 
     <div class="grid2">
       <div>
-        <label>رابط الصورة أو صورة مرفوعة (يفضل رابط صورة لتخفيف JSON)</label>
-        <input id="editThumb" type="text" placeholder="https://..." oninput="updateImgPreview('editThumb', 'editThumbPreview')" />
+        <label>رابط الصورة من اللوحة (يفضل رابط مباشر لتخفيف JSON)</label>
+        <input id="editThumb" type="text" placeholder="https://example.com/image.jpg" oninput="updateImgPreview('editThumb', 'editThumbPreview')" />
       </div>
       <div>
         <label>رفع صورة من الجهاز (اختياري)</label>
@@ -149,8 +149,8 @@
 
     <div class="grid2">
       <div>
-        <label>رابط الصورة (يفضل رابط مباشر لتقليل حجم JSON)</label>
-        <input id="vidThumb" type="text" placeholder="https://..." oninput="updateImgPreview('vidThumb', 'vidThumbPreview')" />
+        <label>رابط الصورة من اللوحة (يفضل رابط مباشر لتقليل حجم JSON)</label>
+        <input id="vidThumb" type="text" placeholder="https://example.com/image.jpg" oninput="updateImgPreview('vidThumb', 'vidThumbPreview')" />
       </div>
       <div>
         <label>إضافة صورة من الجهاز (اختياري)</label>
@@ -212,14 +212,11 @@
     function setPendingPublish(hasPending, messageText = "") {
       const banner = document.getElementById("pendingBanner");
       banner.style.display = hasPending ? "block" : "none";
-      if (messageText) {
-        setStatus(messageText, false);
-      }
+      if (messageText) setStatus(messageText, false);
     }
 
     function scrollToTopPublish() {
-      const topBox = document.getElementById("topSettingsBox");
-      if (topBox) {
+      if (document.getElementById("topSettingsBox")) {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     }
@@ -233,6 +230,7 @@
       if (iS >= 0) return "https://" + s.substring(iS + 8).trim();
       const iH = low.indexOf("http://");
       if (iH >= 0) return "http://" + s.substring(iH + 7).trim();
+      if (s.startsWith("//")) return "https:" + s;
       return s;
     }
 
@@ -279,8 +277,7 @@
           canvas.height = Math.max(1, h);
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL("image/jpeg", 0.45);
-          document.getElementById(targetInputId).value = compressed;
+          document.getElementById(targetInputId).value = canvas.toDataURL("image/jpeg", 0.45);
           updateImgPreview(targetInputId, previewId);
         };
         img.src = ev.target.result;
@@ -460,7 +457,7 @@
         list.forEach((item, idx) => {
           const title = item.title || item.name || `عنصر #${idx + 1}`;
           const cat = item.category || "";
-          const thumb = normalizeUrl(item.thumbnailUrl || "");
+          const thumb = normalizeUrl(item.thumbnailUrl || item.imageUrl || item.posterUrl || "");
           const srvCount = Array.isArray(item.dailymotionParts) ? item.dailymotionParts.length : 0;
           const url = normalizeUrl(item.videoUrl || item.url || "");
           if (q && !(`${title} ${cat} ${url}`).toLowerCase().includes(q)) return;
@@ -481,7 +478,7 @@
             <strong>${title}</strong>
             ${cat ? `<span class="badge">${cat}</span>` : ""}
             <span class="badge">${srvCount} سيرفر</span>
-            <br><small>${url ? (url.startsWith("data:") ? "صورة/رابط جاهز" : url) : "بدون رابط حالياً"}</small>
+            <br><small>${thumb ? (thumb.startsWith("data:") ? "صورة مرفوعة" : thumb) : (url || "بدون رابط حالياً")}</small>
           `;
           left.appendChild(info);
           div.appendChild(left);
@@ -521,7 +518,7 @@
         document.getElementById("editingItemTitleLabel").textContent = item.title || `#${index + 1}`;
         document.getElementById("editTitle").value = item.title || "";
         document.getElementById("editCategory").value = item.category || "مصارعة WWE";
-        document.getElementById("editThumb").value = item.thumbnailUrl || "";
+        document.getElementById("editThumb").value = item.thumbnailUrl || item.imageUrl || item.posterUrl || "";
         document.getElementById("editDesc").value = item.description || "";
         updateImgPreview("editThumb", "editThumbPreview");
 
