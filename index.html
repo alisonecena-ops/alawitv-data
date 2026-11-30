@@ -27,6 +27,8 @@
     .item-thumb { width: 58px; height: 58px; border-radius: 8px; object-fit: cover; background: #1e293b; border: 1px solid #334155; flex-shrink: 0; }
     .item small { color: #94a3b8; word-break: break-all; direction: ltr; display: inline-block; }
     .badge { display: inline-block; background: #334155; color: #f8fafc; padding: 2px 7px; border-radius: 6px; font-size: 11px; margin-right: 4px; }
+    .badge-live { background: #16a34a; color: #fff; }
+    .badge-vod { background: #2563eb; color: #fff; }
     .srv-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-top: 10px; }
     .edit-panel { margin-bottom: 16px; background: #0b1324; border: 2px solid #22c55e; border-radius: 12px; padding: 14px; display: none; }
     .img-preview { width: 88px; height: 88px; border-radius: 10px; object-fit: cover; border: 1px solid #475569; background: #0f172a; display: none; }
@@ -90,6 +92,13 @@
           <option value="قنوات">قنوات</option>
         </select>
       </div>
+      <div>
+        <label>نوع العرض (بث مباشر أو عرض عادي)</label>
+        <select id="editBroadcastType">
+          <option value="vod">عرض عادي (VOD — بمدة وشريط تقديم)</option>
+          <option value="live">بث مباشر (LIVE)</option>
+        </select>
+      </div>
     </div>
 
     <div class="grid2">
@@ -144,6 +153,13 @@
           <option value="مصارعة AEW">مصارعة AEW</option>
           <option value="مصارعة">مصارعة (عام)</option>
           <option value="قنوات">قنوات</option>
+        </select>
+      </div>
+      <div>
+        <label>نوع العرض (بث مباشر أو عرض عادي)</label>
+        <select id="vidBroadcastType">
+          <option value="vod" selected>عرض عادي (VOD — بمدة وشريط تقديم)</option>
+          <option value="live">بث مباشر (LIVE)</option>
         </select>
       </div>
     </div>
@@ -304,6 +320,15 @@
       if (iH >= 0) return "http://" + s.substring(iH + 7).trim();
       if (s.startsWith("//")) return "https:" + s;
       return s;
+    }
+
+    function detectBroadcastMode(item) {
+      const raw = String(item?.broadcastType || item?.streamType || item?.type || "").trim().toLowerCase();
+      if (raw === "live" || raw === "بث" || raw === "مباشر") return "live";
+      if (raw === "vod" || raw === "normal" || raw === "عرض" || raw === "عادي") return "vod";
+      const cat = String(item?.category || "").toLowerCase();
+      if (cat.includes("قنوات") || cat.includes("قناة") || cat.includes("channel")) return "live";
+      return "vod";
     }
 
     function escapeAttr(val) {
@@ -496,10 +521,13 @@
         list.forEach((item, idx) => {
           const title = item.title || item.name || `عنصر #${idx + 1}`;
           const cat = item.category || "";
+          const mode = detectBroadcastMode(item);
+          const modeLabel = mode === "live" ? "بث مباشر LIVE" : "عرض عادي VOD";
+          const modeBadgeClass = mode === "live" ? "badge-live" : "badge-vod";
           const thumb = normalizeUrl(item.thumbnailUrl || item.imageUrl || item.posterUrl || "");
           const srvCount = Array.isArray(item.dailymotionParts) ? item.dailymotionParts.length : 0;
           const url = normalizeUrl(item.videoUrl || item.url || "");
-          if (q && !(`${title} ${cat} ${url}`).toLowerCase().includes(q)) return;
+          if (q && !(`${title} ${cat} ${modeLabel} ${url}`).toLowerCase().includes(q)) return;
 
           const div = document.createElement("div");
           div.className = "item";
@@ -516,6 +544,7 @@
           info.innerHTML = `
             <strong>${title}</strong>
             ${cat ? `<span class="badge">${cat}</span>` : ""}
+            <span class="badge ${modeBadgeClass}">${modeLabel}</span>
             <span class="badge">${srvCount} سيرفر</span>
             <br><small>${thumb ? (thumb.startsWith("data:") ? "صورة مرفوعة" : thumb) : (url || "بدون رابط حالياً")}</small>
           `;
@@ -557,6 +586,7 @@
         document.getElementById("editingItemTitleLabel").textContent = item.title || `#${index + 1}`;
         document.getElementById("editTitle").value = item.title || "";
         document.getElementById("editCategory").value = item.category || "مصارعة WWE";
+        document.getElementById("editBroadcastType").value = detectBroadcastMode(item);
         document.getElementById("editThumb").value = item.thumbnailUrl || item.imageUrl || item.posterUrl || "";
         document.getElementById("editDesc").value = item.description || "";
         updateImgPreview("editThumb", "editThumbPreview");
@@ -590,6 +620,7 @@
 
       const title = document.getElementById("editTitle").value.trim() || "بدون عنوان";
       const category = document.getElementById("editCategory").value.trim() || "مصارعة WWE";
+      const broadcastType = document.getElementById("editBroadcastType").value === "live" ? "live" : "vod";
       const thumb = normalizeUrl(document.getElementById("editThumb").value);
       const desc = document.getElementById("editDesc").value.trim();
       const srvCountVal = document.getElementById("editServerCountSelect").value;
@@ -609,6 +640,7 @@
           videoUrl: firstUrl,
           thumbnailUrl: thumb,
           category,
+          broadcastType,
           wrestlingMode: old.wrestlingMode || "عربي",
           topRank: old.topRank || 0,
           dailymotionParts
@@ -619,7 +651,7 @@
         persistDraftToStorage(true, updatedJson);
         renderItemsFromEditor();
         cancelEditItem();
-        setPendingPublish(true, `SAVED LOCALLY: [${title}] — اضغط «نشر» بالأعلى لنشر المحتوى.`);
+        setPendingPublish(true, `SAVED LOCALLY: [${title}] (${broadcastType.toUpperCase()}) — اضغط «نشر» بالأعلى لنشر المحتوى.`);
         scrollToTopPublish();
       } catch (e) {
         setStatus("JSON error: " + e.message, true);
@@ -648,6 +680,7 @@
     function addVideoItemLocal() {
       const title = document.getElementById("vidTitle").value.trim() || "بدون عنوان";
       const category = document.getElementById("vidCategory").value.trim() || "مصارعة WWE";
+      const broadcastType = document.getElementById("vidBroadcastType").value === "live" ? "live" : "vod";
       const thumb = normalizeUrl(document.getElementById("vidThumb").value);
       const desc = document.getElementById("vidDesc").value.trim();
       const srvCountVal = document.getElementById("serverCountSelect").value;
@@ -663,6 +696,7 @@
           videoUrl: firstPartUrl,
           thumbnailUrl: thumb,
           category,
+          broadcastType,
           wrestlingMode: "عربي",
           topRank: 0,
           dailymotionParts
@@ -686,7 +720,7 @@
         clearThumb("vidThumb", "vidThumbPreview");
         renderServerInputs("serversContainer", document.getElementById("serverCountSelect").value);
         renderItemsFromEditor();
-        setPendingPublish(true, `ADDED & SAVED LOCALLY: [${title}] — اضغط «نشر» بالأعلى لنشر المحتوى.`);
+        setPendingPublish(true, `ADDED & SAVED LOCALLY: [${title}] (${broadcastType.toUpperCase()}) — اضغط «نشر» بالأعلى لنشر المحتوى.`);
         scrollToTopPublish();
       } catch (e) {
         setStatus("JSON parse error: " + e.message, true);
