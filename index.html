@@ -129,7 +129,7 @@
   </div>
 
   <div class="box">
-    <h3>إضافة عرض مصارعة أو قناة (يفضل استخدام رابط MP4 ثابت)</h3>
+    <h3>إضافة عرض مصارعة أو قناة (يفضل استخدام رابط MP4 أو M3U8 ثابت)</h3>
 
     <div class="grid2">
       <div>
@@ -164,7 +164,7 @@
     </div>
 
     <label>وصف / موعد العرض (اختياري)</label>
-    <input id="vidDesc" type="text" placeholder="مثال: رابط MP4 ثابت" />
+    <input id="vidDesc" type="text" placeholder="مثال: رابط MP4 ثابت أو بث مباشر" />
 
     <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 5)</label>
     <select id="serverCountSelect" onchange="renderServerInputs('serversContainer', this.value)">
@@ -365,6 +365,7 @@
 
       for (let i = 1; i <= count; i++) {
         const part = existingParts[i - 1] || {};
+        const partUrl = part.url || part.url720 || part.url480 || "";
         const card = document.createElement("div");
         card.className = "srv-card";
         card.innerHTML = `
@@ -375,18 +376,8 @@
               <input type="text" class="srv-label" data-srv="${i}" value="${escapeAttr(part.title || `سيرفر ${i}`)}" placeholder="سيرفر ${i}" />
             </div>
             <div>
-              <label style="margin-top: 2px;">رابط السيرفر الرئيسي (MP4 / M3U8)</label>
-              <input type="text" class="srv-main" data-srv="${i}" value="${escapeAttr(part.url720 || part.url || part.url480 || "")}" placeholder="https://.../video.mp4" />
-            </div>
-          </div>
-          <div class="grid2" style="margin-top: 6px;">
-            <div>
-              <label style="margin-top: 2px;">رابط 720p</label>
-              <input type="text" class="srv-720" data-srv="${i}" value="${escapeAttr(part.url720 || "")}" placeholder="https://... (720p)" />
-            </div>
-            <div>
-              <label style="margin-top: 2px;">رابط 480p</label>
-              <input type="text" class="srv-480" data-srv="${i}" value="${escapeAttr(part.url480 || "")}" placeholder="https://... (480p)" />
+              <label style="margin-top: 2px;">رابط السيرفر (MP4 / M3U8)</label>
+              <input type="text" class="srv-main" data-srv="${i}" value="${escapeAttr(partUrl)}" placeholder="https://.../video.mp4" />
             </div>
           </div>
         `;
@@ -402,21 +393,15 @@
       for (let i = 1; i <= count; i++) {
         const lblEl = container.querySelector(`.srv-label[data-srv="${i}"]`);
         const mainEl = container.querySelector(`.srv-main[data-srv="${i}"]`);
-        const u720El = container.querySelector(`.srv-720[data-srv="${i}"]`);
-        const u480El = container.querySelector(`.srv-480[data-srv="${i}"]`);
 
         const title = (lblEl?.value || `سيرفر ${i}`).trim() || `سيرفر ${i}`;
-        const mainUrl = normalizeUrl(mainEl?.value || "");
-        const url720 = normalizeUrl(u720El?.value || "") || mainUrl;
-        const url480 = normalizeUrl(u480El?.value || "");
+        const url = normalizeUrl(mainEl?.value || "");
 
-        if (mainUrl || url720 || url480) {
+        if (url) {
           parts.push({
             number: parts.length + 1,
             title,
-            url: url720 || url480,
-            url720,
-            url480
+            url
           });
         }
       }
@@ -580,7 +565,7 @@
         const srvCount = existingParts.length > 0 ? Math.min(5, existingParts.length) : (item.videoUrl ? 1 : 0);
         const partsForUi = existingParts.length > 0
           ? existingParts
-          : (item.videoUrl ? [{ number: 1, title: "سيرفر 1", url: item.videoUrl, url720: item.videoUrl, url480: "" }] : []);
+          : (item.videoUrl ? [{ number: 1, title: "سيرفر 1", url: item.videoUrl }] : []);
 
         document.getElementById("editServerCountSelect").value = String(srvCount);
         renderServerInputs("editServersContainer", srvCount, partsForUi);
@@ -609,7 +594,7 @@
       const desc = document.getElementById("editDesc").value.trim();
       const srvCountVal = document.getElementById("editServerCountSelect").value;
       const dailymotionParts = collectServersFromContainer("editServersContainer", srvCountVal);
-      const firstUrl = dailymotionParts[0]?.url720 || dailymotionParts[0]?.url480 || "";
+      const firstUrl = dailymotionParts[0]?.url || "";
 
       try {
         const data = JSON.parse(document.getElementById("jsonEditor").value);
@@ -667,7 +652,7 @@
       const desc = document.getElementById("vidDesc").value.trim();
       const srvCountVal = document.getElementById("serverCountSelect").value;
       const dailymotionParts = collectServersFromContainer("serversContainer", srvCountVal);
-      const firstPartUrl = dailymotionParts[0]?.url720 || dailymotionParts[0]?.url480 || "";
+      const firstPartUrl = dailymotionParts[0]?.url || "";
 
       try {
         let data = JSON.parse(document.getElementById("jsonEditor").value);
