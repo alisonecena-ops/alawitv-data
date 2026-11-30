@@ -4,5 +4,11 @@
     "password": "123",
     "active": true,
     "expiresDate": "2026-12-24"
+  },
+  "vip_winner_2": {
+    "username": "vip_winner_2",
+    "password": "456",
+    "active": true,
+    "expiresDate": "2026-12-30"
   }
 }
