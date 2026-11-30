@@ -29,6 +29,7 @@
     .badge { display: inline-block; background: #334155; color: #f8fafc; padding: 2px 7px; border-radius: 6px; font-size: 11px; margin-right: 4px; }
     .badge-live { background: #16a34a; color: #fff; }
     .badge-vod { background: #2563eb; color: #fff; }
+    .badge-sub { background: #d97706; color: #fff; }
     .srv-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-top: 10px; }
     .edit-panel { margin-bottom: 16px; background: #0b1324; border: 2px solid #22c55e; border-radius: 12px; padding: 14px; display: none; }
     .img-preview { width: 88px; height: 88px; border-radius: 10px; object-fit: cover; border: 1px solid #475569; background: #0f172a; display: none; }
@@ -84,13 +85,16 @@
       </div>
       <div>
         <label>التصنيف (category)</label>
-        <select id="editCategory">
-          <option value="مصارعة WWE">مصارعة WWE</option>
-          <option value="مصارعة UFC">مصارعة UFC</option>
-          <option value="مصارعة AEW">مصارعة AEW</option>
-          <option value="مصارعة">مصارعة (عام)</option>
+        <select id="editCategory" onchange="syncSubCategorySelect('editCategory', 'editSubCategoryWrap', 'editSubCategory')">
+          <option value="مصارعة WWE">WWE</option>
+          <option value="مصارعة AEW">AEW</option>
+          <option value="مصارعة UFC">UFC</option>
           <option value="قنوات">قنوات</option>
         </select>
+      </div>
+      <div id="editSubCategoryWrap" style="display:none;">
+        <label>العرض الفرعي</label>
+        <select id="editSubCategory"></select>
       </div>
       <div>
         <label>نوع العرض (بث مباشر أو عرض عادي)</label>
@@ -147,13 +151,16 @@
       </div>
       <div>
         <label>التصنيف (category)</label>
-        <select id="vidCategory">
-          <option value="مصارعة WWE" selected>مصارعة WWE</option>
-          <option value="مصارعة UFC">مصارعة UFC</option>
-          <option value="مصارعة AEW">مصارعة AEW</option>
-          <option value="مصارعة">مصارعة (عام)</option>
+        <select id="vidCategory" onchange="syncSubCategorySelect('vidCategory', 'vidSubCategoryWrap', 'vidSubCategory')">
+          <option value="مصارعة WWE" selected>WWE</option>
+          <option value="مصارعة AEW">AEW</option>
+          <option value="مصارعة UFC">UFC</option>
           <option value="قنوات">قنوات</option>
         </select>
+      </div>
+      <div id="vidSubCategoryWrap">
+        <label>العرض الفرعي</label>
+        <select id="vidSubCategory"></select>
       </div>
       <div>
         <label>نوع العرض (بث مباشر أو عرض عادي)</label>
@@ -200,7 +207,7 @@
     </div>
 
     <label style="margin-top: 18px;">بحث في العناصر الحالية</label>
-    <input id="searchItems" type="text" placeholder="ابحث بالعنوان أو WWE / UFC / AEW / قنوات..." oninput="renderItemsFromEditor()" />
+    <input id="searchItems" type="text" placeholder="ابحث بالعنوان أو WWE / UFC / AEW / RAW / Collision / قنوات..." oninput="renderItemsFromEditor()" />
 
     <div id="itemsList"></div>
 
@@ -219,6 +226,41 @@
     window.addEventListener("error", function(e) {
       setStatus("JS Error: " + (e.message || "Unknown error"), true);
     });
+
+    function syncSubCategorySelect(catSelectId, wrapId, subSelectId, desiredVal = "") {
+      const cat = document.getElementById(catSelectId).value;
+      const wrap = document.getElementById(wrapId);
+      const sel = document.getElementById(subSelectId);
+      sel.innerHTML = "";
+
+      if (cat.includes("WWE")) {
+        wrap.style.display = "block";
+        ["RAW", "SMACKDOWN", "NXT", "PPV"].forEach(val => {
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = val;
+          sel.appendChild(opt);
+        });
+        sel.value = ["RAW", "SMACKDOWN", "NXT", "PPV"].includes((desiredVal || "").toUpperCase())
+          ? desiredVal.toUpperCase()
+          : "RAW";
+      } else if (cat.includes("AEW")) {
+        wrap.style.display = "block";
+        ["DYNAMITE", "COLLISION"].forEach(val => {
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = val;
+          sel.appendChild(opt);
+        });
+        sel.value = ["DYNAMITE", "COLLISION"].includes((desiredVal || "").toUpperCase())
+          ? desiredVal.toUpperCase()
+          : "DYNAMITE";
+      } else {
+        // UFC و قنوات ليس لهما عروض فرعية
+        wrap.style.display = "none";
+        sel.value = "";
+      }
+    }
 
     function setStatus(msg, isError = false) {
       const el = document.getElementById("statusBox");
@@ -462,6 +504,7 @@
           }
         }
       }
+      syncSubCategorySelect("vidCategory", "vidSubCategoryWrap", "vidSubCategory");
       renderServerInputs("serversContainer", document.getElementById("serverCountSelect").value);
       const draftState = loadDraftForCurrentFile();
       renderItemsFromEditor();
@@ -521,13 +564,14 @@
         list.forEach((item, idx) => {
           const title = item.title || item.name || `عنصر #${idx + 1}`;
           const cat = item.category || "";
+          const subCat = item.subCategory || "";
           const mode = detectBroadcastMode(item);
           const modeLabel = mode === "live" ? "بث مباشر LIVE" : "عرض عادي VOD";
           const modeBadgeClass = mode === "live" ? "badge-live" : "badge-vod";
           const thumb = normalizeUrl(item.thumbnailUrl || item.imageUrl || item.posterUrl || "");
           const srvCount = Array.isArray(item.dailymotionParts) ? item.dailymotionParts.length : 0;
           const url = normalizeUrl(item.videoUrl || item.url || "");
-          if (q && !(`${title} ${cat} ${modeLabel} ${url}`).toLowerCase().includes(q)) return;
+          if (q && !(`${title} ${cat} ${subCat} ${modeLabel} ${url}`).toLowerCase().includes(q)) return;
 
           const div = document.createElement("div");
           div.className = "item";
@@ -544,6 +588,7 @@
           info.innerHTML = `
             <strong>${title}</strong>
             ${cat ? `<span class="badge">${cat}</span>` : ""}
+            ${subCat ? `<span class="badge badge-sub">${subCat}</span>` : ""}
             <span class="badge ${modeBadgeClass}">${modeLabel}</span>
             <span class="badge">${srvCount} سيرفر</span>
             <br><small>${thumb ? (thumb.startsWith("data:") ? "صورة مرفوعة" : thumb) : (url || "بدون رابط حالياً")}</small>
@@ -586,6 +631,7 @@
         document.getElementById("editingItemTitleLabel").textContent = item.title || `#${index + 1}`;
         document.getElementById("editTitle").value = item.title || "";
         document.getElementById("editCategory").value = item.category || "مصارعة WWE";
+        syncSubCategorySelect("editCategory", "editSubCategoryWrap", "editSubCategory", item.subCategory || "");
         document.getElementById("editBroadcastType").value = detectBroadcastMode(item);
         document.getElementById("editThumb").value = item.thumbnailUrl || item.imageUrl || item.posterUrl || "";
         document.getElementById("editDesc").value = item.description || "";
@@ -620,6 +666,9 @@
 
       const title = document.getElementById("editTitle").value.trim() || "بدون عنوان";
       const category = document.getElementById("editCategory").value.trim() || "مصارعة WWE";
+      const subCategory = (category.includes("WWE") || category.includes("AEW"))
+        ? document.getElementById("editSubCategory").value.trim()
+        : "";
       const broadcastType = document.getElementById("editBroadcastType").value === "live" ? "live" : "vod";
       const thumb = normalizeUrl(document.getElementById("editThumb").value);
       const desc = document.getElementById("editDesc").value.trim();
@@ -640,6 +689,7 @@
           videoUrl: firstUrl,
           thumbnailUrl: thumb,
           category,
+          subCategory,
           broadcastType,
           wrestlingMode: old.wrestlingMode || "عربي",
           topRank: old.topRank || 0,
@@ -651,7 +701,7 @@
         persistDraftToStorage(true, updatedJson);
         renderItemsFromEditor();
         cancelEditItem();
-        setPendingPublish(true, `SAVED LOCALLY: [${title}] (${broadcastType.toUpperCase()}) — اضغط «نشر» بالأعلى لنشر المحتوى.`);
+        setPendingPublish(true, `SAVED LOCALLY: [${title}] ${subCategory ? `(${subCategory})` : ""} — اضغط «نشر» بالأعلى لنشر المحتوى.`);
         scrollToTopPublish();
       } catch (e) {
         setStatus("JSON error: " + e.message, true);
@@ -680,6 +730,9 @@
     function addVideoItemLocal() {
       const title = document.getElementById("vidTitle").value.trim() || "بدون عنوان";
       const category = document.getElementById("vidCategory").value.trim() || "مصارعة WWE";
+      const subCategory = (category.includes("WWE") || category.includes("AEW"))
+        ? document.getElementById("vidSubCategory").value.trim()
+        : "";
       const broadcastType = document.getElementById("vidBroadcastType").value === "live" ? "live" : "vod";
       const thumb = normalizeUrl(document.getElementById("vidThumb").value);
       const desc = document.getElementById("vidDesc").value.trim();
@@ -696,6 +749,7 @@
           videoUrl: firstPartUrl,
           thumbnailUrl: thumb,
           category,
+          subCategory,
           broadcastType,
           wrestlingMode: "عربي",
           topRank: 0,
@@ -720,7 +774,7 @@
         clearThumb("vidThumb", "vidThumbPreview");
         renderServerInputs("serversContainer", document.getElementById("serverCountSelect").value);
         renderItemsFromEditor();
-        setPendingPublish(true, `ADDED & SAVED LOCALLY: [${title}] (${broadcastType.toUpperCase()}) — اضغط «نشر» بالأعلى لنشر المحتوى.`);
+        setPendingPublish(true, `ADDED & SAVED LOCALLY: [${title}] ${subCategory ? `(${subCategory})` : ""} — اضغط «نشر» بالأعلى لنشر المحتوى.`);
         scrollToTopPublish();
       } catch (e) {
         setStatus("JSON parse error: " + e.message, true);
