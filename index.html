@@ -46,7 +46,7 @@
     <div class="grid2">
       <div>
         <label>المستودع (Owner / Repo)</label>
-        <input id="repoInput" type="text" value="alisonecena-ops/alawitv-data" oninput="currentSha = '';" />
+        <input id="repoInput" type="text" value="alisonecena-ops/alawitv-data" oninput="onTargetChanged()" />
       </div>
       <div>
         <label>الفرع والملف المستهدف</label>
@@ -57,7 +57,7 @@
             <option value="main:accounts.json">main:accounts.json</option>
             <option value="main:comments.json">main:comments.json</option>
           </select>
-          <input id="fileInput" type="text" value="main:videos.json" oninput="currentSha = '';" style="flex: 1;" />
+          <input id="fileInput" type="text" value="main:videos.json" oninput="onTargetChanged()" style="flex: 1;" />
         </div>
       </div>
     </div>
@@ -65,6 +65,7 @@
     <div class="row">
       <button type="button" class="btn-load" onclick="saveSettingsAndLoad()">حفظ وجلب الملف</button>
       <button type="button" class="btn-save" id="topPublishBtn" onclick="publishToGitHub()">نشر</button>
+      <button type="button" class="btn-secondary" onclick="restoreFromGitHubOverwrite()">استعادة من GitHub</button>
     </div>
     <div id="pendingBanner" class="pending-note">⚠️ يوجد محتوى محفوظ محلياً وجاهز — اضغط «نشر» لرفعه إلى GitHub.</div>
     <div id="statusBox" class="status">Status: Ready.</div>
@@ -221,6 +222,77 @@
       }
     }
 
+    function getConfig() {
+      const token = document.getElementById("tokenInput").value.trim();
+      const repoFull = document.getElementById("repoInput").value.trim();
+      const parts = repoFull.split("/");
+      const branchFile = document.getElementById("fileInput").value.trim();
+      const bfParts = branchFile.split(":");
+      return {
+        token,
+        owner: (parts[0] || "alisonecena-ops").trim(),
+        repo: (parts[1] || "alawitv-data").trim(),
+        branch: (bfParts[0] || "main").trim(),
+        file: (bfParts[1] || "videos.json").trim()
+      };
+    }
+
+    function getDraftStorageKey(cfg = getConfig()) {
+      return `alawi_v3_draft_${cfg.owner}_${cfg.repo}_${cfg.branch}_${cfg.file}`;
+    }
+
+    function getPendingFlagKey(cfg = getConfig()) {
+      return `alawi_v3_pending_${cfg.owner}_${cfg.repo}_${cfg.branch}_${cfg.file}`;
+    }
+
+    function getDefaultTemplateForFile(fileName) {
+      const low = (fileName || "").toLowerCase();
+      if (low.endsWith("accounts.json")) return JSON.stringify({ accounts: {} }, null, 2);
+      if (low.endsWith("comments.json")) return JSON.stringify({ comments: [] }, null, 2);
+      return "[]";
+    }
+
+    function persistDraftToStorage(markPending = true, rawOverride = null) {
+      const cfg = getConfig();
+      const raw = rawOverride !== null ? rawOverride : document.getElementById("jsonEditor").value;
+      try {
+        localStorage.setItem(getDraftStorageKey(cfg), raw);
+        if (markPending) {
+          localStorage.setItem(getPendingFlagKey(cfg), "1");
+          document.getElementById("pendingBanner").style.display = "block";
+        } else {
+          localStorage.removeItem(getPendingFlagKey(cfg));
+          document.getElementById("pendingBanner").style.display = "none";
+        }
+      } catch (e) {
+        setStatus("Storage warning: " + e.message, true);
+      }
+    }
+
+    function loadDraftForCurrentFile() {
+      const cfg = getConfig();
+      const savedDraft = localStorage.getItem(getDraftStorageKey(cfg));
+      const isPending = localStorage.getItem(getPendingFlagKey(cfg)) === "1";
+
+      if (savedDraft !== null) {
+        document.getElementById("jsonEditor").value = savedDraft;
+      } else {
+        document.getElementById("jsonEditor").value = getDefaultTemplateForFile(cfg.file);
+      }
+      document.getElementById("pendingBanner").style.display = isPending ? "block" : "none";
+      return { hasDraft: savedDraft !== null, isPending };
+    }
+
+    function onTargetChanged() {
+      currentSha = "";
+      cancelEditItem();
+      const state = loadDraftForCurrentFile();
+      renderItemsFromEditor();
+      if (state.isPending) {
+        setStatus(`Loaded local unsaved draft for ${getConfig().file}. Click «نشر» to publish.`);
+      }
+    }
+
     function normalizeUrl(raw) {
       const s = (raw || "").replace(/[\u200E\u200F\u200B-\u200D\uFEFF]/g, "").trim();
       if (!s || s.toLowerCase() === "null") return "";
@@ -303,7 +375,7 @@
               <input type="text" class="srv-label" data-srv="${i}" value="${escapeAttr(part.title || `سيرفر ${i}`)}" placeholder="سيرفر ${i}" />
             </div>
             <div>
-              <label style="margin-top: 2px;">رابط السيرفر الرئيسي (MP4)</label>
+              <label style="margin-top: 2px;">رابط السيرفر الرئيسي (MP4 / M3U8)</label>
               <input type="text" class="srv-main" data-srv="${i}" value="${escapeAttr(part.url720 || part.url || part.url480 || "")}" placeholder="https://.../video.mp4" />
             </div>
           </div>
@@ -354,31 +426,7 @@
     function applyPresetFile() {
       const val = document.getElementById("presetFileSelect").value;
       document.getElementById("fileInput").value = val;
-      currentSha = "";
-      cancelEditItem();
-      if (val.endsWith("accounts.json")) {
-        document.getElementById("jsonEditor").value = JSON.stringify({ accounts: {} }, null, 2);
-      } else if (val.endsWith("comments.json")) {
-        document.getElementById("jsonEditor").value = JSON.stringify({ comments: [] }, null, 2);
-      } else {
-        document.getElementById("jsonEditor").value = "[]";
-      }
-      renderItemsFromEditor();
-    }
-
-    function getConfig() {
-      const token = document.getElementById("tokenInput").value.trim();
-      const repoFull = document.getElementById("repoInput").value.trim();
-      const parts = repoFull.split("/");
-      const branchFile = document.getElementById("fileInput").value.trim();
-      const bfParts = branchFile.split(":");
-      return {
-        token,
-        owner: (parts[0] || "alisonecena-ops").trim(),
-        repo: (parts[1] || "alawitv-data").trim(),
-        branch: (bfParts[0] || "main").trim(),
-        file: (bfParts[1] || "videos.json").trim()
-      };
+      onTargetChanged();
     }
 
     function saveSettings() {
@@ -405,7 +453,11 @@
         }
       }
       renderServerInputs("serversContainer", document.getElementById("serverCountSelect").value);
+      const draftState = loadDraftForCurrentFile();
       renderItemsFromEditor();
+      if (draftState.isPending) {
+        setStatus(`Restored unsaved local draft for ${getConfig().file}. Click «نشر» to upload.`);
+      }
     }
 
     function clearToken() {
@@ -438,9 +490,11 @@
     function formatJsonEditor() {
       try {
         const parsed = JSON.parse(document.getElementById("jsonEditor").value);
-        document.getElementById("jsonEditor").value = JSON.stringify(parsed, null, 2);
+        const formatted = JSON.stringify(parsed, null, 2);
+        document.getElementById("jsonEditor").value = formatted;
+        persistDraftToStorage(true, formatted);
         renderItemsFromEditor();
-        setStatus("Formatted JSON.");
+        setStatus("Formatted & saved locally.");
       } catch (e) {
         setStatus("Invalid JSON: " + e.message, true);
       }
@@ -575,7 +629,9 @@
           dailymotionParts
         };
 
-        document.getElementById("jsonEditor").value = JSON.stringify(data, null, 2);
+        const updatedJson = JSON.stringify(data, null, 2);
+        document.getElementById("jsonEditor").value = updatedJson;
+        persistDraftToStorage(true, updatedJson);
         renderItemsFromEditor();
         cancelEditItem();
         setPendingPublish(true, `SAVED LOCALLY: [${title}] — اضغط «نشر» بالأعلى لنشر المحتوى.`);
@@ -589,12 +645,15 @@
       try {
         const data = JSON.parse(document.getElementById("jsonEditor").value);
         const list = getTargetArray(data);
-        if (!list) return;
+        if (!list || !list[index]) return;
+        const removedTitle = list[index].title || `#${index + 1}`;
         list.splice(index, 1);
-        document.getElementById("jsonEditor").value = JSON.stringify(data, null, 2);
+        const updatedJson = JSON.stringify(data, null, 2);
+        document.getElementById("jsonEditor").value = updatedJson;
+        persistDraftToStorage(true, updatedJson);
         cancelEditItem();
         renderItemsFromEditor();
-        setPendingPublish(true, "REMOVED LOCALLY — اضغط «نشر» بالأعلى لتحديث المحتوى على GitHub.");
+        setPendingPublish(true, `REMOVED LOCALLY: [${removedTitle}] — اضغط «نشر» بالأعلى لتحديث المحتوى على GitHub.`);
         scrollToTopPublish();
       } catch (e) {
         setStatus("JSON error: " + e.message, true);
@@ -633,7 +692,10 @@
           data.videos.unshift(newObj);
         }
 
-        document.getElementById("jsonEditor").value = JSON.stringify(data, null, 2);
+        const updatedJson = JSON.stringify(data, null, 2);
+        document.getElementById("jsonEditor").value = updatedJson;
+        persistDraftToStorage(true, updatedJson);
+
         document.getElementById("vidTitle").value = "";
         document.getElementById("vidDesc").value = "";
         clearThumb("vidThumb", "vidThumbPreview");
@@ -649,7 +711,9 @@
     function saveEditorAndGoTop() {
       try {
         const parsed = JSON.parse(document.getElementById("jsonEditor").value);
-        document.getElementById("jsonEditor").value = JSON.stringify(parsed, null, 2);
+        const formatted = JSON.stringify(parsed, null, 2);
+        document.getElementById("jsonEditor").value = formatted;
+        persistDraftToStorage(true, formatted);
         renderItemsFromEditor();
         setPendingPublish(true, "SAVED LOCALLY — اضغط «نشر» بالأعلى لنشر المحتوى.");
         scrollToTopPublish();
@@ -743,17 +807,54 @@
         const remote = await fetchRemoteFileState(cfg);
         if (!remote.exists) {
           currentSha = "";
-          setStatus(`File not found yet. Click نشر to create ${cfg.file}.`, true);
+          const hasLocal = localStorage.getItem(getDraftStorageKey(cfg)) !== null;
+          if (!hasLocal) {
+            const tpl = getDefaultTemplateForFile(cfg.file);
+            document.getElementById("jsonEditor").value = tpl;
+            persistDraftToStorage(false, tpl);
+          }
+          renderItemsFromEditor();
+          setStatus(`File not found on GitHub yet. Local draft kept — click «نشر» to create ${cfg.file}.`, true);
           return;
         }
         currentSha = remote.sha;
+        const hasPendingLocal = localStorage.getItem(getPendingFlagKey(cfg)) === "1";
+        if (hasPendingLocal) {
+          renderItemsFromEditor();
+          setPendingPublish(true, `SHA synced (${currentSha.slice(0, 10)}) while keeping your local unsaved changes. Click «نشر» to upload or «استعادة من GitHub» to overwrite.`);
+          return;
+        }
         document.getElementById("jsonEditor").value = remote.content;
+        persistDraftToStorage(false, remote.content);
         cancelEditItem();
         renderItemsFromEditor();
         setPendingPublish(false);
         setStatus(`GET OK | SHA: ${currentSha.slice(0, 10)} | Length: ${remote.content.length}`);
       } catch (e) {
         currentSha = "";
+        setStatus(e.message, true);
+      }
+    }
+
+    async function restoreFromGitHubOverwrite() {
+      saveSettings();
+      const cfg = getConfig();
+      if (!cfg.token) { setStatus("Please enter GitHub Token first.", true); return; }
+      setStatus(`Restoring ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file}) from GitHub...`);
+      try {
+        const remote = await fetchRemoteFileState(cfg);
+        if (!remote.exists) {
+          setStatus(`Remote file ${cfg.file} does not exist yet.`, true);
+          return;
+        }
+        currentSha = remote.sha;
+        document.getElementById("jsonEditor").value = remote.content;
+        persistDraftToStorage(false, remote.content);
+        cancelEditItem();
+        renderItemsFromEditor();
+        setPendingPublish(false);
+        setStatus(`RESTORED FROM GITHUB | SHA: ${currentSha.slice(0, 10)}`);
+      } catch (e) {
         setStatus(e.message, true);
       }
     }
@@ -766,10 +867,12 @@
       const rawEditor = document.getElementById("jsonEditor").value;
       try { JSON.parse(rawEditor); } catch (e) { setStatus("Invalid JSON:\n" + e.message, true); return; }
 
+      persistDraftToStorage(true, rawEditor);
       isPublishing = true;
       try {
         setStatus(`Publishing (${rawEditor.length} chars) to ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file})...`);
         const out = await pushContentToGitHub(cfg, rawEditor);
+        persistDraftToStorage(false, rawEditor);
         setPendingPublish(false);
         setStatus(`PUBLISHED OK | Commit: ${(out.commit?.sha || "").slice(0, 10)} — اضغط ⟳ في التطبيق لتحديث فوري`);
       } catch (e) {
@@ -779,7 +882,11 @@
       }
     }
 
-    document.getElementById("jsonEditor").addEventListener("input", renderItemsFromEditor);
+    document.getElementById("jsonEditor").addEventListener("input", function() {
+      persistDraftToStorage(true, document.getElementById("jsonEditor").value);
+      renderItemsFromEditor();
+    });
+
     loadSavedSettings();
   </script>
 </body>
