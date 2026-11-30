@@ -1,49 +1,19 @@
 [
   {
-    "id": "wrest_1796024429954",
-    "title": "WWE mondy night RAW",
+    "id": "wrest_1796025239102",
+    "title": "rudaw",
     "description": "",
-    "videoUrl": "",
-    "thumbnailUrl": "https://watch-wrestling.eu/wp-content/uploads/2024/12/WWE-Raw-Netflix-2025.jpg",
-    "category": "مصارعة WWE",
-    "wrestlingMode": "عربي",
-    "topRank": 0,
-    "dailymotionParts": []
-  },
-  {
-    "id": "wrest_1795874191866",
-    "title": "WWE Savior Series",
-    "description": "",
-    "videoUrl": "https://swift-owl-21.nightcityv.site/article/L3d3ZS9XV0UuU1NXRy4xMS4yOC4yMDI2LTEwODBwX2I0MWE5/ws.m3u8",
-    "thumbnailUrl": "https://watch-wrestling.eu/wp-content/uploads/2026/11/WWE-Survivor-Series-WarGames-2026-Live-Full-Show-768x432.webp",
-    "category": "مصارعة WWE",
-    "wrestlingMode": "عربي",
-    "topRank": 0,
-    "dailymotionParts": [
-      {
-        "number": 1,
-        "title": "فيدفرام",
-        "url": "https://swift-owl-21.nightcityv.site/article/L3d3ZS9XV0UuU1NXRy4xMS4yOC4yMDI2LTEwODBwX2I0MWE5/ws.m3u8",
-        "url720": "https://swift-owl-21.nightcityv.site/article/L3d3ZS9XV0UuU1NXRy4xMS4yOC4yMDI2LTEwODBwX2I0MWE5/ws.m3u8",
-        "url480": ""
-      }
-    ]
-  },
-  {
-    "id": "wrest_1795856633238",
-    "title": "smackdown WWE",
-    "description": "",
-    "videoUrl": "https://prime-frog-47.nightcityv.site/article/L3d3ZS9XV0UuU21hY2tEb3duLjIwMjYuMTEuMjcuMTA4MHAuV0VCLmgyNjQtSEVFTF9hMzA0ZQ==/ws.m3u8",
-    "thumbnailUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSpRjNgrMziru4U7kdCWZ3yikmivmcHE-0SCiGQjcgIA&s=10",
-    "category": "مصارعة WWE",
+    "videoUrl": "https://live.rudaw.net/hls/rudaw-tv/master.m3u8](https://live.rudaw.net/hls/rudaw-tv/master.m3u8)",
+    "thumbnailUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSn5GWJGa6oHJVSumqBBhIaNeNcgX6wp7ZtkFTfwUd8mQ&s=10",
+    "category": "قنوات",
     "wrestlingMode": "عربي",
     "topRank": 0,
     "dailymotionParts": [
       {
         "number": 1,
         "title": "سيرفر 1",
-        "url": "https://prime-frog-47.nightcityv.site/article/L3d3ZS9XV0UuU21hY2tEb3duLjIwMjYuMTEuMjcuMTA4MHAuV0VCLmgyNjQtSEVFTF9hMzA0ZQ==/ws.m3u8",
-        "url720": "https://prime-frog-47.nightcityv.site/article/L3d3ZS9XV0UuU21hY2tEb3duLjIwMjYuMTEuMjcuMTA4MHAuV0VCLmgyNjQtSEVFTF9hMzA0ZQ==/ws.m3u8",
+        "url": "https://live.rudaw.net/hls/rudaw-tv/master.m3u8](https://live.rudaw.net/hls/rudaw-tv/master.m3u8)",
+        "url720": "https://live.rudaw.net/hls/rudaw-tv/master.m3u8](https://live.rudaw.net/hls/rudaw-tv/master.m3u8)",
         "url480": ""
       }
     ]
