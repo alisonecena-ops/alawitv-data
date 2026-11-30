@@ -3,7 +3,7 @@
     "id": "wrest_1796025239102",
     "title": "rudaw",
     "description": "",
-    "videoUrl": "https://live.rudaw.net/hls/rudaw-tv/master.m3u8](https://live.rudaw.net/hls/rudaw-tv/master.m3u8)",
+    "videoUrl": "https://live.rudaw.net/hls/rudaw-tv/master.m3u8",
     "thumbnailUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSn5GWJGa6oHJVSumqBBhIaNeNcgX6wp7ZtkFTfwUd8mQ&s=10",
     "category": "قنوات",
     "wrestlingMode": "عربي",
@@ -12,9 +12,12 @@
       {
         "number": 1,
         "title": "سيرفر 1",
-        "url": "https://live.rudaw.net/hls/rudaw-tv/master.m3u8](https://live.rudaw.net/hls/rudaw-tv/master.m3u8)",
-        "url720": "https://live.rudaw.net/hls/rudaw-tv/master.m3u8](https://live.rudaw.net/hls/rudaw-tv/master.m3u8)",
-        "url480": ""
+        "url": "https://live.rudaw.net/hls/rudaw-tv/master.m3u8"
+      },
+      {
+        "number": 2,
+        "title": "سيرفر 2",
+        "url": "https://svs.itworkscdn.net/rudawlive/rudawlive.smil/playlist.m3u8"
       }
     ]
   }
