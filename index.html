@@ -30,6 +30,7 @@
     .badge-live { background: #16a34a; color: #fff; }
     .badge-vod { background: #2563eb; color: #fff; }
     .badge-sub { background: #d97706; color: #fff; }
+    .badge-warn { background: #92400e; color: #fde68a; }
     .srv-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-top: 10px; }
     .edit-panel { margin-bottom: 16px; background: #0b1324; border: 2px solid #22c55e; border-radius: 12px; padding: 14px; display: none; }
     .img-preview { width: 88px; height: 88px; border-radius: 10px; object-fit: cover; border: 1px solid #475569; background: #0f172a; display: none; }
@@ -123,7 +124,7 @@
     <label>وصف / ملاحظة (اختياري)</label>
     <input id="editDesc" type="text" placeholder="مثال: رابط MP4 ثابت..." />
 
-    <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 5 — اترك الرابط فارغاً إذا لم يجهز بعد)</label>
+    <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 5 — يمكن ترك الرابط فارغاً ونشر العنصر)</label>
     <select id="editServerCountSelect" onchange="onServerCountChange('editServersContainer', this.value)">
       <option value="0">0 سيرفر (بدون روابط حالياً)</option>
       <option value="1">1 سيرفر</option>
@@ -142,7 +143,7 @@
   </div>
 
   <div class="box">
-    <h3>إضافة عرض مصارعة أو قناة (يفضل استخدام رابط MP4 أو M3U8 ثابت)</h3>
+    <h3>إضافة عرض مصارعة أو قناة (يمكن النشر حتى بدون روابط وإضافة الروابط لاحقاً)</h3>
 
     <div class="grid2">
       <div>
@@ -377,7 +378,8 @@
     }
 
     function updateImgPreview(inputId, previewId) {
-      const val = normalizeUrl(document.getElementById(inputId).value);
+      const rawVal = document.getElementById(inputId).value;
+      const val = normalizeUrl(rawVal);
       const img = document.getElementById(previewId);
       if (val) {
         img.src = val;
@@ -424,7 +426,6 @@
       fileInput.value = "";
     }
 
-    // قراءة جميع صفوف السيرفرات الحالية من الواجهة والاحتفاظ بها حتى لو كانت فارغة جزئياً
     function readCurrentServerRows(containerId) {
       const container = document.getElementById(containerId);
       if (!container) return [];
@@ -445,7 +446,6 @@
       return rows;
     }
 
-    // عند تغيير عدد السيرفرات نحافظ على الروابط والأسماء الموجودة مسبقاً
     function onServerCountChange(containerId, newCountVal) {
       const currentRows = readCurrentServerRows(containerId);
       renderServerInputs(containerId, newCountVal, currentRows);
@@ -463,14 +463,14 @@
         const card = document.createElement("div");
         card.className = "srv-card";
         card.innerHTML = `
-          <strong>سيرفر ${i} (اختياري)</strong>
+          <strong>سيرفر ${i} (اختياري — يمكن ترك الرابط فارغاً)</strong>
           <div class="grid2" style="margin-top: 6px;">
             <div>
               <label style="margin-top: 2px;">اسم السيرفر</label>
               <input type="text" class="srv-label" data-srv="${i}" value="${escapeAttr(partTitle)}" placeholder="سيرفر ${i}" />
             </div>
             <div>
-              <label style="margin-top: 2px;">رابط السيرفر (MP4 / M3U8)</label>
+              <label style="margin-top: 2px;">رابط السيرفر (MP4 / M3U8 — اختياري)</label>
               <input type="text" class="srv-main" data-srv="${i}" value="${escapeAttr(partUrl)}" placeholder="https://.../video.mp4" />
             </div>
           </div>
@@ -479,6 +479,7 @@
       }
     }
 
+    // يحفظ السيرفرات حتى لو كانت روابطها فارغة حتى لا يضيع العنصر عند النشر بدون روابط
     function collectServersFromContainer(containerId, countVal) {
       const container = document.getElementById(containerId);
       const count = Math.min(5, Math.max(0, parseInt(countVal, 10) || 0));
@@ -491,13 +492,11 @@
         const title = (lblEl?.value || `سيرفر ${i}`).trim() || `سيرفر ${i}`;
         const url = normalizeUrl(mainEl?.value || "");
 
-        if (url) {
-          parts.push({
-            number: parts.length + 1,
-            title,
-            url
-          });
-        }
+        parts.push({
+          number: i,
+          title,
+          url
+        });
       }
       return parts;
     }
@@ -596,9 +595,10 @@
           const modeLabel = mode === "live" ? "بث مباشر LIVE" : "عرض عادي VOD";
           const modeBadgeClass = mode === "live" ? "badge-live" : "badge-vod";
           const thumb = normalizeUrl(item.thumbnailUrl || item.imageUrl || item.posterUrl || "");
-          const srvCount = Array.isArray(item.dailymotionParts) ? item.dailymotionParts.length : 0;
-          const url = normalizeUrl(item.videoUrl || item.url || "");
-          if (q && !(`${title} ${cat} ${subCat} ${modeLabel} ${url}`).toLowerCase().includes(q)) return;
+          const partsArr = Array.isArray(item.dailymotionParts) ? item.dailymotionParts : [];
+          const activeLinksCount = partsArr.filter(p => normalizeUrl(p?.url || p?.url720 || p?.url480 || "")).length;
+          const firstLink = partsArr.map(p => normalizeUrl(p?.url || p?.url720 || p?.url480 || "")).find(Boolean) || normalizeUrl(item.videoUrl || item.url || "");
+          if (q && !(`${title} ${cat} ${subCat} ${modeLabel} ${firstLink}`).toLowerCase().includes(q)) return;
 
           const div = document.createElement("div");
           div.className = "item";
@@ -612,13 +612,15 @@
             left.appendChild(img);
           }
           const info = document.createElement("div");
+          const noLinkBadge = !firstLink ? `<span class="badge badge-warn">بدون روابط حالياً</span>` : "";
           info.innerHTML = `
             <strong>${title}</strong>
             ${cat ? `<span class="badge">${cat}</span>` : ""}
             ${subCat ? `<span class="badge badge-sub">${subCat}</span>` : ""}
             <span class="badge ${modeBadgeClass}">${modeLabel}</span>
-            <span class="badge">${srvCount} سيرفر</span>
-            <br><small>${thumb ? (thumb.startsWith("data:") ? "صورة مرفوعة" : thumb) : (url || "بدون رابط حالياً")}</small>
+            <span class="badge">${partsArr.length} سيرفر (${activeLinksCount} رابط)</span>
+            ${noLinkBadge}
+            <br><small>${thumb ? (thumb.startsWith("data:") ? "صورة مرفوعة ومحدثة" : thumb) : (firstLink || "منشور بدون رابط حالياً")}</small>
           `;
           left.appendChild(info);
           div.appendChild(left);
@@ -660,7 +662,8 @@
         document.getElementById("editCategory").value = item.category || "مصارعة WWE";
         syncSubCategorySelect("editCategory", "editSubCategoryWrap", "editSubCategory", item.subCategory || "");
         document.getElementById("editBroadcastType").value = detectBroadcastMode(item);
-        document.getElementById("editThumb").value = item.thumbnailUrl || item.imageUrl || item.posterUrl || "";
+        const currentThumb = normalizeUrl(item.thumbnailUrl || item.imageUrl || item.posterUrl || "");
+        document.getElementById("editThumb").value = currentThumb;
         document.getElementById("editDesc").value = item.description || "";
         updateImgPreview("editThumb", "editThumbPreview");
 
@@ -701,7 +704,7 @@
       const desc = document.getElementById("editDesc").value.trim();
       const srvCountVal = document.getElementById("editServerCountSelect").value;
       const dailymotionParts = collectServersFromContainer("editServersContainer", srvCountVal);
-      const firstUrl = dailymotionParts[0]?.url || "";
+      const firstUrl = dailymotionParts.map(p => p.url).find(Boolean) || "";
 
       try {
         const data = JSON.parse(document.getElementById("jsonEditor").value);
@@ -728,7 +731,7 @@
         persistDraftToStorage(true, updatedJson);
         renderItemsFromEditor();
         cancelEditItem();
-        setPendingPublish(true, `SAVED LOCALLY: [${title}] ${subCategory ? `(${subCategory})` : ""} — اضغط «نشر» بالأعلى لنشر المحتوى.`);
+        setPendingPublish(true, `SAVED LOCALLY: [${title}] — تم حفظ الصورة والتعديلات، اضغط «نشر» بالأعلى لرفعها إلى GitHub.`);
         scrollToTopPublish();
       } catch (e) {
         setStatus("JSON error: " + e.message, true);
@@ -765,7 +768,7 @@
       const desc = document.getElementById("vidDesc").value.trim();
       const srvCountVal = document.getElementById("serverCountSelect").value;
       const dailymotionParts = collectServersFromContainer("serversContainer", srvCountVal);
-      const firstPartUrl = dailymotionParts[0]?.url || "";
+      const firstPartUrl = dailymotionParts.map(p => p.url).find(Boolean) || "";
 
       try {
         let data = JSON.parse(document.getElementById("jsonEditor").value);
@@ -801,7 +804,7 @@
         clearThumb("vidThumb", "vidThumbPreview");
         renderServerInputs("serversContainer", document.getElementById("serverCountSelect").value);
         renderItemsFromEditor();
-        setPendingPublish(true, `ADDED & SAVED LOCALLY: [${title}] ${subCategory ? `(${subCategory})` : ""} — اضغط «نشر» بالأعلى لنشر المحتوى.`);
+        setPendingPublish(true, `ADDED & SAVED LOCALLY: [${title}] ${!firstPartUrl ? "(بدون روابط حالياً)" : ""} — اضغط «نشر» بالأعلى لنشر المحتوى.`);
         scrollToTopPublish();
       } catch (e) {
         setStatus("JSON parse error: " + e.message, true);
