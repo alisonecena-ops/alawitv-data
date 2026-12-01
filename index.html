@@ -124,7 +124,7 @@
     <input id="editDesc" type="text" placeholder="مثال: رابط MP4 ثابت..." />
 
     <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 5 — اترك الرابط فارغاً إذا لم يجهز بعد)</label>
-    <select id="editServerCountSelect" onchange="renderServerInputs('editServersContainer', this.value)">
+    <select id="editServerCountSelect" onchange="onServerCountChange('editServersContainer', this.value)">
       <option value="0">0 سيرفر (بدون روابط حالياً)</option>
       <option value="1">1 سيرفر</option>
       <option value="2">2 سيرفرات</option>
@@ -190,7 +190,7 @@
     <input id="vidDesc" type="text" placeholder="مثال: رابط MP4 ثابت أو بث مباشر" />
 
     <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 5)</label>
-    <select id="serverCountSelect" onchange="renderServerInputs('serversContainer', this.value)">
+    <select id="serverCountSelect" onchange="onServerCountChange('serversContainer', this.value)">
       <option value="0" selected>0 سيرفر (بدون رابط)</option>
       <option value="1">1 سيرفر</option>
       <option value="2">2 سيرفرات</option>
@@ -256,7 +256,6 @@
           ? desiredVal.toUpperCase()
           : "DYNAMITE";
       } else {
-        // UFC و قنوات ليس لهما عروض فرعية
         wrap.style.display = "none";
         sel.value = "";
       }
@@ -425,6 +424,33 @@
       fileInput.value = "";
     }
 
+    // قراءة جميع صفوف السيرفرات الحالية من الواجهة والاحتفاظ بها حتى لو كانت فارغة جزئياً
+    function readCurrentServerRows(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return [];
+      const cards = container.querySelectorAll(".srv-card");
+      const rows = [];
+      cards.forEach((cardEl, idx) => {
+        const num = idx + 1;
+        const lblInput = cardEl.querySelector(".srv-label");
+        const urlInput = cardEl.querySelector(".srv-main");
+        const rawTitle = (lblInput?.value ?? `سيرفر ${num}`).trim();
+        const rawUrl = (urlInput?.value ?? "").trim();
+        rows.push({
+          number: num,
+          title: rawTitle || `سيرفر ${num}`,
+          url: rawUrl
+        });
+      });
+      return rows;
+    }
+
+    // عند تغيير عدد السيرفرات نحافظ على الروابط والأسماء الموجودة مسبقاً
+    function onServerCountChange(containerId, newCountVal) {
+      const currentRows = readCurrentServerRows(containerId);
+      renderServerInputs(containerId, newCountVal, currentRows);
+    }
+
     function renderServerInputs(containerId, countVal, existingParts = []) {
       const container = document.getElementById(containerId);
       const count = Math.min(5, Math.max(0, parseInt(countVal, 10) || 0));
@@ -432,7 +458,8 @@
 
       for (let i = 1; i <= count; i++) {
         const part = existingParts[i - 1] || {};
-        const partUrl = part.url || part.url720 || part.url480 || "";
+        const partTitle = (part.title || `سيرفر ${i}`).trim() || `سيرفر ${i}`;
+        const partUrl = (part.url || part.url720 || part.url480 || "").trim();
         const card = document.createElement("div");
         card.className = "srv-card";
         card.innerHTML = `
@@ -440,7 +467,7 @@
           <div class="grid2" style="margin-top: 6px;">
             <div>
               <label style="margin-top: 2px;">اسم السيرفر</label>
-              <input type="text" class="srv-label" data-srv="${i}" value="${escapeAttr(part.title || `سيرفر ${i}`)}" placeholder="سيرفر ${i}" />
+              <input type="text" class="srv-label" data-srv="${i}" value="${escapeAttr(partTitle)}" placeholder="سيرفر ${i}" />
             </div>
             <div>
               <label style="margin-top: 2px;">رابط السيرفر (MP4 / M3U8)</label>
