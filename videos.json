@@ -3,14 +3,25 @@
     "id": "wrest_1796070835823",
     "title": "RAW",
     "description": "",
-    "videoUrl": "",
+    "videoUrl": "https://brave-wave-90.limemint.site/article/L3d3ZS9XV0UuUmF3LjExLjMwLjIwMjYtMTA4MHBfYWExMTk=/ws.m3u8",
     "thumbnailUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTTWEW0YZ_537CLj0zhSQGTUlHwpoPc1gRdzhjVgi3_2Q&s=10",
     "category": "مصارعة WWE",
     "subCategory": "RAW",
     "broadcastType": "vod",
     "wrestlingMode": "عربي",
     "topRank": 0,
-    "dailymotionParts": []
+    "dailymotionParts": [
+      {
+        "number": 1,
+        "title": "VIDFRAM FHD",
+        "url": "https://brave-wave-90.limemint.site/article/L3d3ZS9XV0UuUmF3LjExLjMwLjIwMjYtMTA4MHBfYWExMTk=/ws.m3u8"
+      },
+      {
+        "number": 2,
+        "title": "VIDFRAM SD",
+        "url": "https://lucid-wave-99.limemint.site/article/L3d3ZS9XV0UuUmF3LjExLjMwLjIwMjYtNTQwcF9mY2M2Zg==/ws.m3u8"
+      }
+    ]
   },
   {
     "id": "wrest_1796050836998",
