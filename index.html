@@ -6,12 +6,13 @@
   <title>لوحة تحكم alawiTV — مصارعة وقنوات</title>
   <style>
     body { font-family: Tahoma, Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
-    .box { max-width: 920px; margin: 0 auto 16px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
+    .box { max-width: 960px; margin: 0 auto 16px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
     h2, h3, h4 { margin-top: 0; color: #38bdf8; }
     label { display: block; margin: 10px 0 4px; font-size: 13.5px; color: #cbd5e1; }
     input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }
     textarea { min-height: 190px; font-family: monospace; direction: ltr; text-align: left; }
     .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
     .token-row { display: flex; gap: 8px; align-items: center; }
     .token-row input { flex: 1; }
@@ -26,7 +27,7 @@
     .item-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
     .item-thumb { width: 58px; height: 58px; border-radius: 8px; object-fit: cover; background: #1e293b; border: 1px solid #334155; flex-shrink: 0; }
     .item small { color: #94a3b8; word-break: break-all; direction: ltr; display: inline-block; }
-    .badge { display: inline-block; background: #334155; color: #f8fafc; padding: 2px 7px; border-radius: 6px; font-size: 11px; margin-right: 4px; }
+    .badge { display: inline-block; background: #334155; color: #f8fafc; padding: 2px 7px; border-radius: 6px; font-size: 11px; margin-right: 4px; margin-top: 2px; }
     .badge-live { background: #16a34a; color: #fff; }
     .badge-vod { background: #2563eb; color: #fff; }
     .badge-sub { background: #d97706; color: #fff; }
@@ -35,6 +36,8 @@
     .edit-panel { margin-bottom: 16px; background: #0b1324; border: 2px solid #22c55e; border-radius: 12px; padding: 14px; display: none; }
     .img-preview { width: 88px; height: 88px; border-radius: 10px; object-fit: cover; border: 1px solid #475569; background: #0f172a; display: none; }
     .pending-note { color: #facc15; font-size: 13px; margin-top: 8px; display: none; }
+    .check-inline { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .check-inline input[type="checkbox"] { width: auto; transform: scale(1.2); }
   </style>
 </head>
 <body>
@@ -85,25 +88,38 @@
         <input id="editTitle" type="text" placeholder="اكتب أي عنوان بحريتك..." />
       </div>
       <div>
-        <label>التصنيف (category)</label>
+        <label>التاريخ (اكتب بحريتك مثال: 1-12-2026)</label>
+        <input id="editDate" type="text" placeholder="مثال: 1-12-2026" />
+      </div>
+      <div>
+        <label>الاتحاد / التصنيف (category)</label>
         <select id="editCategory" onchange="syncSubCategorySelect('editCategory', 'editSubCategoryWrap', 'editSubCategory')">
-          <option value="مصارعة WWE">WWE</option>
-          <option value="مصارعة AEW">AEW</option>
-          <option value="مصارعة UFC">UFC</option>
+          <option value="WWE">WWE</option>
+          <option value="AEW">AEW</option>
+          <option value="UFC">UFC</option>
           <option value="قنوات">قنوات</option>
         </select>
       </div>
-      <div id="editSubCategoryWrap" style="display:none;">
-        <label>العرض الفرعي</label>
+      <div id="editSubCategoryWrap">
+        <label>العرض الفرعي (subCategory)</label>
         <select id="editSubCategory"></select>
       </div>
       <div>
         <label>نوع العرض (بث مباشر أو عرض عادي)</label>
         <select id="editBroadcastType">
-          <option value="vod">عرض عادي (VOD — بمدة وشريط تقديم)</option>
+          <option value="vod">عرض عادي (VOD)</option>
           <option value="live">بث مباشر (LIVE)</option>
         </select>
       </div>
+      <div>
+        <label>موعد العرض عند عدم وجود رابط (مثال: 4 فجر)</label>
+        <input id="editScheduleTime" type="text" placeholder="مثال: 4 فجر" />
+      </div>
+    </div>
+
+    <div class="check-inline">
+      <input id="editHasWatchAndDownload" type="checkbox" checked />
+      <label for="editHasWatchAndDownload" style="margin:0;">تفعيل خيارات تحميل ومشاهدة في العرض</label>
     </div>
 
     <div class="grid2">
@@ -122,17 +138,10 @@
     </div>
 
     <label>وصف / ملاحظة (اختياري)</label>
-    <input id="editDesc" type="text" placeholder="مثال: رابط MP4 ثابت..." />
+    <input id="editDesc" type="text" placeholder="مثال: عرض مصارعة / جودة عالية..." />
 
-    <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 5 — يمكن ترك الرابط فارغاً ونشر العنصر)</label>
-    <select id="editServerCountSelect" onchange="onServerCountChange('editServersContainer', this.value)">
-      <option value="0">0 سيرفر (بدون روابط حالياً)</option>
-      <option value="1">1 سيرفر</option>
-      <option value="2">2 سيرفرات</option>
-      <option value="3">3 سيرفرات</option>
-      <option value="4">4 سيرفرات</option>
-      <option value="5">5 سيرفرات</option>
-    </select>
+    <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 12 — يمكن ترك الروابط فارغة)</label>
+    <select id="editServerCountSelect" onchange="onServerCountChange('editServersContainer', this.value)"></select>
 
     <div id="editServersContainer"></div>
 
@@ -143,7 +152,7 @@
   </div>
 
   <div class="box">
-    <h3>إضافة عرض مصارعة أو قناة (ينشر رابط الصورة المحدد كما هو)</h3>
+    <h3>إضافة عرض مصارعة أو قناة (حتى 12 سيرفر + جودات 1080 / 720 / 480 + تحميل ومشاهدة)</h3>
 
     <div class="grid2">
       <div>
@@ -151,25 +160,38 @@
         <input id="vidTitle" type="text" placeholder="مثال: WWE Raw / UFC 300 / قناة رياضية" />
       </div>
       <div>
-        <label>التصنيف (category)</label>
+        <label>التاريخ (اكتب بحريتك مثال: 1-12-2026)</label>
+        <input id="vidDate" type="text" placeholder="مثال: 1-12-2026" />
+      </div>
+      <div>
+        <label>الاتحاد / التصنيف (category)</label>
         <select id="vidCategory" onchange="syncSubCategorySelect('vidCategory', 'vidSubCategoryWrap', 'vidSubCategory')">
-          <option value="مصارعة WWE" selected>WWE</option>
-          <option value="مصارعة AEW">AEW</option>
-          <option value="مصارعة UFC">UFC</option>
+          <option value="WWE" selected>WWE</option>
+          <option value="AEW">AEW</option>
+          <option value="UFC">UFC</option>
           <option value="قنوات">قنوات</option>
         </select>
       </div>
       <div id="vidSubCategoryWrap">
-        <label>العرض الفرعي</label>
+        <label>العرض الفرعي (subCategory)</label>
         <select id="vidSubCategory"></select>
       </div>
       <div>
         <label>نوع العرض (بث مباشر أو عرض عادي)</label>
         <select id="vidBroadcastType">
-          <option value="vod" selected>عرض عادي (VOD — بمدة وشريط تقديم)</option>
+          <option value="vod" selected>عرض عادي (VOD)</option>
           <option value="live">بث مباشر (LIVE)</option>
         </select>
       </div>
+      <div>
+        <label>موعد العرض عند عدم وجود رابط (مثال: 4 فجر)</label>
+        <input id="vidScheduleTime" type="text" value="4 فجر" placeholder="مثال: 4 فجر" />
+      </div>
+    </div>
+
+    <div class="check-inline">
+      <input id="vidHasWatchAndDownload" type="checkbox" checked />
+      <label for="vidHasWatchAndDownload" style="margin:0;">تفعيل خيارات تحميل ومشاهدة في العرض</label>
     </div>
 
     <div class="grid2">
@@ -188,17 +210,10 @@
     </div>
 
     <label>وصف / موعد العرض (اختياري)</label>
-    <input id="vidDesc" type="text" placeholder="مثال: رابط MP4 ثابت أو بث مباشر" />
+    <input id="vidDesc" type="text" placeholder="مثال: عرض مصارعة / جودة عالية" />
 
-    <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 5)</label>
-    <select id="serverCountSelect" onchange="onServerCountChange('serversContainer', this.value)">
-      <option value="0" selected>0 سيرفر (بدون رابط)</option>
-      <option value="1">1 سيرفر</option>
-      <option value="2">2 سيرفرات</option>
-      <option value="3">3 سيرفرات</option>
-      <option value="4">4 سيرفرات</option>
-      <option value="5">5 سيرفرات</option>
-    </select>
+    <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 12)</label>
+    <select id="serverCountSelect" onchange="onServerCountChange('serversContainer', this.value)"></select>
 
     <div id="serversContainer"></div>
 
@@ -208,7 +223,7 @@
     </div>
 
     <label style="margin-top: 18px;">بحث في العناصر الحالية</label>
-    <input id="searchItems" type="text" placeholder="ابحث بالعنوان أو WWE / UFC / AEW / RAW / Collision / قنوات..." oninput="renderItemsFromEditor()" />
+    <input id="searchItems" type="text" placeholder="ابحث بالعنوان أو WWE / UFC / AEW / RAW / COLLISION / قنوات..." oninput="renderItemsFromEditor()" />
 
     <div id="itemsList"></div>
 
@@ -228,34 +243,43 @@
       setStatus("JS Error: " + (e.message || "Unknown error"), true);
     });
 
+    function populateServerCountOptions(selectId, defaultVal = 0) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      sel.innerHTML = "";
+      for (let i = 0; i <= 12; i++) {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = i === 0 ? "0 سيرفر (بدون روابط حالياً)" : `${i} سيرفر`;
+        if (i === defaultVal) opt.selected = true;
+        sel.appendChild(opt);
+      }
+    }
+
     function syncSubCategorySelect(catSelectId, wrapId, subSelectId, desiredVal = "") {
-      const cat = document.getElementById(catSelectId).value;
+      const cat = document.getElementById(catSelectId).value.toUpperCase();
       const wrap = document.getElementById(wrapId);
       const sel = document.getElementById(subSelectId);
       sel.innerHTML = "";
 
-      if (cat.includes("WWE")) {
+      const listForCat = cat.includes("WWE")
+        ? ["RAW", "SMACKDOWN", "NXT", "PPV"]
+        : cat.includes("AEW")
+          ? ["DYNAMITE", "COLLISION"]
+          : cat.includes("UFC")
+            ? ["UFC"]
+            : [];
+
+      if (listForCat.length > 0) {
         wrap.style.display = "block";
-        ["RAW", "SMACKDOWN", "NXT", "PPV"].forEach(val => {
+        listForCat.forEach(val => {
           const opt = document.createElement("option");
           opt.value = val;
           opt.textContent = val;
           sel.appendChild(opt);
         });
-        sel.value = ["RAW", "SMACKDOWN", "NXT", "PPV"].includes((desiredVal || "").toUpperCase())
-          ? desiredVal.toUpperCase()
-          : "RAW";
-      } else if (cat.includes("AEW")) {
-        wrap.style.display = "block";
-        ["DYNAMITE", "COLLISION"].forEach(val => {
-          const opt = document.createElement("option");
-          opt.value = val;
-          opt.textContent = val;
-          sel.appendChild(opt);
-        });
-        sel.value = ["DYNAMITE", "COLLISION"].includes((desiredVal || "").toUpperCase())
-          ? desiredVal.toUpperCase()
-          : "DYNAMITE";
+        const cleanDesired = (desiredVal || "").trim().toUpperCase();
+        sel.value = listForCat.includes(cleanDesired) ? cleanDesired : listForCat[0];
       } else {
         wrap.style.display = "none";
         sel.value = "";
@@ -296,11 +320,11 @@
     }
 
     function getDraftStorageKey(cfg = getConfig()) {
-      return `alawi_v3_draft_${cfg.owner}_${cfg.repo}_${cfg.branch}_${cfg.file}`;
+      return `alawi_v4_draft_${cfg.owner}_${cfg.repo}_${cfg.branch}_${cfg.file}`;
     }
 
     function getPendingFlagKey(cfg = getConfig()) {
-      return `alawi_v3_pending_${cfg.owner}_${cfg.repo}_${cfg.branch}_${cfg.file}`;
+      return `alawi_v4_pending_${cfg.owner}_${cfg.repo}_${cfg.branch}_${cfg.file}`;
     }
 
     function getDefaultTemplateForFile(fileName) {
@@ -364,7 +388,6 @@
       return s;
     }
 
-    // ينظف رابط الصورة فقط دون إضافة أي صورة عشوائية
     function exactThumbUrl(raw) {
       return normalizeUrl(raw);
     }
@@ -438,13 +461,15 @@
       cards.forEach((cardEl, idx) => {
         const num = idx + 1;
         const lblInput = cardEl.querySelector(".srv-label");
-        const urlInput = cardEl.querySelector(".srv-main");
-        const rawTitle = (lblInput?.value ?? `سيرفر ${num}`).trim();
-        const rawUrl = (urlInput?.value ?? "").trim();
+        const q1080Input = cardEl.querySelector(".srv-1080");
+        const q720Input = cardEl.querySelector(".srv-720");
+        const q480Input = cardEl.querySelector(".srv-480");
         rows.push({
           number: num,
-          title: rawTitle || `سيرفر ${num}`,
-          url: rawUrl
+          title: (lblInput?.value ?? `سيرفر ${num}`).trim() || `سيرفر ${num}`,
+          url1080: (q1080Input?.value ?? "").trim(),
+          url720: (q720Input?.value ?? "").trim(),
+          url480: (q480Input?.value ?? "").trim()
         });
       });
       return rows;
@@ -457,25 +482,37 @@
 
     function renderServerInputs(containerId, countVal, existingParts = []) {
       const container = document.getElementById(containerId);
-      const count = Math.min(5, Math.max(0, parseInt(countVal, 10) || 0));
+      const count = Math.min(12, Math.max(0, parseInt(countVal, 10) || 0));
       container.innerHTML = "";
 
       for (let i = 1; i <= count; i++) {
         const part = existingParts[i - 1] || {};
         const partTitle = (part.title || `سيرفر ${i}`).trim() || `سيرفر ${i}`;
-        const partUrl = (part.url || part.url720 || part.url480 || "").trim();
+        const u1080 = (part.url1080 || "").trim();
+        const u720 = (part.url720 || part.url || "").trim();
+        const u480 = (part.url480 || "").trim();
         const card = document.createElement("div");
         card.className = "srv-card";
         card.innerHTML = `
-          <strong>سيرفر ${i} (اختياري — يمكن ترك الرابط فارغاً)</strong>
+          <strong>سيرفر ${i} — جودات (1080 / 720 / 480) واختيارات تحميل ومشاهدة</strong>
           <div class="grid2" style="margin-top: 6px;">
             <div>
               <label style="margin-top: 2px;">اسم السيرفر</label>
               <input type="text" class="srv-label" data-srv="${i}" value="${escapeAttr(partTitle)}" placeholder="سيرفر ${i}" />
             </div>
             <div>
-              <label style="margin-top: 2px;">رابط السيرفر (MP4 / M3U8 — اختياري)</label>
-              <input type="text" class="srv-main" data-srv="${i}" value="${escapeAttr(partUrl)}" placeholder="https://.../video.mp4" />
+              <label style="margin-top: 2px;">رابط جودة 1080</label>
+              <input type="text" class="srv-1080" data-srv="${i}" value="${escapeAttr(u1080)}" placeholder="https://.../1080.mp4" />
+            </div>
+          </div>
+          <div class="grid2" style="margin-top: 6px;">
+            <div>
+              <label style="margin-top: 2px;">رابط جودة 720</label>
+              <input type="text" class="srv-720" data-srv="${i}" value="${escapeAttr(u720)}" placeholder="https://.../720.mp4" />
+            </div>
+            <div>
+              <label style="margin-top: 2px;">رابط جودة 480</label>
+              <input type="text" class="srv-480" data-srv="${i}" value="${escapeAttr(u480)}" placeholder="https://.../480.mp4" />
             </div>
           </div>
         `;
@@ -485,20 +522,34 @@
 
     function collectServersFromContainer(containerId, countVal) {
       const container = document.getElementById(containerId);
-      const count = Math.min(5, Math.max(0, parseInt(countVal, 10) || 0));
+      const count = Math.min(12, Math.max(0, parseInt(countVal, 10) || 0));
       const parts = [];
 
       for (let i = 1; i <= count; i++) {
         const lblEl = container.querySelector(`.srv-label[data-srv="${i}"]`);
-        const mainEl = container.querySelector(`.srv-main[data-srv="${i}"]`);
+        const el1080 = container.querySelector(`.srv-1080[data-srv="${i}"]`);
+        const el720 = container.querySelector(`.srv-720[data-srv="${i}"]`);
+        const el480 = container.querySelector(`.srv-480[data-srv="${i}"]`);
 
         const title = (lblEl?.value || `سيرفر ${i}`).trim() || `سيرفر ${i}`;
-        const url = normalizeUrl(mainEl?.value || "");
+        const url1080 = normalizeUrl(el1080?.value || "");
+        const url720 = normalizeUrl(el720?.value || "");
+        const url480 = normalizeUrl(el480?.value || "");
+        const primaryUrl = url1080 || url720 || url480;
 
         parts.push({
           number: i,
           title,
-          url
+          url: primaryUrl,
+          url1080,
+          url720,
+          url480,
+          qualities: {
+            "1080": url1080,
+            "720": url720,
+            "480": url480
+          },
+          actions: ["watch", "download"]
         });
       }
       return parts;
@@ -512,15 +563,18 @@
 
     function saveSettings() {
       const cfg = getConfig();
-      localStorage.setItem("alawi_v3_token", cfg.token);
-      localStorage.setItem("alawi_v3_repo", `${cfg.owner}/${cfg.repo}`);
-      localStorage.setItem("alawi_v3_bf", `${cfg.branch}:${cfg.file}`);
+      localStorage.setItem("alawi_v4_token", cfg.token);
+      localStorage.setItem("alawi_v4_repo", `${cfg.owner}/${cfg.repo}`);
+      localStorage.setItem("alawi_v4_bf", `${cfg.branch}:${cfg.file}`);
     }
 
     function loadSavedSettings() {
-      const t = localStorage.getItem("alawi_v3_token");
-      const r = localStorage.getItem("alawi_v3_repo");
-      const bf = localStorage.getItem("alawi_v3_bf");
+      populateServerCountOptions("serverCountSelect", 0);
+      populateServerCountOptions("editServerCountSelect", 0);
+
+      const t = localStorage.getItem("alawi_v4_token");
+      const r = localStorage.getItem("alawi_v4_repo");
+      const bf = localStorage.getItem("alawi_v4_bf");
       if (t) document.getElementById("tokenInput").value = t;
       if (r) document.getElementById("repoInput").value = r;
       if (bf) {
@@ -543,7 +597,7 @@
     }
 
     function clearToken() {
-      localStorage.removeItem("alawi_v3_token");
+      localStorage.removeItem("alawi_v4_token");
       document.getElementById("tokenInput").value = "";
       setStatus("Cleared saved token.");
     }
@@ -582,6 +636,14 @@
       }
     }
 
+    function extractFirstUrlFromParts(partsArr, fallbackUrl = "") {
+      for (const p of (Array.isArray(partsArr) ? partsArr : [])) {
+        const u = normalizeUrl(p?.url1080 || p?.url720 || p?.url480 || p?.url || "");
+        if (u) return u;
+      }
+      return normalizeUrl(fallbackUrl);
+    }
+
     function renderItemsFromEditor() {
       const container = document.getElementById("itemsList");
       container.innerHTML = "";
@@ -594,14 +656,16 @@
           const title = item.title || item.name || `عنصر #${idx + 1}`;
           const cat = item.category || "";
           const subCat = item.subCategory || "";
+          const dateVal = item.date || "";
+          const schedTime = item.scheduleTime || "4 فجر";
           const mode = detectBroadcastMode(item);
           const modeLabel = mode === "live" ? "بث مباشر LIVE" : "عرض عادي VOD";
           const modeBadgeClass = mode === "live" ? "badge-live" : "badge-vod";
           const thumb = exactThumbUrl(item.thumbnailUrl ?? item.imageUrl ?? item.posterUrl ?? "");
           const partsArr = Array.isArray(item.dailymotionParts) ? item.dailymotionParts : [];
-          const activeLinksCount = partsArr.filter(p => normalizeUrl(p?.url || p?.url720 || p?.url480 || "")).length;
-          const firstLink = partsArr.map(p => normalizeUrl(p?.url || p?.url720 || p?.url480 || "")).find(Boolean) || normalizeUrl(item.videoUrl || item.url || "");
-          if (q && !(`${title} ${cat} ${subCat} ${modeLabel} ${firstLink} ${thumb}`).toLowerCase().includes(q)) return;
+          const activeLinksCount = partsArr.filter(p => normalizeUrl(p?.url1080 || p?.url720 || p?.url480 || p?.url || "")).length;
+          const firstLink = extractFirstUrlFromParts(partsArr, item.videoUrl || item.url || "");
+          if (q && !(`${title} ${cat} ${subCat} ${dateVal} ${schedTime} ${modeLabel} ${firstLink} ${thumb}`).toLowerCase().includes(q)) return;
 
           const div = document.createElement("div");
           div.className = "item";
@@ -615,16 +679,18 @@
             left.appendChild(img);
           }
           const info = document.createElement("div");
-          const noLinkBadge = !firstLink ? `<span class="badge badge-warn">بدون روابط حالياً</span>` : "";
+          const noLinkBadge = !firstLink ? `<span class="badge badge-warn">بدون رابط — موعد: ${schedTime}</span>` : "";
           const thumbInfoText = thumb
-            ? (thumb.startsWith("data:") ? "صورة مرفوعة (Data URL)" : `صورة: ${thumb}`)
+            ? (thumb.startsWith("data:") ? "صورة مرفوعة" : `صورة: ${thumb}`)
             : "بدون رابط صورة";
           info.innerHTML = `
             <strong>${title}</strong>
             ${cat ? `<span class="badge">${cat}</span>` : ""}
             ${subCat ? `<span class="badge badge-sub">${subCat}</span>` : ""}
+            ${dateVal ? `<span class="badge">${dateVal}</span>` : ""}
             <span class="badge ${modeBadgeClass}">${modeLabel}</span>
             <span class="badge">${partsArr.length} سيرفر (${activeLinksCount} رابط)</span>
+            <span class="badge">تحميل ومشاهدة</span>
             ${noLinkBadge}
             <br><small>${thumbInfoText} | ${firstLink || "بدون رابط فيديو"}</small>
           `;
@@ -665,19 +731,22 @@
         document.getElementById("editIndex").value = String(index);
         document.getElementById("editingItemTitleLabel").textContent = item.title || `#${index + 1}`;
         document.getElementById("editTitle").value = item.title || "";
-        document.getElementById("editCategory").value = item.category || "مصارعة WWE";
+        document.getElementById("editDate").value = item.date || "";
+        document.getElementById("editCategory").value = item.category || "WWE";
         syncSubCategorySelect("editCategory", "editSubCategoryWrap", "editSubCategory", item.subCategory || "");
         document.getElementById("editBroadcastType").value = detectBroadcastMode(item);
+        document.getElementById("editScheduleTime").value = item.scheduleTime || "4 فجر";
+        document.getElementById("editHasWatchAndDownload").checked = item.hasWatchAndDownload !== false;
         const currentThumb = exactThumbUrl(item.thumbnailUrl ?? item.imageUrl ?? item.posterUrl ?? "");
         document.getElementById("editThumb").value = currentThumb;
         document.getElementById("editDesc").value = item.description || "";
         updateImgPreview("editThumb", "editThumbPreview");
 
         const existingParts = Array.isArray(item.dailymotionParts) ? item.dailymotionParts : [];
-        const srvCount = existingParts.length > 0 ? Math.min(5, existingParts.length) : (item.videoUrl ? 1 : 0);
+        const srvCount = existingParts.length > 0 ? Math.min(12, existingParts.length) : (item.videoUrl ? 1 : 0);
         const partsForUi = existingParts.length > 0
           ? existingParts
-          : (item.videoUrl ? [{ number: 1, title: "سيرفر 1", url: item.videoUrl }] : []);
+          : (item.videoUrl ? [{ number: 1, title: "سيرفر 1", url720: item.videoUrl }] : []);
 
         document.getElementById("editServerCountSelect").value = String(srvCount);
         renderServerInputs("editServersContainer", srvCount, partsForUi);
@@ -701,16 +770,19 @@
       if (isNaN(idx)) return;
 
       const title = document.getElementById("editTitle").value.trim() || "بدون عنوان";
-      const category = document.getElementById("editCategory").value.trim() || "مصارعة WWE";
-      const subCategory = (category.includes("WWE") || category.includes("AEW"))
+      const dateVal = document.getElementById("editDate").value.trim();
+      const category = document.getElementById("editCategory").value.trim() || "WWE";
+      const subCategory = ["WWE", "AEW", "UFC"].some(org => category.toUpperCase().includes(org))
         ? document.getElementById("editSubCategory").value.trim()
         : "";
       const broadcastType = document.getElementById("editBroadcastType").value === "live" ? "live" : "vod";
+      const scheduleTime = document.getElementById("editScheduleTime").value.trim() || "4 فجر";
+      const hasWatchAndDownload = document.getElementById("editHasWatchAndDownload").checked;
       const thumb = exactThumbUrl(document.getElementById("editThumb").value);
       const desc = document.getElementById("editDesc").value.trim();
       const srvCountVal = document.getElementById("editServerCountSelect").value;
       const dailymotionParts = collectServersFromContainer("editServersContainer", srvCountVal);
-      const firstUrl = dailymotionParts.map(p => p.url).find(Boolean) || "";
+      const firstUrl = extractFirstUrlFromParts(dailymotionParts, "");
 
       try {
         const data = JSON.parse(document.getElementById("jsonEditor").value);
@@ -721,6 +793,9 @@
         list[idx] = {
           id: old.id || ("wrest_" + Date.now()),
           title,
+          date: dateVal,
+          scheduleTime,
+          hasWatchAndDownload,
           description: desc,
           videoUrl: firstUrl,
           thumbnailUrl: thumb,
@@ -738,7 +813,7 @@
         persistDraftToStorage(true, updatedJson);
         renderItemsFromEditor();
         cancelEditItem();
-        setPendingPublish(true, `SAVED LOCALLY: [${title}] — تم حفظ رابط الصورة المحدد كما هو، اضغط «نشر» بالأعلى لرفعها إلى GitHub.`);
+        setPendingPublish(true, `SAVED LOCALLY: [${title}] — اضغط «نشر» بالأعلى لرفع التعديلات ورابط الصورة إلى GitHub.`);
         scrollToTopPublish();
       } catch (e) {
         setStatus("JSON error: " + e.message, true);
@@ -766,22 +841,28 @@
 
     function addVideoItemLocal() {
       const title = document.getElementById("vidTitle").value.trim() || "بدون عنوان";
-      const category = document.getElementById("vidCategory").value.trim() || "مصارعة WWE";
-      const subCategory = (category.includes("WWE") || category.includes("AEW"))
+      const dateVal = document.getElementById("vidDate").value.trim();
+      const category = document.getElementById("vidCategory").value.trim() || "WWE";
+      const subCategory = ["WWE", "AEW", "UFC"].some(org => category.toUpperCase().includes(org))
         ? document.getElementById("vidSubCategory").value.trim()
         : "";
       const broadcastType = document.getElementById("vidBroadcastType").value === "live" ? "live" : "vod";
+      const scheduleTime = document.getElementById("vidScheduleTime").value.trim() || "4 فجر";
+      const hasWatchAndDownload = document.getElementById("vidHasWatchAndDownload").checked;
       const thumb = exactThumbUrl(document.getElementById("vidThumb").value);
       const desc = document.getElementById("vidDesc").value.trim();
       const srvCountVal = document.getElementById("serverCountSelect").value;
       const dailymotionParts = collectServersFromContainer("serversContainer", srvCountVal);
-      const firstPartUrl = dailymotionParts.map(p => p.url).find(Boolean) || "";
+      const firstPartUrl = extractFirstUrlFromParts(dailymotionParts, "");
 
       try {
         let data = JSON.parse(document.getElementById("jsonEditor").value);
         const newObj = {
           id: "wrest_" + Date.now(),
           title,
+          date: dateVal,
+          scheduleTime,
+          hasWatchAndDownload,
           description: desc,
           videoUrl: firstPartUrl,
           thumbnailUrl: thumb,
@@ -812,7 +893,7 @@
         clearThumb("vidThumb", "vidThumbPreview");
         renderServerInputs("serversContainer", document.getElementById("serverCountSelect").value);
         renderItemsFromEditor();
-        setPendingPublish(true, `ADDED & SAVED LOCALLY: [${title}] ${!firstPartUrl ? "(بدون روابط حالياً)" : ""} — اضغط «نشر» بالأعلى لنشر المحتوى.`);
+        setPendingPublish(true, `ADDED & SAVED LOCALLY: [${title}] ${!firstPartUrl ? `(بدون روابط — موعد: ${scheduleTime})` : ""} — اضغط «نشر» بالأعلى للنشر.`);
         scrollToTopPublish();
       } catch (e) {
         setStatus("JSON parse error: " + e.message, true);
