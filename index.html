@@ -12,7 +12,6 @@
     input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }
     textarea { min-height: 190px; font-family: monospace; direction: ltr; text-align: left; }
     .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
     .token-row { display: flex; gap: 8px; align-items: center; }
     .token-row input { flex: 1; }
@@ -36,8 +35,6 @@
     .edit-panel { margin-bottom: 16px; background: #0b1324; border: 2px solid #22c55e; border-radius: 12px; padding: 14px; display: none; }
     .img-preview { width: 88px; height: 88px; border-radius: 10px; object-fit: cover; border: 1px solid #475569; background: #0f172a; display: none; }
     .pending-note { color: #facc15; font-size: 13px; margin-top: 8px; display: none; }
-    .check-inline { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
-    .check-inline input[type="checkbox"] { width: auto; transform: scale(1.2); }
   </style>
 </head>
 <body>
@@ -88,7 +85,7 @@
         <input id="editTitle" type="text" placeholder="اكتب أي عنوان بحريتك..." />
       </div>
       <div>
-        <label>التاريخ (اكتب بحريتك مثال: 1-12-2026)</label>
+        <label>التاريخ (مثال: 1-12-2026)</label>
         <input id="editDate" type="text" placeholder="مثال: 1-12-2026" />
       </div>
       <div>
@@ -117,32 +114,35 @@
       </div>
     </div>
 
-    <div class="check-inline">
-      <input id="editHasWatchAndDownload" type="checkbox" checked />
-      <label for="editHasWatchAndDownload" style="margin:0;">تفعيل خيارات تحميل ومشاهدة في العرض</label>
+    <div class="grid2">
+      <div>
+        <label>رابط التحميل العام (اختياري — يُترك فارغاً إذا غير متوفر)</label>
+        <input id="editDownloadUrl" type="text" placeholder="https://example.com/file.mp4" />
+      </div>
+      <div>
+        <label>رابط الصورة المباشر</label>
+        <input id="editThumb" type="text" placeholder="https://example.com/image.jpg" oninput="updateImgPreview('editThumb', 'editThumbPreview')" />
+      </div>
     </div>
 
     <div class="grid2">
       <div>
-        <label>رابط الصورة المباشر (ينشر كما هو للتطبيق)</label>
-        <input id="editThumb" type="text" placeholder="https://example.com/image.jpg" oninput="updateImgPreview('editThumb', 'editThumbPreview')" />
-      </div>
-      <div>
         <label>رفع صورة من الجهاز (اختياري)</label>
         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'editThumb', 'editThumbPreview')" />
       </div>
+      <div>
+        <label>وصف / ملاحظة (اختياري)</label>
+        <input id="editDesc" type="text" placeholder="مثال: عرض مصارعة / جودة عالية..." />
+      </div>
     </div>
+
     <div class="row">
       <img id="editThumbPreview" class="img-preview" alt="معاينة الصورة" />
       <button type="button" class="btn-secondary" onclick="clearThumb('editThumb', 'editThumbPreview')">إزالة الصورة</button>
     </div>
 
-    <label>وصف / ملاحظة (اختياري)</label>
-    <input id="editDesc" type="text" placeholder="مثال: عرض مصارعة / جودة عالية..." />
-
-    <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 12 — يمكن ترك الروابط فارغة)</label>
+    <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 12)</label>
     <select id="editServerCountSelect" onchange="onServerCountChange('editServersContainer', this.value)"></select>
-
     <div id="editServersContainer"></div>
 
     <div class="row">
@@ -152,15 +152,15 @@
   </div>
 
   <div class="box">
-    <h3>إضافة عرض مصارعة أو قناة (حتى 12 سيرفر + جودات 1080 / 720 / 480 + تحميل ومشاهدة)</h3>
+    <h3>إضافة عرض مصارعة أو قناة (حتى 12 سيرفر + جودات 1080 / 720 / 480 + رابط تحميل)</h3>
 
     <div class="grid2">
       <div>
         <label>العنوان (title)</label>
-        <input id="vidTitle" type="text" placeholder="مثال: WWE Raw / UFC 300 / قناة رياضية" />
+        <input id="vidTitle" type="text" placeholder="مثال: WWE Raw / UFC 300 / beIN SPORTS" />
       </div>
       <div>
-        <label>التاريخ (اكتب بحريتك مثال: 1-12-2026)</label>
+        <label>التاريخ (مثال: 1-12-2026)</label>
         <input id="vidDate" type="text" placeholder="مثال: 1-12-2026" />
       </div>
       <div>
@@ -189,32 +189,35 @@
       </div>
     </div>
 
-    <div class="check-inline">
-      <input id="vidHasWatchAndDownload" type="checkbox" checked />
-      <label for="vidHasWatchAndDownload" style="margin:0;">تفعيل خيارات تحميل ومشاهدة في العرض</label>
+    <div class="grid2">
+      <div>
+        <label>رابط التحميل العام (اختياري — يُترك فارغاً إذا غير متوفر)</label>
+        <input id="vidDownloadUrl" type="text" placeholder="https://example.com/file.mp4" />
+      </div>
+      <div>
+        <label>رابط الصورة المباشر</label>
+        <input id="vidThumb" type="text" placeholder="https://example.com/image.jpg" oninput="updateImgPreview('vidThumb', 'vidThumbPreview')" />
+      </div>
     </div>
 
     <div class="grid2">
       <div>
-        <label>رابط الصورة المباشر (ينشر كما هو للتطبيق)</label>
-        <input id="vidThumb" type="text" placeholder="https://example.com/image.jpg" oninput="updateImgPreview('vidThumb', 'vidThumbPreview')" />
-      </div>
-      <div>
         <label>إضافة صورة من الجهاز (اختياري)</label>
         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'vidThumb', 'vidThumbPreview')" />
       </div>
+      <div>
+        <label>وصف / موعد العرض (اختياري)</label>
+        <input id="vidDesc" type="text" placeholder="مثال: عرض مصارعة / جودة عالية" />
+      </div>
     </div>
+
     <div class="row">
       <img id="vidThumbPreview" class="img-preview" alt="معاينة الصورة" />
       <button type="button" class="btn-secondary" onclick="clearThumb('vidThumb', 'vidThumbPreview')">إزالة الصورة</button>
     </div>
 
-    <label>وصف / موعد العرض (اختياري)</label>
-    <input id="vidDesc" type="text" placeholder="مثال: عرض مصارعة / جودة عالية" />
-
     <label style="margin-top: 12px;">عدد السيرفرات (0 إلى 12)</label>
     <select id="serverCountSelect" onchange="onServerCountChange('serversContainer', this.value)"></select>
-
     <div id="serversContainer"></div>
 
     <div class="row">
@@ -464,12 +467,14 @@
         const q1080Input = cardEl.querySelector(".srv-1080");
         const q720Input = cardEl.querySelector(".srv-720");
         const q480Input = cardEl.querySelector(".srv-480");
+        const dlInput = cardEl.querySelector(".srv-dl");
         rows.push({
           number: num,
           title: (lblInput?.value ?? `سيرفر ${num}`).trim() || `سيرفر ${num}`,
           url1080: (q1080Input?.value ?? "").trim(),
           url720: (q720Input?.value ?? "").trim(),
-          url480: (q480Input?.value ?? "").trim()
+          url480: (q480Input?.value ?? "").trim(),
+          downloadUrl: (dlInput?.value ?? "").trim()
         });
       });
       return rows;
@@ -489,31 +494,36 @@
         const part = existingParts[i - 1] || {};
         const partTitle = (part.title || `سيرفر ${i}`).trim() || `سيرفر ${i}`;
         const u1080 = (part.url1080 || "").trim();
-        const u720 = (part.url720 || part.url || "").trim();
+        const u720 = (part.url720 || "").trim();
         const u480 = (part.url480 || "").trim();
+        const dlUrl = (part.downloadUrl || "").trim();
         const card = document.createElement("div");
         card.className = "srv-card";
         card.innerHTML = `
-          <strong>سيرفر ${i} — جودات (1080 / 720 / 480) واختيارات تحميل ومشاهدة</strong>
+          <strong>سيرفر ${i} — جودات (1080 / 720 / 480) ورابط التحميل</strong>
           <div class="grid2" style="margin-top: 6px;">
             <div>
               <label style="margin-top: 2px;">اسم السيرفر</label>
               <input type="text" class="srv-label" data-srv="${i}" value="${escapeAttr(partTitle)}" placeholder="سيرفر ${i}" />
             </div>
             <div>
-              <label style="margin-top: 2px;">رابط جودة 1080</label>
+              <label style="margin-top: 2px;">رابط جودة 1080 (اختياري)</label>
               <input type="text" class="srv-1080" data-srv="${i}" value="${escapeAttr(u1080)}" placeholder="https://.../1080.mp4" />
             </div>
           </div>
           <div class="grid2" style="margin-top: 6px;">
             <div>
-              <label style="margin-top: 2px;">رابط جودة 720</label>
+              <label style="margin-top: 2px;">رابط جودة 720 (اختياري)</label>
               <input type="text" class="srv-720" data-srv="${i}" value="${escapeAttr(u720)}" placeholder="https://.../720.mp4" />
             </div>
             <div>
-              <label style="margin-top: 2px;">رابط جودة 480</label>
+              <label style="margin-top: 2px;">رابط جودة 480 (اختياري)</label>
               <input type="text" class="srv-480" data-srv="${i}" value="${escapeAttr(u480)}" placeholder="https://.../480.mp4" />
             </div>
+          </div>
+          <div style="margin-top: 6px;">
+            <label style="margin-top: 2px;">رابط تحميل هذا السيرفر (اختياري)</label>
+            <input type="text" class="srv-dl" data-srv="${i}" value="${escapeAttr(dlUrl)}" placeholder="https://.../download.mp4" />
           </div>
         `;
         container.appendChild(card);
@@ -530,26 +540,32 @@
         const el1080 = container.querySelector(`.srv-1080[data-srv="${i}"]`);
         const el720 = container.querySelector(`.srv-720[data-srv="${i}"]`);
         const el480 = container.querySelector(`.srv-480[data-srv="${i}"]`);
+        const elDl = container.querySelector(`.srv-dl[data-srv="${i}"]`);
 
         const title = (lblEl?.value || `سيرفر ${i}`).trim() || `سيرفر ${i}`;
         const url1080 = normalizeUrl(el1080?.value || "");
         const url720 = normalizeUrl(el720?.value || "");
         const url480 = normalizeUrl(el480?.value || "");
+        const downloadUrl = normalizeUrl(elDl?.value || "");
         const primaryUrl = url1080 || url720 || url480;
+        const defaultQuality = url1080 ? "1080" : (url720 ? "720" : (url480 ? "480" : ""));
+
+        const qualitiesObj = {};
+        if (url1080) qualitiesObj["1080"] = url1080;
+        if (url720) qualitiesObj["720"] = url720;
+        if (url480) qualitiesObj["480"] = url480;
 
         parts.push({
           number: i,
           title,
           url: primaryUrl,
+          watchUrl: primaryUrl,
+          downloadUrl,
+          defaultQuality,
           url1080,
           url720,
           url480,
-          qualities: {
-            "1080": url1080,
-            "720": url720,
-            "480": url480
-          },
-          actions: ["watch", "download"]
+          qualities: qualitiesObj
         });
       }
       return parts;
@@ -638,10 +654,20 @@
 
     function extractFirstUrlFromParts(partsArr, fallbackUrl = "") {
       for (const p of (Array.isArray(partsArr) ? partsArr : [])) {
-        const u = normalizeUrl(p?.url1080 || p?.url720 || p?.url480 || p?.url || "");
+        const u = normalizeUrl(p?.url1080 || p?.url720 || p?.url480 || p?.watchUrl || p?.url || "");
         if (u) return u;
       }
       return normalizeUrl(fallbackUrl);
+    }
+
+    function extractFirstDownloadFromParts(partsArr, fallbackDl = "") {
+      const explicit = normalizeUrl(fallbackDl);
+      if (explicit) return explicit;
+      for (const p of (Array.isArray(partsArr) ? partsArr : [])) {
+        const dl = normalizeUrl(p?.downloadUrl || "");
+        if (dl) return dl;
+      }
+      return "";
     }
 
     function renderItemsFromEditor() {
@@ -663,9 +689,10 @@
           const modeBadgeClass = mode === "live" ? "badge-live" : "badge-vod";
           const thumb = exactThumbUrl(item.thumbnailUrl ?? item.imageUrl ?? item.posterUrl ?? "");
           const partsArr = Array.isArray(item.dailymotionParts) ? item.dailymotionParts : [];
-          const activeLinksCount = partsArr.filter(p => normalizeUrl(p?.url1080 || p?.url720 || p?.url480 || p?.url || "")).length;
+          const activeLinksCount = partsArr.filter(p => normalizeUrl(p?.url1080 || p?.url720 || p?.url480 || p?.watchUrl || p?.url || "")).length;
           const firstLink = extractFirstUrlFromParts(partsArr, item.videoUrl || item.url || "");
-          if (q && !(`${title} ${cat} ${subCat} ${dateVal} ${schedTime} ${modeLabel} ${firstLink} ${thumb}`).toLowerCase().includes(q)) return;
+          const dlLink = extractFirstDownloadFromParts(partsArr, item.downloadUrl || "");
+          if (q && !(`${title} ${cat} ${subCat} ${dateVal} ${schedTime} ${modeLabel} ${firstLink} ${dlLink} ${thumb}`).toLowerCase().includes(q)) return;
 
           const div = document.createElement("div");
           div.className = "item";
@@ -680,9 +707,7 @@
           }
           const info = document.createElement("div");
           const noLinkBadge = !firstLink ? `<span class="badge badge-warn">بدون رابط — موعد: ${schedTime}</span>` : "";
-          const thumbInfoText = thumb
-            ? (thumb.startsWith("data:") ? "صورة مرفوعة" : `صورة: ${thumb}`)
-            : "بدون رابط صورة";
+          const dlBadge = dlLink ? `<span class="badge badge-live">تحميل متوفر</span>` : `<span class="badge">بدون رابط تحميل</span>`;
           info.innerHTML = `
             <strong>${title}</strong>
             ${cat ? `<span class="badge">${cat}</span>` : ""}
@@ -690,9 +715,9 @@
             ${dateVal ? `<span class="badge">${dateVal}</span>` : ""}
             <span class="badge ${modeBadgeClass}">${modeLabel}</span>
             <span class="badge">${partsArr.length} سيرفر (${activeLinksCount} رابط)</span>
-            <span class="badge">تحميل ومشاهدة</span>
+            ${dlBadge}
             ${noLinkBadge}
-            <br><small>${thumbInfoText} | ${firstLink || "بدون رابط فيديو"}</small>
+            <br><small>${firstLink || "بدون رابط تشغيل"} ${dlLink ? " | تحميل: " + dlLink : ""}</small>
           `;
           left.appendChild(info);
           div.appendChild(left);
@@ -736,7 +761,7 @@
         syncSubCategorySelect("editCategory", "editSubCategoryWrap", "editSubCategory", item.subCategory || "");
         document.getElementById("editBroadcastType").value = detectBroadcastMode(item);
         document.getElementById("editScheduleTime").value = item.scheduleTime || "4 فجر";
-        document.getElementById("editHasWatchAndDownload").checked = item.hasWatchAndDownload !== false;
+        document.getElementById("editDownloadUrl").value = normalizeUrl(item.downloadUrl || "");
         const currentThumb = exactThumbUrl(item.thumbnailUrl ?? item.imageUrl ?? item.posterUrl ?? "");
         document.getElementById("editThumb").value = currentThumb;
         document.getElementById("editDesc").value = item.description || "";
@@ -746,7 +771,7 @@
         const srvCount = existingParts.length > 0 ? Math.min(12, existingParts.length) : (item.videoUrl ? 1 : 0);
         const partsForUi = existingParts.length > 0
           ? existingParts
-          : (item.videoUrl ? [{ number: 1, title: "سيرفر 1", url720: item.videoUrl }] : []);
+          : (item.videoUrl ? [{ number: 1, title: "سيرفر 1", url720: item.videoUrl, downloadUrl: item.downloadUrl || "" }] : []);
 
         document.getElementById("editServerCountSelect").value = String(srvCount);
         renderServerInputs("editServersContainer", srvCount, partsForUi);
@@ -777,12 +802,13 @@
         : "";
       const broadcastType = document.getElementById("editBroadcastType").value === "live" ? "live" : "vod";
       const scheduleTime = document.getElementById("editScheduleTime").value.trim() || "4 فجر";
-      const hasWatchAndDownload = document.getElementById("editHasWatchAndDownload").checked;
+      const downloadUrl = normalizeUrl(document.getElementById("editDownloadUrl").value);
       const thumb = exactThumbUrl(document.getElementById("editThumb").value);
       const desc = document.getElementById("editDesc").value.trim();
       const srvCountVal = document.getElementById("editServerCountSelect").value;
       const dailymotionParts = collectServersFromContainer("editServersContainer", srvCountVal);
       const firstUrl = extractFirstUrlFromParts(dailymotionParts, "");
+      const finalDownloadUrl = extractFirstDownloadFromParts(dailymotionParts, downloadUrl);
 
       try {
         const data = JSON.parse(document.getElementById("jsonEditor").value);
@@ -795,9 +821,9 @@
           title,
           date: dateVal,
           scheduleTime,
-          hasWatchAndDownload,
           description: desc,
           videoUrl: firstUrl,
+          downloadUrl: finalDownloadUrl,
           thumbnailUrl: thumb,
           imageUrl: thumb,
           category,
@@ -813,7 +839,7 @@
         persistDraftToStorage(true, updatedJson);
         renderItemsFromEditor();
         cancelEditItem();
-        setPendingPublish(true, `SAVED LOCALLY: [${title}] — اضغط «نشر» بالأعلى لرفع التعديلات ورابط الصورة إلى GitHub.`);
+        setPendingPublish(true, `SAVED LOCALLY: [${title}] — اضغط «نشر» بالأعلى لرفع التعديلات إلى GitHub.`);
         scrollToTopPublish();
       } catch (e) {
         setStatus("JSON error: " + e.message, true);
@@ -848,12 +874,13 @@
         : "";
       const broadcastType = document.getElementById("vidBroadcastType").value === "live" ? "live" : "vod";
       const scheduleTime = document.getElementById("vidScheduleTime").value.trim() || "4 فجر";
-      const hasWatchAndDownload = document.getElementById("vidHasWatchAndDownload").checked;
+      const downloadUrl = normalizeUrl(document.getElementById("vidDownloadUrl").value);
       const thumb = exactThumbUrl(document.getElementById("vidThumb").value);
       const desc = document.getElementById("vidDesc").value.trim();
       const srvCountVal = document.getElementById("serverCountSelect").value;
       const dailymotionParts = collectServersFromContainer("serversContainer", srvCountVal);
       const firstPartUrl = extractFirstUrlFromParts(dailymotionParts, "");
+      const finalDownloadUrl = extractFirstDownloadFromParts(dailymotionParts, downloadUrl);
 
       try {
         let data = JSON.parse(document.getElementById("jsonEditor").value);
@@ -862,9 +889,9 @@
           title,
           date: dateVal,
           scheduleTime,
-          hasWatchAndDownload,
           description: desc,
           videoUrl: firstPartUrl,
+          downloadUrl: finalDownloadUrl,
           thumbnailUrl: thumb,
           imageUrl: thumb,
           category,
@@ -890,10 +917,11 @@
 
         document.getElementById("vidTitle").value = "";
         document.getElementById("vidDesc").value = "";
+        document.getElementById("vidDownloadUrl").value = "";
         clearThumb("vidThumb", "vidThumbPreview");
         renderServerInputs("serversContainer", document.getElementById("serverCountSelect").value);
         renderItemsFromEditor();
-        setPendingPublish(true, `ADDED & SAVED LOCALLY: [${title}] ${!firstPartUrl ? `(بدون روابط — موعد: ${scheduleTime})` : ""} — اضغط «نشر» بالأعلى للنشر.`);
+        setPendingPublish(true, `ADDED & SAVED LOCALLY: [${title}] — اضغط «نشر» بالأعلى للنشر.`);
         scrollToTopPublish();
       } catch (e) {
         setStatus("JSON parse error: " + e.message, true);
@@ -1021,10 +1049,9 @@
         cancelEditItem();
         renderItemsFromEditor();
         setPendingPublish(false);
-        setStatus(`GET OK | SHA: ${currentSha.slice(0, 10)} | Length: ${remote.content.length}`);
+        setStatus(`GET OK | SHA: ${currentSha.slice(0, 10)} | Loaded ${cfg.file}`);
       } catch (e) {
-        currentSha = "";
-        setStatus(e.message, true);
+        setStatus("Load error:\n" + e.message, true);
       }
     }
 
@@ -1032,11 +1059,11 @@
       saveSettings();
       const cfg = getConfig();
       if (!cfg.token) { setStatus("Please enter GitHub Token first.", true); return; }
-      setStatus(`Restoring ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file}) from GitHub...`);
+      setStatus(`Restoring ${cfg.file} from GitHub...`);
       try {
         const remote = await fetchRemoteFileState(cfg);
         if (!remote.exists) {
-          setStatus(`Remote file ${cfg.file} does not exist yet.`, true);
+          setStatus("File does not exist on GitHub yet.", true);
           return;
         }
         currentSha = remote.sha;
@@ -1045,41 +1072,59 @@
         cancelEditItem();
         renderItemsFromEditor();
         setPendingPublish(false);
-        setStatus(`RESTORED FROM GITHUB | SHA: ${currentSha.slice(0, 10)}`);
+        setStatus(`RESTORED FROM GITHUB | SHA: ${currentSha.slice(0, 10)} | Overwrote local draft with ${cfg.file}.`);
       } catch (e) {
-        setStatus(e.message, true);
+        setStatus("Restore error:\n" + e.message, true);
       }
     }
 
     async function publishToGitHub() {
       if (isPublishing) return;
-      saveSettings();
-      const cfg = getConfig();
-      if (!cfg.token) { setStatus("Please enter GitHub Token first.", true); return; }
-      const rawEditor = document.getElementById("jsonEditor").value;
-      try { JSON.parse(rawEditor); } catch (e) { setStatus("Invalid JSON:\n" + e.message, true); return; }
-
-      persistDraftToStorage(true, rawEditor);
       isPublishing = true;
+      const publishBtn = document.getElementById("topPublishBtn");
+      if (publishBtn) publishBtn.disabled = true;
+
       try {
-        setStatus(`Publishing (${rawEditor.length} chars) to ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file})...`);
-        const out = await pushContentToGitHub(cfg, rawEditor);
+        saveSettings();
+        const cfg = getConfig();
+        if (!cfg.token) {
+          setStatus("Please enter GitHub Token first.", true);
+          return;
+        }
+
+        let rawEditor = document.getElementById("jsonEditor").value.trim();
+        if (!rawEditor) {
+          rawEditor = getDefaultTemplateForFile(cfg.file);
+          document.getElementById("jsonEditor").value = rawEditor;
+        }
+
+        try {
+          const parsed = JSON.parse(rawEditor);
+          rawEditor = JSON.stringify(parsed, null, 2);
+          document.getElementById("jsonEditor").value = rawEditor;
+        } catch (e) {
+          setStatus("Invalid JSON:\n" + e.message, true);
+          return;
+        }
+
+        persistDraftToStorage(true, rawEditor);
+        setStatus(`Publishing ${cfg.file} to ${cfg.owner}/${cfg.repo} (${cfg.branch})...`);
+
+        const out = await pushContentToGitHub(cfg, rawEditor, true);
+        const newSha = out.content?.sha || currentSha;
+        currentSha = newSha;
         persistDraftToStorage(false, rawEditor);
         setPendingPublish(false);
-        setStatus(`PUBLISHED OK | Commit: ${(out.commit?.sha || "").slice(0, 10)} — اضغط ⟳ في التطبيق لتحديث فوري`);
+        setStatus(`PUBLISHED SUCCESSFULLY!\nFile: ${cfg.branch}:${cfg.file}\nCommit: ${out.commit?.sha || ""}\nNew SHA: ${newSha}`);
       } catch (e) {
-        setStatus(e.message, true);
+        setStatus("Publish failed (your local draft is still saved):\n" + e.message, true);
       } finally {
         isPublishing = false;
+        if (publishBtn) publishBtn.disabled = false;
       }
     }
 
-    document.getElementById("jsonEditor").addEventListener("input", function() {
-      persistDraftToStorage(true, document.getElementById("jsonEditor").value);
-      renderItemsFromEditor();
-    });
-
-    loadSavedSettings();
+    window.addEventListener("DOMContentLoaded", loadSavedSettings);
   </script>
 </body>
 </html>
