@@ -5,45 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لوحة تحكم alawiTV — قنوات ومصارعة</title>
   <style>
-    body { font-family: Tahoma, Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
-    .box { max-width: 980px; margin: 0 auto 16px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
-    h2, h3, h4 { margin-top: 0; color: #38bdf8; }
-    label { display: block; margin: 10px 0 4px; font-size: 13.5px; color: #cbd5e1; }
-    input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }
+    body { font-family: Tahoma, Arial, sans-serif; background: #0b0d14; color: #f8fafc; margin: 0; padding: 16px; }
+    .box { max-width: 1020px; margin: 0 auto 16px; background: #141721; border: 1px solid #2b3146; border-radius: 14px; padding: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.35); }
+    h2, h3, h4 { margin-top: 0; color: #f8fafc; border-bottom: 1px solid #252b3f; padding-bottom: 8px; }
+    label { display: block; margin: 10px 0 5px; font-size: 13px; color: #cbd5e1; font-weight: bold; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 9px; border: 1px solid #333b54; background: #0b0d14; color: #fff; font-size: 14px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #e50914; }
     textarea { min-height: 190px; font-family: monospace; direction: ltr; text-align: left; }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
     .token-row { display: flex; gap: 8px; align-items: center; }
     .token-row input { flex: 1; }
-    button { padding: 10px 15px; border: 0; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13.5px; }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-save { background: #22c55e; color: #052e16; }
-    .btn-load { background: #38bdf8; color: #082f49; }
-    .btn-edit { background: #22c55e; color: #052e16; }
-    .btn-clear { background: #ef4444; color: #fff; }
-    .btn-secondary { background: #475569; color: #fff; }
-    .btn-channel { background: #0ea5e9; color: #042f2e; }
-    .btn-wrestle { background: #eab308; color: #1e1b08; }
-    .status { margin-top: 12px; padding: 10px; border-radius: 8px; background: #0f172a; border: 1px solid #334155; white-space: pre-wrap; font-size: 13px; direction: ltr; text-align: left; }
-    .item { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .item-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
-    .item-thumb { width: 58px; height: 58px; border-radius: 8px; object-fit: cover; background: #1e293b; border: 1px solid #334155; flex-shrink: 0; }
-    .item small { color: #94a3b8; word-break: break-all; direction: ltr; display: inline-block; }
-    .badge { display: inline-block; background: #334155; color: #f8fafc; padding: 2px 7px; border-radius: 6px; font-size: 11px; margin-right: 4px; margin-top: 2px; }
-    .badge-live { background: #16a34a; color: #fff; }
-    .badge-vod { background: #2563eb; color: #fff; }
-    .badge-sub { background: #d97706; color: #fff; }
-    .badge-chan { background: #0284c7; color: #fff; }
-    .badge-warn { background: #92400e; color: #fde68a; }
-    .srv-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-top: 10px; }
-    .edit-panel { margin-bottom: 16px; background: #0b1324; border: 2px solid #22c55e; border-radius: 12px; padding: 14px; display: none; }
-    .img-preview { width: 88px; height: 88px; border-radius: 10px; object-fit: cover; border: 1px solid #475569; background: #0f172a; display: none; }
-    .pending-note { color: #facc15; font-size: 13px; margin-top: 8px; display: none; }
+    button { padding: 10px 16px; border: 0; border-radius: 9px; cursor: pointer; font-weight: bold; font-size: 13.5px; transition: opacity 0.15s ease; }
+    button:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-save { background: #e50914; color: #ffffff; }
+    .btn-load { background: #2563eb; color: #ffffff; }
+    .btn-edit { background: #16a34a; color: #ffffff; }
+    .btn-clear { background: #991b1b; color: #ffffff; }
+    .btn-secondary { background: #282e42; color: #f8fafc; border: 1px solid #3c4561; }
+    .btn-channel { background: #0284c7; color: #ffffff; }
+    .btn-wrestle { background: #eab308; color: #0b0d14; }
+    .status { margin-top: 12px; padding: 10px 12px; border-radius: 9px; background: #0b0d14; border: 1px solid #2b3146; white-space: pre-wrap; font-size: 12.5px; direction: ltr; text-align: left; color: #cbd5e1; }
+    .item { background: #1c202e; border: 1px solid #2d344b; border-radius: 10px; padding: 12px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .item-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 240px; }
+    .item-thumb { width: 64px; height: 64px; border-radius: 9px; object-fit: cover; background: #0b0d14; border: 1px solid #38415c; flex-shrink: 0; }
+    .item small { color: #94a3b8; word-break: break-all; direction: ltr; display: inline-block; margin-top: 4px; }
+    .badge { display: inline-block; background: #2b3248; color: #f8fafc; padding: 3px 8px; border-radius: 6px; font-size: 11px; margin-left: 4px; margin-top: 4px; }
+    .badge-live { background: #15803d; color: #fff; }
+    .badge-vod { background: #1d4ed8; color: #fff; }
+    .badge-sub { background: #b45309; color: #fff; }
+    .badge-chan { background: #0369a1; color: #fff; }
+    .badge-gold { background: #a16207; color: #fef08a; }
+    .badge-warn { background: #7f1d1d; color: #fecaca; }
+    .srv-card { background: #1c202e; border: 1px solid #2e364f; border-radius: 10px; padding: 12px; margin-top: 10px; }
+    .edit-panel { margin-bottom: 16px; background: #121726; border: 2px solid #eab308; border-radius: 14px; padding: 16px; display: none; }
+    .img-preview { width: 92px; height: 92px; border-radius: 10px; object-fit: cover; border: 1px solid #eab308; background: #0b0d14; display: none; }
+    .pending-note { color: #facc15; font-size: 13px; margin-top: 10px; display: none; font-weight: bold; }
   </style>
 </head>
 <body>
   <div class="box" id="topSettingsBox">
-    <h2>إعدادات GitHub — alawitv-data (قنوات ومصارعة)</h2>
+    <h2>إعدادات GitHub — alawitv-data</h2>
 
     <label>GitHub Token (بصلاحية Contents: Read and write على المستودع)</label>
     <div class="token-row">
@@ -73,10 +77,10 @@
 
     <div class="row">
       <button type="button" class="btn-load" onclick="saveSettingsAndLoad()">حفظ وجلب الملف</button>
-      <button type="button" class="btn-save" id="topPublishBtn" onclick="publishToGitHub()">نشر</button>
+      <button type="button" class="btn-save" id="topPublishBtn" onclick="publishToGitHub()">نشر إلى GitHub</button>
       <button type="button" class="btn-secondary" onclick="restoreFromGitHubOverwrite()">استعادة من GitHub</button>
     </div>
-    <div id="pendingBanner" class="pending-note">⚠️ يوجد محتوى محفوظ محلياً وجاهز — اضغط «نشر» لرفعه إلى GitHub.</div>
+    <div id="pendingBanner" class="pending-note">يوجد محتوى محفوظ محلياً وجاهز — اضغط «نشر إلى GitHub» لرفعه.</div>
     <div id="statusBox" class="status">Status: Ready.</div>
   </div>
 
@@ -90,9 +94,27 @@
         <input id="editTitle" type="text" placeholder="اكتب اسم القناة أو العرض..." />
       </div>
       <div>
-        <label>التاريخ (مثال: 2-12-2026)</label>
+        <label>التاريخ الكامل (مثال: 2-12-2026)</label>
         <input id="editDate" type="text" placeholder="مثال: 2-12-2026" />
       </div>
+    </div>
+
+    <div class="grid3">
+      <div>
+        <label>السنة (مثال: 2026)</label>
+        <input id="editYear" type="text" placeholder="مثال: 2026" oninput="syncDateFromYear('editYear', 'editDate')" />
+      </div>
+      <div>
+        <label>الدولة (مثال: السعودية أو أمريكا)</label>
+        <input id="editCountry" type="text" placeholder="مثال: السعودية" />
+      </div>
+      <div>
+        <label>مدة العرض (مثال: 2:03:00 أو 45m)</label>
+        <input id="editDuration" type="text" placeholder="مثال: 2:03:00" />
+      </div>
+    </div>
+
+    <div class="grid2">
       <div>
         <label>القسم / الاتحاد (category)</label>
         <select id="editCategory" onchange="onCategoryChanged('editCategory', 'editSubCategoryWrap', 'editSubCategory', 'editChannelGroupWrap', 'editChannelGroup', 'editBroadcastType')">
@@ -162,13 +184,13 @@
     <div id="editServersContainer"></div>
 
     <div class="row">
-      <button type="button" class="btn-save" onclick="saveEditLocal()">حفظ</button>
+      <button type="button" class="btn-save" onclick="saveEditLocal()">حفظ التعديل</button>
       <button type="button" class="btn-secondary" onclick="cancelEditItem()">إلغاء التعديل</button>
     </div>
   </div>
 
   <div class="box">
-    <h3>إضافة قناة أو عرض مصارعة (حتى 12 سيرفر + جودات 1080 / 720 / 480 + رابط تحميل)</h3>
+    <h3>إضافة قناة أو عرض جديد</h3>
 
     <div class="row" style="margin-top: 0; margin-bottom: 10px;">
       <button type="button" class="btn-channel" onclick="applyQuickPreset('channel')">قالب قناة بث مباشر</button>
@@ -178,12 +200,30 @@
     <div class="grid2">
       <div>
         <label>العنوان / اسم القناة أو العرض (title)</label>
-        <input id="vidTitle" type="text" placeholder="مثال: beIN SPORTS 1 أو WWE Raw" />
+        <input id="vidTitle" type="text" placeholder="مثال: beIN SPORTS 1 أو RAW" />
       </div>
       <div>
-        <label>التاريخ (مثال: 2-12-2026)</label>
+        <label>التاريخ الكامل (مثال: 2-12-2026)</label>
         <input id="vidDate" type="text" placeholder="مثال: 2-12-2026" />
       </div>
+    </div>
+
+    <div class="grid3">
+      <div>
+        <label>السنة (مثال: 2026)</label>
+        <input id="vidYear" type="text" value="2026" placeholder="مثال: 2026" oninput="syncDateFromYear('vidYear', 'vidDate')" />
+      </div>
+      <div>
+        <label>الدولة (مثال: السعودية أو أمريكا)</label>
+        <input id="vidCountry" type="text" placeholder="مثال: السعودية" />
+      </div>
+      <div>
+        <label>مدة العرض (مثال: 2:03:00 أو 60m)</label>
+        <input id="vidDuration" type="text" placeholder="مثال: 2:03:00" />
+      </div>
+    </div>
+
+    <div class="grid2">
       <div>
         <label>القسم / الاتحاد (category)</label>
         <select id="vidCategory" onchange="onCategoryChanged('vidCategory', 'vidSubCategoryWrap', 'vidSubCategory', 'vidChannelGroupWrap', 'vidChannelGroup', 'vidBroadcastType', true)">
@@ -239,7 +279,7 @@
       </div>
       <div>
         <label>وصف / ملاحظة (اختياري)</label>
-        <input id="vidDesc" type="text" placeholder="مثال: بث مباشر 24/7 أو عرض مصارعة" />
+        <input id="vidDesc" type="text" placeholder="مثال: بث مستمر 24/7 أو عرض مصارعة" />
       </div>
     </div>
 
@@ -258,7 +298,7 @@
     </div>
 
     <label style="margin-top: 18px;">بحث في القنوات والعروض الحالية</label>
-    <input id="searchItems" type="text" placeholder="ابحث بالاسم أو قنوات / رياضية / WWE / UFC / AEW / RAW / COLLISION..." oninput="renderItemsFromEditor()" />
+    <input id="searchItems" type="text" placeholder="ابحث بالاسم أو السنة أو الدولة أو المدة أو القسم..." oninput="renderItemsFromEditor()" />
 
     <div id="itemsList"></div>
 
@@ -277,6 +317,21 @@
     window.addEventListener("error", function(e) {
       setStatus("JS Error: " + (e.message || "Unknown error"), true);
     });
+
+    function syncDateFromYear(yearInputId, dateInputId) {
+      const y = (document.getElementById(yearInputId)?.value || "").trim();
+      const dateEl = document.getElementById(dateInputId);
+      if (dateEl && !dateEl.value.trim() && /^\d{4}$/.test(y)) {
+        dateEl.value = `01-01-${y}`;
+      }
+    }
+
+    function extractYearValue(item) {
+      const explicit = String(item?.year || item?.releaseYear || "").trim();
+      if (explicit) return explicit;
+      const m = String(item?.date || item?.eventDate || "").match(/(19\d{2}|20\d{2})/);
+      return m ? m[1] : "";
+    }
 
     function populateServerCountOptions(selectId, defaultVal = 0) {
       const sel = document.getElementById(selectId);
@@ -448,7 +503,7 @@
       const state = loadDraftForCurrentFile();
       renderItemsFromEditor();
       if (state.isPending) {
-        setStatus(`Loaded local unsaved draft for ${getConfig().file}. Click «نشر» to publish.`);
+        setStatus(`Loaded local unsaved draft for ${getConfig().file}. Click «نشر إلى GitHub» to publish.`);
       }
     }
 
@@ -540,6 +595,7 @@
         const q1080Input = cardEl.querySelector(".srv-1080");
         const q720Input = cardEl.querySelector(".srv-720");
         const q480Input = cardEl.querySelector(".srv-480");
+        const q360Input = cardEl.querySelector(".srv-360");
         const dlInput = cardEl.querySelector(".srv-dl");
         rows.push({
           number: num,
@@ -547,6 +603,7 @@
           url1080: (q1080Input?.value ?? "").trim(),
           url720: (q720Input?.value ?? "").trim(),
           url480: (q480Input?.value ?? "").trim(),
+          url360: (q360Input?.value ?? "").trim(),
           downloadUrl: (dlInput?.value ?? "").trim()
         });
       });
@@ -569,29 +626,34 @@
         const u1080 = (part.url1080 || "").trim();
         const u720 = (part.url720 || "").trim();
         const u480 = (part.url480 || "").trim();
+        const u360 = (part.url360 || "").trim();
         const dlUrl = (part.downloadUrl || "").trim();
         const card = document.createElement("div");
         card.className = "srv-card";
         card.innerHTML = `
-          <strong>سيرفر ${i} — جودات (1080 / 720 / 480) ورابط التحميل</strong>
+          <strong>سيرفر ${i} — الجودات ورابط التحميل</strong>
           <div class="grid2" style="margin-top: 6px;">
             <div>
               <label style="margin-top: 2px;">اسم السيرفر</label>
               <input type="text" class="srv-label" data-srv="${i}" value="${escapeAttr(partTitle)}" placeholder="سيرفر ${i}" />
             </div>
             <div>
-              <label style="margin-top: 2px;">رابط جودة 1080 (اختياري)</label>
+              <label style="margin-top: 2px;">رابط جودة 1080P (اختياري)</label>
               <input type="text" class="srv-1080" data-srv="${i}" value="${escapeAttr(u1080)}" placeholder="https://.../1080.mp4 أو .m3u8" />
             </div>
           </div>
-          <div class="grid2" style="margin-top: 6px;">
+          <div class="grid3" style="margin-top: 6px;">
             <div>
-              <label style="margin-top: 2px;">رابط جودة 720 (اختياري)</label>
+              <label style="margin-top: 2px;">رابط جودة 720P (اختياري)</label>
               <input type="text" class="srv-720" data-srv="${i}" value="${escapeAttr(u720)}" placeholder="https://.../720.mp4 أو .m3u8" />
             </div>
             <div>
-              <label style="margin-top: 2px;">رابط جودة 480 (اختياري)</label>
+              <label style="margin-top: 2px;">رابط جودة 480P (اختياري)</label>
               <input type="text" class="srv-480" data-srv="${i}" value="${escapeAttr(u480)}" placeholder="https://.../480.mp4 أو .m3u8" />
+            </div>
+            <div>
+              <label style="margin-top: 2px;">رابط جودة 360P (اختياري)</label>
+              <input type="text" class="srv-360" data-srv="${i}" value="${escapeAttr(u360)}" placeholder="https://.../360.mp4 أو .m3u8" />
             </div>
           </div>
           <div style="margin-top: 6px;">
@@ -610,89 +672,139 @@
 
       for (let i = 1; i <= count; i++) {
         const lblEl = container.querySelector(`.srv-label[data-srv="${i}"]`);
-        const el1080 = container.querySelector(`.srv-1080[data-srv="${i}"]`);
-        const el720 = container.querySelector(`.srv-720[data-srv="${i}"]`);
-        const el480 = container.querySelector(`.srv-480[data-srv="${i}"]`);
-        const elDl = container.querySelector(`.srv-dl[data-srv="${i}"]`);
+        const q1080El = container.querySelector(`.srv-1080[data-srv="${i}"]`);
+        const q720El = container.querySelector(`.srv-720[data-srv="${i}"]`);
+        const q480El = container.querySelector(`.srv-480[data-srv="${i}"]`);
+        const q360El = container.querySelector(`.srv-360[data-srv="${i}"]`);
+        const dlEl = container.querySelector(`.srv-dl[data-srv="${i}"]`);
 
-        const title = (lblEl?.value || `سيرفر ${i}`).trim() || `سيرفر ${i}`;
-        const url1080 = normalizeUrl(el1080?.value || "");
-        const url720 = normalizeUrl(el720?.value || "");
-        const url480 = normalizeUrl(el480?.value || "");
-        const downloadUrl = normalizeUrl(elDl?.value || "");
-        const primaryUrl = url1080 || url720 || url480;
-        const defaultQuality = url1080 ? "1080" : (url720 ? "720" : (url480 ? "480" : ""));
+        const u1080 = normalizeUrl(q1080El ? q1080El.value : "");
+        const u720 = normalizeUrl(q720El ? q720El.value : "");
+        const u480 = normalizeUrl(q480El ? q480El.value : "");
+        const u360 = normalizeUrl(q360El ? q360El.value : "");
+        const dlUrl = normalizeUrl(dlEl ? dlEl.value : "");
+        const customLbl = (lblEl ? lblEl.value : "").trim();
+        const bestWatch = u1080 || u720 || u480 || u360 || dlUrl;
+        const defQ = u1080 ? "1080" : u720 ? "720" : u480 ? "480" : "360";
 
-        const qualitiesObj = {};
-        if (url1080) qualitiesObj["1080"] = url1080;
-        if (url720) qualitiesObj["720"] = url720;
-        if (url480) qualitiesObj["480"] = url480;
-
-        parts.push({
-          number: i,
-          title,
-          url: primaryUrl,
-          watchUrl: primaryUrl,
-          downloadUrl,
-          defaultQuality,
-          url1080,
-          url720,
-          url480,
-          qualities: qualitiesObj
-        });
+        if (bestWatch || dlUrl || customLbl) {
+          parts.push({
+            number: i,
+            title: customLbl || `سيرفر ${i}`,
+            label: customLbl || `سيرفر ${i}`,
+            watchUrl: bestWatch,
+            downloadUrl: dlUrl || bestWatch,
+            url1080: u1080,
+            url720: u720,
+            url480: u480,
+            url360: u360,
+            defaultQuality: defQ
+          });
+        }
       }
       return parts;
     }
 
+    function extractServersFromItem(item) {
+      const fromArr = Array.isArray(item.dailymotionParts) ? item.dailymotionParts : [];
+      if (fromArr.length > 0) {
+        return fromArr.slice(0, 12).map((p, idx) => {
+          const qObj = (p && typeof p.qualities === "object" && p.qualities) ? p.qualities : {};
+          const u1080 = normalizeUrl(p.url1080 || p.q1080 || qObj["1080"] || qObj["1080P"] || "");
+          const u720 = normalizeUrl(p.url720 || p.video720Url || p.dailymotion720Url || qObj["720"] || qObj["720P"] || "");
+          const u480 = normalizeUrl(p.url480 || p.video480Url || p.dailymotion480Url || qObj["480"] || qObj["480P"] || "");
+          const u360 = normalizeUrl(p.url360 || p.video360Url || qObj["360"] || qObj["360P"] || "");
+          const dlUrl = normalizeUrl(p.downloadUrl || "");
+          return {
+            number: idx + 1,
+            title: (p.title || p.label || `سيرفر ${idx + 1}`).trim(),
+            url1080: u1080,
+            url720: u720,
+            url480: u480,
+            url360: u360,
+            downloadUrl: dlUrl
+          };
+        });
+      }
+
+      const mainWatch = normalizeUrl(item.videoUrl || item.url || item.streamUrl || "");
+      const mainDl = normalizeUrl(item.downloadUrl || "");
+      const top720 = normalizeUrl(item.dailymotion720Url || item.video720Url || "");
+      const top480 = normalizeUrl(item.dailymotion480Url || item.video480Url || "");
+      if (mainWatch || mainDl || top720 || top480) {
+        return [{
+          number: 1,
+          title: "سيرفر 1",
+          url1080: mainWatch && !top720 && !top480 ? mainWatch : "",
+          url720: top720,
+          url480: top480,
+          downloadUrl: mainDl
+        }];
+      }
+      return [];
+    }
+
     function applyPresetFile() {
-      const val = document.getElementById("presetFileSelect").value;
-      document.getElementById("fileInput").value = val;
+      document.getElementById("fileInput").value = document.getElementById("presetFileSelect").value;
       onTargetChanged();
     }
 
-    function saveSettings() {
-      const cfg = getConfig();
-      localStorage.setItem("alawi_v4_token", cfg.token);
-      localStorage.setItem("alawi_v4_repo", `${cfg.owner}/${cfg.repo}`);
-      localStorage.setItem("alawi_v4_bf", `${cfg.branch}:${cfg.file}`);
-    }
-
-    function loadSavedSettings() {
-      populateServerCountOptions("serverCountSelect", 0);
-      populateServerCountOptions("editServerCountSelect", 0);
-
-      const t = localStorage.getItem("alawi_v4_token");
-      const r = localStorage.getItem("alawi_v4_repo");
-      const bf = localStorage.getItem("alawi_v4_bf");
-      if (t) document.getElementById("tokenInput").value = t;
-      if (r) document.getElementById("repoInput").value = r;
-      if (bf) {
-        document.getElementById("fileInput").value = bf;
-        const sel = document.getElementById("presetFileSelect");
-        for (let i = 0; i < sel.options.length; i++) {
-          if (sel.options[i].value === bf) {
-            sel.selectedIndex = i;
-            break;
-          }
-        }
-      }
-      onCategoryChanged("vidCategory", "vidSubCategoryWrap", "vidSubCategory", "vidChannelGroupWrap", "vidChannelGroup", "vidBroadcastType", false);
-      renderServerInputs("serversContainer", document.getElementById("serverCountSelect").value);
-      const draftState = loadDraftForCurrentFile();
-      renderItemsFromEditor();
-      if (draftState.isPending) {
-        setStatus(`Restored unsaved local draft for ${getConfig().file}. Click «نشر» to upload.`);
-      }
+    function syncPresetSelectWithFile(fileVal) {
+      const sel = document.getElementById("presetFileSelect");
+      if (!sel) return;
+      const fullVal = `main:${fileVal}`;
+      const match = Array.from(sel.options).find(o => o.value === fullVal || o.value.endsWith(":" + fileVal));
+      if (match) sel.value = match.value;
     }
 
     function clearToken() {
-      localStorage.removeItem("alawi_v4_token");
       document.getElementById("tokenInput").value = "";
-      setStatus("Cleared saved token.");
+      localStorage.removeItem("alawi_v4_gh_token");
+      setStatus("Token cleared.");
+    }
+
+    function saveSettingsToLocal() {
+      const cfg = getConfig();
+      localStorage.setItem("alawi_v4_gh_token", cfg.token);
+      localStorage.setItem("alawi_v4_gh_repo", `${cfg.owner}/${cfg.repo}`);
+      localStorage.setItem("alawi_v4_gh_file", `${cfg.branch}:${cfg.file}`);
+    }
+
+    function loadSettingsFromLocal() {
+      const t = localStorage.getItem("alawi_v4_gh_token") || "";
+      const r = localStorage.getItem("alawi_v4_gh_repo") || "alisonecena-ops/alawitv-data";
+      const f = localStorage.getItem("alawi_v4_gh_file") || "main:videos.json";
+      document.getElementById("tokenInput").value = t;
+      document.getElementById("repoInput").value = r;
+      document.getElementById("fileInput").value = f;
+      const fParts = f.split(":");
+      syncPresetSelectWithFile((fParts[1] || "videos.json").trim());
+    }
+
+    async function saveSettingsAndLoad() {
+      saveSettingsToLocal();
+      const cfg = getConfig();
+      const isPending = localStorage.getItem(getPendingFlagKey(cfg)) === "1";
+      if (isPending) {
+        renderItemsFromEditor();
+        setStatus("يوجد تعديل محلي لم يُنشر بعد. اضغط «نشر إلى GitHub» لرفعه أو «استعادة من GitHub» لتجاهله.");
+        return;
+      }
+      await loadFileFromGitHub(false);
+    }
+
+    async function restoreFromGitHubOverwrite() {
+      saveSettingsToLocal();
+      const cfg = getConfig();
+      localStorage.removeItem(getDraftStorageKey(cfg));
+      localStorage.removeItem(getPendingFlagKey(cfg));
+      document.getElementById("pendingBanner").style.display = "none";
+      cancelEditItem();
+      await loadFileFromGitHub(true);
     }
 
     function decodeBase64Utf8(b64) {
-      const bin = atob(b64.replace(/\s+/g, ""));
+      const bin = atob((b64 || "").replace(/\n/g, ""));
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return new TextDecoder("utf-8").decode(bytes);
@@ -705,511 +817,557 @@
       return btoa(bin);
     }
 
-    function getTargetArray(data) {
-      if (Array.isArray(data)) return data;
-      if (data && Array.isArray(data.videos)) return data.videos;
-      if (data && Array.isArray(data.channels)) return data.channels;
-      if (data && Array.isArray(data.series)) return data.series;
-      return null;
+    async function loadFileFromGitHub(forceOverwrite = false) {
+      const cfg = getConfig();
+      const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(cfg.file)}?ref=${encodeURIComponent(cfg.branch)}&_t=${Date.now()}`;
+      setStatus("Loading from GitHub...");
+      try {
+        const headers = { "Accept": "application/vnd.github+json" };
+        if (cfg.token) headers["Authorization"] = `Bearer ${cfg.token}`;
+        const res = await fetch(url, { headers, cache: "no-store" });
+        if (res.status === 404) {
+          currentSha = "";
+          if (forceOverwrite || !localStorage.getItem(getDraftStorageKey(cfg))) {
+            const emptyTemplate = getDefaultTemplateForFile(cfg.file);
+            document.getElementById("jsonEditor").value = emptyTemplate;
+            persistDraftToStorage(false, emptyTemplate);
+          }
+          renderItemsFromEditor();
+          setStatus(`File not found on GitHub yet (${cfg.file}). Ready to create on publish.`);
+          return;
+        }
+        const data = await res.json();
+        if (!res.ok) {
+          setStatus(`GitHub GET Error (${res.status}): ${data.message || "Unknown"}`, true);
+          return;
+        }
+        currentSha = data.sha || "";
+        const content = decodeBase64Utf8(data.content || "");
+        let pretty = content;
+        try { pretty = JSON.stringify(JSON.parse(content), null, 2); } catch (_) {}
+
+        const isPending = localStorage.getItem(getPendingFlagKey(cfg)) === "1";
+        if (forceOverwrite || !isPending) {
+          document.getElementById("jsonEditor").value = pretty;
+          persistDraftToStorage(false, pretty);
+          setStatus(`Loaded ${cfg.file} successfully (SHA: ${currentSha.slice(0, 7)}).`);
+        } else {
+          setStatus(`Fetched latest SHA (${currentSha.slice(0, 7)}). Kept your local draft ready to publish.`);
+        }
+        renderItemsFromEditor();
+      } catch (e) {
+        setStatus("Network/Load error: " + e.message, true);
+      }
     }
 
-    function formatJsonEditor() {
+    function parseEditorArray() {
+      const raw = document.getElementById("jsonEditor").value.trim();
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+      if (parsed && Array.isArray(parsed.items)) return parsed.items;
+      if (parsed && Array.isArray(parsed.videos)) return parsed.videos;
+      if (parsed && Array.isArray(parsed.series)) return parsed.series;
+      throw new Error("JSON must be an array of items.");
+    }
+
+    function syncEditorArray(arr, markPending = true) {
+      const pretty = JSON.stringify(arr, null, 2);
+      document.getElementById("jsonEditor").value = pretty;
+      persistDraftToStorage(markPending, pretty);
+      renderItemsFromEditor();
+    }
+
+    function buildItemObject({
+      existing = null,
+      title,
+      date,
+      year,
+      country,
+      duration,
+      category,
+      subCategory,
+      channelGroup,
+      broadcastType,
+      scheduleTime,
+      downloadUrl,
+      thumb,
+      desc,
+      parts
+    }) {
+      const cleanWatchMain = normalizeUrl(parts[0]?.watchUrl || "");
+      const cleanDlMain = normalizeUrl(downloadUrl || parts[0]?.downloadUrl || "");
+      const cleanThumb = exactThumbUrl(thumb);
+      const cleanYear = String(year || "").trim() || (String(date || "").match(/(19\d{2}|20\d{2})/)?.[0] || "");
+      const cleanDate = String(date || "").trim() || (cleanYear ? `01-01-${cleanYear}` : "");
+      const cleanCountry = String(country || "").trim();
+      const cleanDuration = String(duration || "").trim();
+      const resolvedBroadcast = (broadcastType === "live" || broadcastType === "vod")
+        ? broadcastType
+        : (isChannelCategory(category) ? "live" : "vod");
+
+      const baseObj = existing ? { ...existing } : {
+        id: "item_" + Date.now() + "_" + Math.floor(Math.random() * 1000)
+      };
+
+      delete baseObj.dailymotion720Url;
+      delete baseObj.dailymotion480Url;
+      delete baseObj.video720Url;
+      delete baseObj.video480Url;
+      delete baseObj.vidframeUrl;
+      delete baseObj.vidframe;
+
+      baseObj.title = title;
+      baseObj.date = cleanDate;
+      baseObj.eventDate = cleanDate;
+      baseObj.year = cleanYear;
+      baseObj.releaseYear = cleanYear;
+      baseObj.country = cleanCountry;
+      baseObj.duration = cleanDuration;
+      baseObj.category = category;
+      baseObj.subCategory = isChannelCategory(category) ? "" : (subCategory || "");
+      baseObj.channelGroup = isChannelCategory(category) ? (channelGroup || "أخرى") : "";
+      baseObj.broadcastType = resolvedBroadcast;
+      baseObj.streamType = resolvedBroadcast;
+      baseObj.scheduleTime = scheduleTime || "4 فجر";
+      baseObj.videoUrl = cleanWatchMain;
+      baseObj.downloadUrl = cleanDlMain;
+      baseObj.thumbnailUrl = cleanThumb;
+      baseObj.description = desc || "";
+      baseObj.dailymotionParts = parts;
+      return baseObj;
+    }
+
+    function addVideoItemLocal() {
+      let arr;
       try {
-        const parsed = JSON.parse(document.getElementById("jsonEditor").value);
-        const formatted = JSON.stringify(parsed, null, 2);
-        document.getElementById("jsonEditor").value = formatted;
-        persistDraftToStorage(true, formatted);
-        renderItemsFromEditor();
-        setStatus("Formatted & saved locally.");
+        arr = parseEditorArray();
+      } catch (e) {
+        setStatus("JSON Error before adding: " + e.message, true);
+        return;
+      }
+
+      const title = document.getElementById("vidTitle").value.trim();
+      if (!title) {
+        setStatus("الرجاء إدخال عنوان القناة أو العرض أولاً.", true);
+        return;
+      }
+
+      const date = document.getElementById("vidDate").value.trim();
+      const year = document.getElementById("vidYear").value.trim();
+      const country = document.getElementById("vidCountry").value.trim();
+      const duration = document.getElementById("vidDuration").value.trim();
+      const category = document.getElementById("vidCategory").value.trim() || "قنوات";
+      const subCategory = document.getElementById("vidSubCategory").value.trim();
+      const channelGroup = document.getElementById("vidChannelGroup").value.trim();
+      const broadcastType = document.getElementById("vidBroadcastType").value.trim();
+      const scheduleTime = document.getElementById("vidScheduleTime").value.trim() || "4 فجر";
+      const downloadUrl = normalizeUrl(document.getElementById("vidDownloadUrl").value);
+      const thumb = exactThumbUrl(document.getElementById("vidThumb").value);
+      const desc = document.getElementById("vidDesc").value.trim();
+      const srvCount = document.getElementById("serverCountSelect").value;
+      const parts = collectServersFromContainer("serversContainer", srvCount);
+
+      const newItem = buildItemObject({
+        title, date, year, country, duration, category, subCategory, channelGroup,
+        broadcastType, scheduleTime, downloadUrl, thumb, desc, parts
+      });
+
+      arr.unshift(newItem);
+      syncEditorArray(arr, true);
+
+      document.getElementById("vidTitle").value = "";
+      document.getElementById("vidDate").value = "";
+      document.getElementById("vidCountry").value = "";
+      document.getElementById("vidDuration").value = "";
+      document.getElementById("vidDownloadUrl").value = "";
+      document.getElementById("vidThumb").value = "";
+      document.getElementById("vidDesc").value = "";
+      updateImgPreview("vidThumb", "vidThumbPreview");
+      populateServerCountOptions("serverCountSelect", 0);
+      renderServerInputs("serversContainer", 0, []);
+
+      setPendingPublish(true, `تمت إضافة «${title}» وحفظها محلياً. اضغط «نشر إلى GitHub» لرفعها.`);
+    }
+
+    function openEditItem(index) {
+      let arr;
+      try {
+        arr = parseEditorArray();
+      } catch (e) {
+        setStatus("JSON Error: " + e.message, true);
+        return;
+      }
+      const item = arr[index];
+      if (!item) return;
+
+      const currentTitle = item.title || item.name || "";
+      document.getElementById("editIndex").value = String(index);
+      document.getElementById("editingItemTitleLabel").textContent = currentTitle || `#${index + 1}`;
+      document.getElementById("editTitle").value = currentTitle;
+      document.getElementById("editDate").value = item.date || item.eventDate || "";
+      document.getElementById("editYear").value = extractYearValue(item);
+      document.getElementById("editCountry").value = item.country || item.originCountry || "";
+      document.getElementById("editDuration").value = item.duration || item.runtime || "";
+
+      const catSelect = document.getElementById("editCategory");
+      const rawCat = (item.category || "قنوات").trim();
+      const matchedCat = Array.from(catSelect.options).find(o => o.value.toLowerCase() === rawCat.toLowerCase());
+      catSelect.value = matchedCat ? matchedCat.value : (isChannelCategory(rawCat) ? "قنوات" : "WWE");
+
+      onCategoryChanged(
+        "editCategory",
+        "editSubCategoryWrap",
+        "editSubCategory",
+        "editChannelGroupWrap",
+        "editChannelGroup",
+        "editBroadcastType",
+        false,
+        item.subCategory || "",
+        item.channelGroup || ""
+      );
+
+      document.getElementById("editBroadcastType").value = detectBroadcastMode(item);
+      document.getElementById("editScheduleTime").value = item.scheduleTime || "4 فجر";
+      document.getElementById("editDownloadUrl").value = normalizeUrl(item.downloadUrl || "");
+
+      const existingThumb = exactThumbUrl(item.thumbnailUrl || item.posterUrl || item.imageUrl || item.thumb || item.image || "");
+      document.getElementById("editThumb").value = existingThumb;
+      updateImgPreview("editThumb", "editThumbPreview");
+      document.getElementById("editDesc").value = item.description || item.desc || "";
+
+      const parts = extractServersFromItem(item);
+      populateServerCountOptions("editServerCountSelect", parts.length);
+      renderServerInputs("editServersContainer", parts.length, parts);
+
+      const panel = document.getElementById("editPanel");
+      panel.style.display = "block";
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function cancelEditItem() {
+      document.getElementById("editIndex").value = "";
+      document.getElementById("editingItemTitleLabel").textContent = "";
+      document.getElementById("editPanel").style.display = "none";
+    }
+
+    function saveEditLocal() {
+      const idxStr = document.getElementById("editIndex").value;
+      if (idxStr === "") return;
+      const index = parseInt(idxStr, 10);
+
+      let arr;
+      try {
+        arr = parseEditorArray();
+      } catch (e) {
+        setStatus("JSON Error before saving edit: " + e.message, true);
+        return;
+      }
+      if (!arr[index]) return;
+
+      const title = document.getElementById("editTitle").value.trim();
+      if (!title) {
+        setStatus("العنوان لا يمكن أن يكون فارغاً.", true);
+        return;
+      }
+
+      const date = document.getElementById("editDate").value.trim();
+      const year = document.getElementById("editYear").value.trim();
+      const country = document.getElementById("editCountry").value.trim();
+      const duration = document.getElementById("editDuration").value.trim();
+      const category = document.getElementById("editCategory").value.trim() || "قنوات";
+      const subCategory = document.getElementById("editSubCategory").value.trim();
+      const channelGroup = document.getElementById("editChannelGroup").value.trim();
+      const broadcastType = document.getElementById("editBroadcastType").value.trim();
+      const scheduleTime = document.getElementById("editScheduleTime").value.trim() || "4 فجر";
+      const downloadUrl = normalizeUrl(document.getElementById("editDownloadUrl").value);
+      const thumb = exactThumbUrl(document.getElementById("editThumb").value);
+      const desc = document.getElementById("editDesc").value.trim();
+      const srvCount = document.getElementById("editServerCountSelect").value;
+      const parts = collectServersFromContainer("editServersContainer", srvCount);
+
+      arr[index] = buildItemObject({
+        existing: arr[index],
+        title, date, year, country, duration, category, subCategory, channelGroup,
+        broadcastType, scheduleTime, downloadUrl, thumb, desc, parts
+      });
+
+      syncEditorArray(arr, true);
+      cancelEditItem();
+      setPendingPublish(true, `تم حفظ تعديل «${title}» محلياً. اضغط «نشر إلى GitHub» لرفعه.`);
+    }
+
+    function deleteItemLocal(index) {
+      let arr;
+      try {
+        arr = parseEditorArray();
+      } catch (e) {
+        setStatus("JSON Error: " + e.message, true);
+        return;
+      }
+      const removedTitle = arr[index]?.title || arr[index]?.name || `#${index + 1}`;
+      arr.splice(index, 1);
+      syncEditorArray(arr, true);
+      setPendingPublish(true, `تم حذف «${removedTitle}» محلياً. اضغط «نشر إلى GitHub» لتأكيد الحذف.`);
+    }
+
+    function saveEditorAndGoTop() {
+      try {
+        const arr = parseEditorArray();
+        syncEditorArray(arr, true);
+        scrollToTopPublish();
+        setPendingPublish(true, "تم حفظ التعديلات محلياً. اضغط «نشر إلى GitHub» لرفعها إلى المستودع.");
       } catch (e) {
         setStatus("Invalid JSON: " + e.message, true);
       }
     }
 
-    function extractFirstUrlFromParts(partsArr, fallbackUrl = "") {
-      for (const p of (Array.isArray(partsArr) ? partsArr : [])) {
-        const u = normalizeUrl(p?.url1080 || p?.url720 || p?.url480 || p?.watchUrl || p?.url || "");
-        if (u) return u;
-      }
-      return normalizeUrl(fallbackUrl);
-    }
-
-    function extractFirstDownloadFromParts(partsArr, fallbackDl = "") {
-      const explicit = normalizeUrl(fallbackDl);
-      if (explicit) return explicit;
-      for (const p of (Array.isArray(partsArr) ? partsArr : [])) {
-        const dl = normalizeUrl(p?.downloadUrl || "");
-        if (dl) return dl;
-      }
-      return "";
-    }
-
     function renderItemsFromEditor() {
-      const container = document.getElementById("itemsList");
-      container.innerHTML = "";
+      const listEl = document.getElementById("itemsList");
       const q = (document.getElementById("searchItems")?.value || "").trim().toLowerCase();
+      listEl.innerHTML = "";
       try {
-        const data = JSON.parse(document.getElementById("jsonEditor").value);
-        const list = getTargetArray(data);
-        if (!list) return;
-        list.forEach((item, idx) => {
-          const title = item.title || item.name || `عنصر #${idx + 1}`;
-          const cat = item.category || "";
-          const subCat = item.subCategory || "";
-          const chanGroup = item.channelGroup || "";
-          const dateVal = item.date || "";
-          const schedTime = item.scheduleTime || "4 فجر";
-          const mode = detectBroadcastMode(item);
-          const modeLabel = mode === "live" ? "بث مباشر LIVE" : "عرض عادي VOD";
-          const modeBadgeClass = mode === "live" ? "badge-live" : "badge-vod";
-          const thumb = exactThumbUrl(item.thumbnailUrl ?? item.imageUrl ?? item.posterUrl ?? "");
-          const partsArr = Array.isArray(item.dailymotionParts) ? item.dailymotionParts : [];
-          const activeLinksCount = partsArr.filter(p => normalizeUrl(p?.url1080 || p?.url720 || p?.url480 || p?.watchUrl || p?.url || "")).length;
-          const firstLink = extractFirstUrlFromParts(partsArr, item.videoUrl || item.url || "");
-          const dlLink = extractFirstDownloadFromParts(partsArr, item.downloadUrl || "");
-          if (q && !(`${title} ${cat} ${subCat} ${chanGroup} ${dateVal} ${schedTime} ${modeLabel} ${firstLink} ${dlLink} ${thumb}`).toLowerCase().includes(q)) return;
+        const arr = parseEditorArray();
+        const filtered = arr
+          .map((item, idx) => ({ item, idx }))
+          .filter(({ item }) => {
+            if (!q) return true;
+            const yr = extractYearValue(item);
+            const blob = `${item.title || ""} ${item.name || ""} ${item.category || ""} ${item.subCategory || ""} ${item.channelGroup || ""} ${yr} ${item.country || ""} ${item.duration || ""} ${item.date || ""}`.toLowerCase();
+            return blob.includes(q);
+          });
 
-          const div = document.createElement("div");
-          div.className = "item";
+        const countHeader = document.createElement("div");
+        countHeader.style.marginTop = "10px";
+        countHeader.style.color = "#94a3b8";
+        countHeader.style.fontSize = "13px";
+        countHeader.textContent = `إجمالي العناصر: ${arr.length} (المعروض: ${filtered.length})`;
+        listEl.appendChild(countHeader);
+
+        filtered.forEach(({ item, idx }) => {
+          const row = document.createElement("div");
+          row.className = "item";
 
           const left = document.createElement("div");
           left.className = "item-left";
-          if (thumb) {
+
+          const thumbSrc = exactThumbUrl(item.thumbnailUrl || item.posterUrl || item.imageUrl || item.thumb || item.image || "");
+          if (thumbSrc) {
             const img = document.createElement("img");
             img.className = "item-thumb";
-            img.src = thumb;
+            img.src = thumbSrc;
+            img.alt = item.title || "";
             left.appendChild(img);
           }
-          const info = document.createElement("div");
-          const noLinkBadge = !firstLink ? `<span class="badge badge-warn">بدون رابط — موعد: ${schedTime}</span>` : "";
-          const dlBadge = dlLink ? `<span class="badge badge-live">تحميل متوفر</span>` : `<span class="badge">بدون رابط تحميل</span>`;
-          info.innerHTML = `
-            <strong>${title}</strong>
-            ${cat ? `<span class="badge">${cat}</span>` : ""}
-            ${chanGroup ? `<span class="badge badge-chan">${chanGroup}</span>` : ""}
-            ${subCat ? `<span class="badge badge-sub">${subCat}</span>` : ""}
-            ${dateVal ? `<span class="badge">${dateVal}</span>` : ""}
-            <span class="badge ${modeBadgeClass}">${modeLabel}</span>
-            <span class="badge">${partsArr.length} سيرفر (${activeLinksCount} رابط)</span>
-            ${dlBadge}
-            ${noLinkBadge}
-            <br><small>${firstLink || "بدون رابط تشغيل"} ${dlLink ? " | تحميل: " + dlLink : ""}</small>
-          `;
-          left.appendChild(info);
-          div.appendChild(left);
+
+          const textWrap = document.createElement("div");
+          const titleEl = document.createElement("strong");
+          titleEl.textContent = `${idx + 1}. ${item.title || item.name || "بدون عنوان"}`;
+          textWrap.appendChild(titleEl);
+          textWrap.appendChild(document.createElement("br"));
+
+          const catBadge = document.createElement("span");
+          catBadge.className = "badge";
+          catBadge.textContent = item.category || "غير مصنف";
+          textWrap.appendChild(catBadge);
+
+          const yrVal = extractYearValue(item);
+          if (yrVal) {
+            const yrBadge = document.createElement("span");
+            yrBadge.className = "badge badge-gold";
+            yrBadge.textContent = `السنة: ${yrVal}`;
+            textWrap.appendChild(yrBadge);
+          }
+
+          if (item.country) {
+            const cBadge = document.createElement("span");
+            cBadge.className = "badge";
+            cBadge.textContent = `الدولة: ${item.country}`;
+            textWrap.appendChild(cBadge);
+          }
+
+          if (item.duration) {
+            const dBadge = document.createElement("span");
+            dBadge.className = "badge";
+            dBadge.textContent = `المدة: ${item.duration}`;
+            textWrap.appendChild(dBadge);
+          }
+
+          if (item.channelGroup) {
+            const grpBadge = document.createElement("span");
+            grpBadge.className = "badge badge-chan";
+            grpBadge.textContent = item.channelGroup;
+            textWrap.appendChild(grpBadge);
+          }
+
+          if (item.subCategory) {
+            const subBadge = document.createElement("span");
+            subBadge.className = "badge badge-sub";
+            subBadge.textContent = item.subCategory;
+            textWrap.appendChild(subBadge);
+          }
+
+          const mode = detectBroadcastMode(item);
+          const modeBadge = document.createElement("span");
+          modeBadge.className = mode === "live" ? "badge badge-live" : "badge badge-vod";
+          modeBadge.textContent = mode === "live" ? "بث مباشر" : "عرض عادي";
+          textWrap.appendChild(modeBadge);
+
+          const parts = extractServersFromItem(item);
+          const srvBadge = document.createElement("span");
+          srvBadge.className = "badge";
+          srvBadge.textContent = `${parts.length} سيرفر`;
+          textWrap.appendChild(srvBadge);
+
+          const firstUrl = normalizeUrl(parts[0]?.url1080 || parts[0]?.url720 || parts[0]?.url480 || parts[0]?.url360 || item.videoUrl || item.downloadUrl || "");
+          if (firstUrl) {
+            textWrap.appendChild(document.createElement("br"));
+            const sm = document.createElement("small");
+            sm.textContent = firstUrl;
+            textWrap.appendChild(sm);
+          } else {
+            const warnBadge = document.createElement("span");
+            warnBadge.className = "badge badge-warn";
+            warnBadge.textContent = `بدون رابط • موعد: ${item.scheduleTime || "4 فجر"}`;
+            textWrap.appendChild(warnBadge);
+          }
+
+          left.appendChild(textWrap);
 
           const actions = document.createElement("div");
-          actions.style.display = "flex";
-          actions.style.gap = "6px";
+          actions.className = "row";
+          actions.style.marginTop = "0";
 
           const editBtn = document.createElement("button");
           editBtn.type = "button";
           editBtn.className = "btn-edit";
           editBtn.textContent = "تعديل";
-          editBtn.onclick = () => startEditItem(idx);
+          editBtn.onclick = () => openEditItem(idx);
 
           const delBtn = document.createElement("button");
           delBtn.type = "button";
           delBtn.className = "btn-clear";
           delBtn.textContent = "حذف";
-          delBtn.onclick = () => removeItem(idx);
+          delBtn.onclick = () => deleteItemLocal(idx);
 
           actions.appendChild(editBtn);
           actions.appendChild(delBtn);
-          div.appendChild(actions);
-          container.appendChild(div);
+
+          row.appendChild(left);
+          row.appendChild(actions);
+          listEl.appendChild(row);
         });
-      } catch (_) {}
-    }
-
-    function startEditItem(index) {
-      try {
-        const data = JSON.parse(document.getElementById("jsonEditor").value);
-        const list = getTargetArray(data);
-        if (!list || !list[index]) return;
-        const item = list[index];
-
-        document.getElementById("editIndex").value = String(index);
-        document.getElementById("editingItemTitleLabel").textContent = item.title || `#${index + 1}`;
-        document.getElementById("editTitle").value = item.title || "";
-        document.getElementById("editDate").value = item.date || "";
-        const catVal = item.category || (isChannelCategory(item.channelGroup) ? "قنوات" : "WWE");
-        document.getElementById("editCategory").value = catVal;
-        onCategoryChanged("editCategory", "editSubCategoryWrap", "editSubCategory", "editChannelGroupWrap", "editChannelGroup", "editBroadcastType", false, item.subCategory || "", item.channelGroup || "رياضية");
-        document.getElementById("editBroadcastType").value = detectBroadcastMode(item);
-        document.getElementById("editScheduleTime").value = item.scheduleTime || "4 فجر";
-        document.getElementById("editDownloadUrl").value = normalizeUrl(item.downloadUrl || "");
-        const currentThumb = exactThumbUrl(item.thumbnailUrl ?? item.imageUrl ?? item.posterUrl ?? "");
-        document.getElementById("editThumb").value = currentThumb;
-        document.getElementById("editDesc").value = item.description || "";
-        updateImgPreview("editThumb", "editThumbPreview");
-
-        const existingParts = Array.isArray(item.dailymotionParts) ? item.dailymotionParts : [];
-        const srvCount = existingParts.length > 0 ? Math.min(12, existingParts.length) : (item.videoUrl ? 1 : 0);
-        const partsForUi = existingParts.length > 0
-          ? existingParts
-          : (item.videoUrl ? [{ number: 1, title: "سيرفر 1", url720: item.videoUrl, downloadUrl: item.downloadUrl || "" }] : []);
-
-        document.getElementById("editServerCountSelect").value = String(srvCount);
-        renderServerInputs("editServersContainer", srvCount, partsForUi);
-
-        const panel = document.getElementById("editPanel");
-        panel.style.display = "block";
-        window.scrollTo({ top: Math.max(0, panel.offsetTop - 16), behavior: "smooth" });
       } catch (e) {
-        setStatus("Edit error: " + e.message, true);
+        const errBox = document.createElement("div");
+        errBox.className = "status";
+        errBox.style.borderColor = "#ef4444";
+        errBox.textContent = "JSON Syntax Error: " + e.message;
+        listEl.appendChild(errBox);
       }
     }
 
-    function cancelEditItem() {
-      document.getElementById("editPanel").style.display = "none";
-      document.getElementById("editIndex").value = "";
-      document.getElementById("editServersContainer").innerHTML = "";
-    }
-
-    function saveEditLocal() {
-      const idx = parseInt(document.getElementById("editIndex").value, 10);
-      if (isNaN(idx)) return;
-
-      const title = document.getElementById("editTitle").value.trim() || "بدون عنوان";
-      const dateVal = document.getElementById("editDate").value.trim();
-      const category = document.getElementById("editCategory").value.trim() || "قنوات";
-      const isChan = isChannelCategory(category);
-      const subCategory = !isChan && ["WWE", "AEW", "UFC"].some(org => category.toUpperCase().includes(org))
-        ? document.getElementById("editSubCategory").value.trim()
-        : "";
-      const channelGroup = isChan ? (document.getElementById("editChannelGroup").value.trim() || "رياضية") : "";
-      const broadcastType = document.getElementById("editBroadcastType").value === "vod" ? "vod" : "live";
-      const scheduleTime = document.getElementById("editScheduleTime").value.trim() || "4 فجر";
-      const downloadUrl = normalizeUrl(document.getElementById("editDownloadUrl").value);
-      const thumb = exactThumbUrl(document.getElementById("editThumb").value);
-      const desc = document.getElementById("editDesc").value.trim();
-      const srvCountVal = document.getElementById("editServerCountSelect").value;
-      const dailymotionParts = collectServersFromContainer("editServersContainer", srvCountVal);
-      const firstUrl = extractFirstUrlFromParts(dailymotionParts, "");
-      const finalDownloadUrl = extractFirstDownloadFromParts(dailymotionParts, downloadUrl);
-
-      try {
-        const data = JSON.parse(document.getElementById("jsonEditor").value);
-        const list = getTargetArray(data);
-        if (!list || !list[idx]) return;
-
-        const old = list[idx];
-        list[idx] = {
-          id: old.id || ((isChan ? "chan_" : "wrest_") + Date.now()),
-          title,
-          date: dateVal,
-          scheduleTime,
-          description: desc,
-          videoUrl: firstUrl,
-          downloadUrl: finalDownloadUrl,
-          thumbnailUrl: thumb,
-          imageUrl: thumb,
-          category,
-          subCategory,
-          channelGroup,
-          broadcastType,
-          wrestlingMode: old.wrestlingMode || "عربي",
-          topRank: old.topRank || 0,
-          dailymotionParts
-        };
-
-        const updatedJson = JSON.stringify(data, null, 2);
-        document.getElementById("jsonEditor").value = updatedJson;
-        persistDraftToStorage(true, updatedJson);
-        renderItemsFromEditor();
-        cancelEditItem();
-        setPendingPublish(true, `SAVED LOCALLY: [${title}] — اضغط «نشر» بالأعلى لرفع التعديلات إلى GitHub.`);
-        scrollToTopPublish();
-      } catch (e) {
-        setStatus("JSON error: " + e.message, true);
-      }
-    }
-
-    function removeItem(index) {
-      try {
-        const data = JSON.parse(document.getElementById("jsonEditor").value);
-        const list = getTargetArray(data);
-        if (!list || !list[index]) return;
-        const removedTitle = list[index].title || `#${index + 1}`;
-        list.splice(index, 1);
-        const updatedJson = JSON.stringify(data, null, 2);
-        document.getElementById("jsonEditor").value = updatedJson;
-        persistDraftToStorage(true, updatedJson);
-        cancelEditItem();
-        renderItemsFromEditor();
-        setPendingPublish(true, `REMOVED LOCALLY: [${removedTitle}] — اضغط «نشر» بالأعلى لتحديث المحتوى على GitHub.`);
-        scrollToTopPublish();
-      } catch (e) {
-        setStatus("JSON error: " + e.message, true);
-      }
-    }
-
-    function addVideoItemLocal() {
-      const title = document.getElementById("vidTitle").value.trim() || "بدون عنوان";
-      const dateVal = document.getElementById("vidDate").value.trim();
-      const category = document.getElementById("vidCategory").value.trim() || "قنوات";
-      const isChan = isChannelCategory(category);
-      const subCategory = !isChan && ["WWE", "AEW", "UFC"].some(org => category.toUpperCase().includes(org))
-        ? document.getElementById("vidSubCategory").value.trim()
-        : "";
-      const channelGroup = isChan ? (document.getElementById("vidChannelGroup").value.trim() || "رياضية") : "";
-      const broadcastType = document.getElementById("vidBroadcastType").value === "vod" ? "vod" : "live";
-      const scheduleTime = document.getElementById("vidScheduleTime").value.trim() || "4 فجر";
-      const downloadUrl = normalizeUrl(document.getElementById("vidDownloadUrl").value);
-      const thumb = exactThumbUrl(document.getElementById("vidThumb").value);
-      const desc = document.getElementById("vidDesc").value.trim();
-      const srvCountVal = document.getElementById("serverCountSelect").value;
-      const dailymotionParts = collectServersFromContainer("serversContainer", srvCountVal);
-      const firstPartUrl = extractFirstUrlFromParts(dailymotionParts, "");
-      const finalDownloadUrl = extractFirstDownloadFromParts(dailymotionParts, downloadUrl);
-
-      try {
-        let data = JSON.parse(document.getElementById("jsonEditor").value);
-        const newObj = {
-          id: (isChan ? "chan_" : "wrest_") + Date.now(),
-          title,
-          date: dateVal,
-          scheduleTime,
-          description: desc,
-          videoUrl: firstPartUrl,
-          downloadUrl: finalDownloadUrl,
-          thumbnailUrl: thumb,
-          imageUrl: thumb,
-          category,
-          subCategory,
-          channelGroup,
-          broadcastType,
-          wrestlingMode: "عربي",
-          topRank: 0,
-          dailymotionParts
-        };
-
-        if (Array.isArray(data)) {
-          data.unshift(newObj);
-        } else if (Array.isArray(data.channels) && isChan) {
-          data.channels.unshift(newObj);
-        } else if (Array.isArray(data.series)) {
-          data.series.unshift(newObj);
-        } else {
-          if (!Array.isArray(data.videos)) data.videos = [];
-          data.videos.unshift(newObj);
-        }
-
-        const updatedJson = JSON.stringify(data, null, 2);
-        document.getElementById("jsonEditor").value = updatedJson;
-        persistDraftToStorage(true, updatedJson);
-
-        document.getElementById("vidTitle").value = "";
-        document.getElementById("vidDesc").value = "";
-        document.getElementById("vidDownloadUrl").value = "";
-        clearThumb("vidThumb", "vidThumbPreview");
-        renderServerInputs("serversContainer", document.getElementById("serverCountSelect").value);
-        renderItemsFromEditor();
-        setPendingPublish(true, `ADDED & SAVED LOCALLY: [${title}] — اضغط «نشر» بالأعلى للنشر.`);
-        scrollToTopPublish();
-      } catch (e) {
-        setStatus("JSON parse error: " + e.message, true);
-      }
-    }
-
-    function saveEditorAndGoTop() {
+    function formatJsonEditor() {
       try {
         const parsed = JSON.parse(document.getElementById("jsonEditor").value);
-        const formatted = JSON.stringify(parsed, null, 2);
-        document.getElementById("jsonEditor").value = formatted;
-        persistDraftToStorage(true, formatted);
+        const pretty = JSON.stringify(parsed, null, 2);
+        document.getElementById("jsonEditor").value = pretty;
+        persistDraftToStorage(true, pretty);
         renderItemsFromEditor();
-        setPendingPublish(true, "SAVED LOCALLY — اضغط «نشر» بالأعلى لنشر المحتوى.");
-        scrollToTopPublish();
+        setStatus("JSON formatted and saved locally.");
       } catch (e) {
-        setStatus("Invalid JSON:\n" + e.message, true);
-      }
-    }
-
-    async function fetchRemoteFileState(cfg) {
-      const token = (cfg.token || "").trim();
-      const owner = (cfg.owner || "").trim();
-      const repo = (cfg.repo || "").trim();
-      const filePath = (cfg.file || "").trim().replace(/^\/+/, "");
-      const branchName = (cfg.branch || "main").trim();
-
-      if (!token) throw new Error("GitHub Token is empty.");
-      if (!owner || !repo) throw new Error("Owner/Repo is invalid.");
-
-      const url = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branchName)}&t=${Date.now()}`;
-      const res = await fetch(url, {
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Accept": "application/vnd.github+json"
-        }
-      });
-
-      if (res.status === 404) return { exists: false, sha: "", content: "" };
-      if (!res.ok) throw new Error(`GET failed (HTTP ${res.status}): ${await res.text()}`);
-
-      const json = await res.json();
-      return {
-        exists: true,
-        sha: json.sha || "",
-        content: decodeBase64Utf8(json.content || "")
-      };
-    }
-
-    async function pushContentToGitHub(cfg, rawEditor, allowRetryOn409 = true) {
-      const token = (cfg.token || "").trim();
-      const owner = (cfg.owner || "").trim();
-      const repo = (cfg.repo || "").trim();
-      const fileName = (cfg.file || "").trim().replace(/^\/+/, "");
-      const branchName = (cfg.branch || "main").trim();
-
-      if (!token) throw new Error("GitHub Token is empty.");
-
-      let shaToUse = currentSha;
-      if (!shaToUse) {
-        const latestBeforePut = await fetchRemoteFileState(cfg);
-        shaToUse = latestBeforePut.sha || "";
-        currentSha = shaToUse;
-      }
-
-      const url = `https://api.github.com/repos/${owner}/${repo}/contents/${fileName}`;
-      const body = {
-        message: `publish ${fileName}`,
-        content: encodeBase64Utf8(rawEditor),
-        branch: branchName
-      };
-      if (shaToUse) body.sha = shaToUse;
-
-      const res = await fetch(url, {
-        method: "PUT",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Accept": "application/vnd.github+json",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(body)
-      });
-
-      const text = await res.text();
-      if ((res.status === 409 || res.status === 422) && allowRetryOn409) {
-        const latest = await fetchRemoteFileState(cfg);
-        currentSha = latest.sha || "";
-        return await pushContentToGitHub(cfg, rawEditor, false);
-      }
-      if (!res.ok) throw new Error(`PUT failed (HTTP ${res.status}):\n${text}`);
-
-      const out = JSON.parse(text);
-      currentSha = out.content?.sha || currentSha;
-      return out;
-    }
-
-    async function saveSettingsAndLoad() {
-      saveSettings();
-      const cfg = getConfig();
-      if (!cfg.token) { setStatus("Please enter GitHub Token first.", true); return; }
-      setStatus(`Fetching ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.file})...`);
-      try {
-        const remote = await fetchRemoteFileState(cfg);
-        if (!remote.exists) {
-          currentSha = "";
-          const hasLocal = localStorage.getItem(getDraftStorageKey(cfg)) !== null;
-          if (!hasLocal) {
-            const tpl = getDefaultTemplateForFile(cfg.file);
-            document.getElementById("jsonEditor").value = tpl;
-            persistDraftToStorage(false, tpl);
-          }
-          renderItemsFromEditor();
-          setStatus(`File not found on GitHub yet. Local draft kept — click «نشر» to create ${cfg.file}.`, true);
-          return;
-        }
-        currentSha = remote.sha;
-        const hasPendingLocal = localStorage.getItem(getPendingFlagKey(cfg)) === "1";
-        if (hasPendingLocal) {
-          renderItemsFromEditor();
-          setPendingPublish(true, `SHA synced (${currentSha.slice(0, 10)}) while keeping your local unsaved changes. Click «نشر» to upload or «استعادة من GitHub» to overwrite.`);
-          return;
-        }
-        document.getElementById("jsonEditor").value = remote.content;
-        persistDraftToStorage(false, remote.content);
-        cancelEditItem();
-        renderItemsFromEditor();
-        setPendingPublish(false);
-        setStatus(`GET OK | SHA: ${currentSha.slice(0, 10)} | Loaded ${cfg.file}`);
-      } catch (e) {
-        setStatus("Load error:\n" + e.message, true);
-      }
-    }
-
-    async function restoreFromGitHubOverwrite() {
-      saveSettings();
-      const cfg = getConfig();
-      if (!cfg.token) { setStatus("Please enter GitHub Token first.", true); return; }
-      setStatus(`Restoring ${cfg.file} from GitHub...`);
-      try {
-        const remote = await fetchRemoteFileState(cfg);
-        if (!remote.exists) {
-          setStatus("File does not exist on GitHub yet.", true);
-          return;
-        }
-        currentSha = remote.sha;
-        document.getElementById("jsonEditor").value = remote.content;
-        persistDraftToStorage(false, remote.content);
-        cancelEditItem();
-        renderItemsFromEditor();
-        setPendingPublish(false);
-        setStatus(`RESTORED FROM GITHUB | SHA: ${currentSha.slice(0, 10)} | Overwrote local draft with ${cfg.file}.`);
-      } catch (e) {
-        setStatus("Restore error:\n" + e.message, true);
+        setStatus("Invalid JSON: " + e.message, true);
       }
     }
 
     async function publishToGitHub() {
       if (isPublishing) return;
+      saveSettingsToLocal();
+      const cfg = getConfig();
+      if (!cfg.token) {
+        setStatus("Error: GitHub Token is required.", true);
+        return;
+      }
+      const rawContent = document.getElementById("jsonEditor").value;
+      try {
+        JSON.parse(rawContent);
+      } catch (e) {
+        setStatus("Cannot publish invalid JSON: " + e.message, true);
+        return;
+      }
+
       isPublishing = true;
-      const publishBtn = document.getElementById("topPublishBtn");
-      if (publishBtn) publishBtn.disabled = true;
+      const topBtn = document.getElementById("topPublishBtn");
+      if (topBtn) topBtn.disabled = true;
 
       try {
-        saveSettings();
-        const cfg = getConfig();
-        if (!cfg.token) {
-          setStatus("Please enter GitHub Token first.", true);
+        const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(cfg.file)}`;
+        const headers = {
+          "Authorization": `Bearer ${cfg.token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        };
+
+        const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}&_t=${Date.now()}`, {
+          headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json" },
+          cache: "no-store"
+        });
+        if (checkRes.ok) {
+          const latestData = await checkRes.json();
+          if (latestData.sha) currentSha = latestData.sha;
+        }
+
+        const body = {
+          message: `Update ${cfg.file} via alawiTV dashboard`,
+          content: encodeBase64Utf8(rawContent),
+          branch: cfg.branch
+        };
+        if (currentSha) body.sha = currentSha;
+
+        setStatus(`Publishing ${cfg.file} to GitHub...`);
+        const res = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setStatus(`GitHub PUT Error (${res.status}): ${data.message || "Publish failed"}`, true);
           return;
         }
-
-        let rawEditor = document.getElementById("jsonEditor").value.trim();
-        if (!rawEditor) {
-          rawEditor = getDefaultTemplateForFile(cfg.file);
-          document.getElementById("jsonEditor").value = rawEditor;
-        }
-
-        try {
-          const parsed = JSON.parse(rawEditor);
-          rawEditor = JSON.stringify(parsed, null, 2);
-          document.getElementById("jsonEditor").value = rawEditor;
-        } catch (e) {
-          setStatus("Invalid JSON:\n" + e.message, true);
-          return;
-        }
-
-        persistDraftToStorage(true, rawEditor);
-        setStatus(`Publishing ${cfg.file} to ${cfg.owner}/${cfg.repo} (${cfg.branch})...`);
-
-        const out = await pushContentToGitHub(cfg, rawEditor, true);
-        const newSha = out.content?.sha || currentSha;
-        currentSha = newSha;
-        persistDraftToStorage(false, rawEditor);
-        setPendingPublish(false);
-        setStatus(`PUBLISHED SUCCESSFULLY!\nFile: ${cfg.branch}:${cfg.file}\nCommit: ${out.commit?.sha || ""}\nNew SHA: ${newSha}`);
+        currentSha = data.content?.sha || currentSha;
+        persistDraftToStorage(false, rawContent);
+        setStatus(`Published ${cfg.file} successfully (Commit: ${(data.commit?.sha || "").slice(0, 7)}).`);
       } catch (e) {
-        setStatus("Publish failed (your local draft is still saved):\n" + e.message, true);
+        setStatus("Publish error: " + e.message, true);
       } finally {
         isPublishing = false;
-        if (publishBtn) publishBtn.disabled = false;
+        if (topBtn) topBtn.disabled = false;
       }
     }
 
-    window.addEventListener("DOMContentLoaded", loadSavedSettings);
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSettingsFromLocal();
+      populateServerCountOptions("serverCountSelect", 0);
+      renderServerInputs("serversContainer", 0, []);
+      populateServerCountOptions("editServerCountSelect", 0);
+      renderServerInputs("editServersContainer", 0, []);
+      onCategoryChanged("vidCategory", "vidSubCategoryWrap", "vidSubCategory", "vidChannelGroupWrap", "vidChannelGroup", "vidBroadcastType", false);
+      onCategoryChanged("editCategory", "editSubCategoryWrap", "editSubCategory", "editChannelGroupWrap", "editChannelGroup", "editBroadcastType", false);
+
+      const draftState = loadDraftForCurrentFile();
+      renderItemsFromEditor();
+
+      const cfg = getConfig();
+      if (cfg.token) {
+        if (draftState.isPending) {
+          setStatus("يوجد محتوى محلي جاهز للنشر. اضغط «نشر إلى GitHub» لرفعه.");
+        } else {
+          loadFileFromGitHub(false);
+        }
+      } else {
+        setStatus("Ready. Enter token or edit local draft.");
+      }
+    });
   </script>
 </body>
 </html>
