@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة تحكم alawiTV — مصارعة وقنوات</title>
+  <title>لوحة تحكم alawiTV — قنوات ومصارعة</title>
   <style>
     body { font-family: Tahoma, Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
-    .box { max-width: 960px; margin: 0 auto 16px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
+    .box { max-width: 980px; margin: 0 auto 16px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
     h2, h3, h4 { margin-top: 0; color: #38bdf8; }
     label { display: block; margin: 10px 0 4px; font-size: 13.5px; color: #cbd5e1; }
     input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }
@@ -16,11 +16,14 @@
     .token-row { display: flex; gap: 8px; align-items: center; }
     .token-row input { flex: 1; }
     button { padding: 10px 15px; border: 0; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13.5px; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-save { background: #22c55e; color: #052e16; }
     .btn-load { background: #38bdf8; color: #082f49; }
     .btn-edit { background: #22c55e; color: #052e16; }
     .btn-clear { background: #ef4444; color: #fff; }
     .btn-secondary { background: #475569; color: #fff; }
+    .btn-channel { background: #0ea5e9; color: #042f2e; }
+    .btn-wrestle { background: #eab308; color: #1e1b08; }
     .status { margin-top: 12px; padding: 10px; border-radius: 8px; background: #0f172a; border: 1px solid #334155; white-space: pre-wrap; font-size: 13px; direction: ltr; text-align: left; }
     .item { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .item-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
@@ -30,6 +33,7 @@
     .badge-live { background: #16a34a; color: #fff; }
     .badge-vod { background: #2563eb; color: #fff; }
     .badge-sub { background: #d97706; color: #fff; }
+    .badge-chan { background: #0284c7; color: #fff; }
     .badge-warn { background: #92400e; color: #fde68a; }
     .srv-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-top: 10px; }
     .edit-panel { margin-bottom: 16px; background: #0b1324; border: 2px solid #22c55e; border-radius: 12px; padding: 14px; display: none; }
@@ -39,7 +43,7 @@
 </head>
 <body>
   <div class="box" id="topSettingsBox">
-    <h2>إعدادات GitHub — alawitv-data</h2>
+    <h2>إعدادات GitHub — alawitv-data (قنوات ومصارعة)</h2>
 
     <label>GitHub Token (بصلاحية Contents: Read and write على المستودع)</label>
     <div class="token-row">
@@ -57,6 +61,7 @@
         <div class="row" style="margin-top: 0;">
           <select id="presetFileSelect" onchange="applyPresetFile()" style="flex: 1;">
             <option value="main:videos.json">main:videos.json</option>
+            <option value="main:channels.json">main:channels.json</option>
             <option value="main:series.json">main:series.json</option>
             <option value="main:accounts.json">main:accounts.json</option>
             <option value="main:comments.json">main:comments.json</option>
@@ -81,31 +86,42 @@
 
     <div class="grid2">
       <div>
-        <label>العنوان (title)</label>
-        <input id="editTitle" type="text" placeholder="اكتب أي عنوان بحريتك..." />
+        <label>العنوان / اسم القناة أو العرض (title)</label>
+        <input id="editTitle" type="text" placeholder="اكتب اسم القناة أو العرض..." />
       </div>
       <div>
-        <label>التاريخ (مثال: 1-12-2026)</label>
-        <input id="editDate" type="text" placeholder="مثال: 1-12-2026" />
+        <label>التاريخ (مثال: 2-12-2026)</label>
+        <input id="editDate" type="text" placeholder="مثال: 2-12-2026" />
       </div>
       <div>
-        <label>الاتحاد / التصنيف (category)</label>
-        <select id="editCategory" onchange="syncSubCategorySelect('editCategory', 'editSubCategoryWrap', 'editSubCategory')">
+        <label>القسم / الاتحاد (category)</label>
+        <select id="editCategory" onchange="onCategoryChanged('editCategory', 'editSubCategoryWrap', 'editSubCategory', 'editChannelGroupWrap', 'editChannelGroup', 'editBroadcastType')">
+          <option value="قنوات">قنوات</option>
           <option value="WWE">WWE</option>
           <option value="AEW">AEW</option>
           <option value="UFC">UFC</option>
-          <option value="قنوات">قنوات</option>
         </select>
       </div>
       <div id="editSubCategoryWrap">
-        <label>العرض الفرعي (subCategory)</label>
+        <label>العرض الفرعي للمصارعة (subCategory)</label>
         <select id="editSubCategory"></select>
+      </div>
+      <div id="editChannelGroupWrap">
+        <label>تصنيف القناة (channelGroup)</label>
+        <select id="editChannelGroup">
+          <option value="رياضية">رياضية</option>
+          <option value="إخبارية">إخبارية</option>
+          <option value="ترفيهية">ترفيهية</option>
+          <option value="أفلام ومسلسلات">أفلام ومسلسلات</option>
+          <option value="أطفال">أطفال</option>
+          <option value="أخرى">أخرى</option>
+        </select>
       </div>
       <div>
         <label>نوع العرض (بث مباشر أو عرض عادي)</label>
         <select id="editBroadcastType">
-          <option value="vod">عرض عادي (VOD)</option>
           <option value="live">بث مباشر (LIVE)</option>
+          <option value="vod">عرض عادي (VOD)</option>
         </select>
       </div>
       <div>
@@ -116,11 +132,11 @@
 
     <div class="grid2">
       <div>
-        <label>رابط التحميل العام (اختياري — يُترك فارغاً إذا غير متوفر)</label>
+        <label>رابط التحميل العام (اختياري)</label>
         <input id="editDownloadUrl" type="text" placeholder="https://example.com/file.mp4" />
       </div>
       <div>
-        <label>رابط الصورة المباشر</label>
+        <label>رابط الشعار / الصورة المباشر</label>
         <input id="editThumb" type="text" placeholder="https://example.com/image.jpg" oninput="updateImgPreview('editThumb', 'editThumbPreview')" />
       </div>
     </div>
@@ -132,7 +148,7 @@
       </div>
       <div>
         <label>وصف / ملاحظة (اختياري)</label>
-        <input id="editDesc" type="text" placeholder="مثال: عرض مصارعة / جودة عالية..." />
+        <input id="editDesc" type="text" placeholder="مثال: بث مستمر / جودة عالية..." />
       </div>
     </div>
 
@@ -152,35 +168,51 @@
   </div>
 
   <div class="box">
-    <h3>إضافة عرض مصارعة أو قناة (حتى 12 سيرفر + جودات 1080 / 720 / 480 + رابط تحميل)</h3>
+    <h3>إضافة قناة أو عرض مصارعة (حتى 12 سيرفر + جودات 1080 / 720 / 480 + رابط تحميل)</h3>
+
+    <div class="row" style="margin-top: 0; margin-bottom: 10px;">
+      <button type="button" class="btn-channel" onclick="applyQuickPreset('channel')">قالب قناة بث مباشر</button>
+      <button type="button" class="btn-wrestle" onclick="applyQuickPreset('wrestling')">قالب عرض مصارعة</button>
+    </div>
 
     <div class="grid2">
       <div>
-        <label>العنوان (title)</label>
-        <input id="vidTitle" type="text" placeholder="مثال: WWE Raw / UFC 300 / beIN SPORTS" />
+        <label>العنوان / اسم القناة أو العرض (title)</label>
+        <input id="vidTitle" type="text" placeholder="مثال: beIN SPORTS 1 أو WWE Raw" />
       </div>
       <div>
-        <label>التاريخ (مثال: 1-12-2026)</label>
-        <input id="vidDate" type="text" placeholder="مثال: 1-12-2026" />
+        <label>التاريخ (مثال: 2-12-2026)</label>
+        <input id="vidDate" type="text" placeholder="مثال: 2-12-2026" />
       </div>
       <div>
-        <label>الاتحاد / التصنيف (category)</label>
-        <select id="vidCategory" onchange="syncSubCategorySelect('vidCategory', 'vidSubCategoryWrap', 'vidSubCategory')">
-          <option value="WWE" selected>WWE</option>
+        <label>القسم / الاتحاد (category)</label>
+        <select id="vidCategory" onchange="onCategoryChanged('vidCategory', 'vidSubCategoryWrap', 'vidSubCategory', 'vidChannelGroupWrap', 'vidChannelGroup', 'vidBroadcastType', true)">
+          <option value="قنوات" selected>قنوات</option>
+          <option value="WWE">WWE</option>
           <option value="AEW">AEW</option>
           <option value="UFC">UFC</option>
-          <option value="قنوات">قنوات</option>
         </select>
       </div>
       <div id="vidSubCategoryWrap">
-        <label>العرض الفرعي (subCategory)</label>
+        <label>العرض الفرعي للمصارعة (subCategory)</label>
         <select id="vidSubCategory"></select>
+      </div>
+      <div id="vidChannelGroupWrap">
+        <label>تصنيف القناة (channelGroup)</label>
+        <select id="vidChannelGroup">
+          <option value="رياضية" selected>رياضية</option>
+          <option value="إخبارية">إخبارية</option>
+          <option value="ترفيهية">ترفيهية</option>
+          <option value="أفلام ومسلسلات">أفلام ومسلسلات</option>
+          <option value="أطفال">أطفال</option>
+          <option value="أخرى">أخرى</option>
+        </select>
       </div>
       <div>
         <label>نوع العرض (بث مباشر أو عرض عادي)</label>
         <select id="vidBroadcastType">
-          <option value="vod" selected>عرض عادي (VOD)</option>
-          <option value="live">بث مباشر (LIVE)</option>
+          <option value="live" selected>بث مباشر (LIVE)</option>
+          <option value="vod">عرض عادي (VOD)</option>
         </select>
       </div>
       <div>
@@ -191,11 +223,11 @@
 
     <div class="grid2">
       <div>
-        <label>رابط التحميل العام (اختياري — يُترك فارغاً إذا غير متوفر)</label>
+        <label>رابط التحميل العام (اختياري)</label>
         <input id="vidDownloadUrl" type="text" placeholder="https://example.com/file.mp4" />
       </div>
       <div>
-        <label>رابط الصورة المباشر</label>
+        <label>رابط الشعار / الصورة المباشر</label>
         <input id="vidThumb" type="text" placeholder="https://example.com/image.jpg" oninput="updateImgPreview('vidThumb', 'vidThumbPreview')" />
       </div>
     </div>
@@ -206,8 +238,8 @@
         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'vidThumb', 'vidThumbPreview')" />
       </div>
       <div>
-        <label>وصف / موعد العرض (اختياري)</label>
-        <input id="vidDesc" type="text" placeholder="مثال: عرض مصارعة / جودة عالية" />
+        <label>وصف / ملاحظة (اختياري)</label>
+        <input id="vidDesc" type="text" placeholder="مثال: بث مباشر 24/7 أو عرض مصارعة" />
       </div>
     </div>
 
@@ -225,8 +257,8 @@
       <button type="button" class="btn-secondary" onclick="formatJsonEditor()">تنسيق JSON</button>
     </div>
 
-    <label style="margin-top: 18px;">بحث في العناصر الحالية</label>
-    <input id="searchItems" type="text" placeholder="ابحث بالعنوان أو WWE / UFC / AEW / RAW / COLLISION / قنوات..." oninput="renderItemsFromEditor()" />
+    <label style="margin-top: 18px;">بحث في القنوات والعروض الحالية</label>
+    <input id="searchItems" type="text" placeholder="ابحث بالاسم أو قنوات / رياضية / WWE / UFC / AEW / RAW / COLLISION..." oninput="renderItemsFromEditor()" />
 
     <div id="itemsList"></div>
 
@@ -259,33 +291,75 @@
       }
     }
 
-    function syncSubCategorySelect(catSelectId, wrapId, subSelectId, desiredVal = "") {
-      const cat = document.getElementById(catSelectId).value.toUpperCase();
-      const wrap = document.getElementById(wrapId);
-      const sel = document.getElementById(subSelectId);
-      sel.innerHTML = "";
+    function isChannelCategory(catStr) {
+      const c = String(catStr || "").toLowerCase();
+      return c.includes("قنوات") || c.includes("قناة") || c.includes("channel") || c.includes("tv");
+    }
 
-      const listForCat = cat.includes("WWE")
-        ? ["RAW", "SMACKDOWN", "NXT", "PPV"]
-        : cat.includes("AEW")
-          ? ["DYNAMITE", "COLLISION"]
-          : cat.includes("UFC")
-            ? ["UFC"]
-            : [];
+    function onCategoryChanged(catSelectId, subWrapId, subSelectId, chanWrapId, chanSelectId, broadcastSelectId, autoBroadcast = false, desiredSub = "", desiredChan = "") {
+      const catVal = document.getElementById(catSelectId).value;
+      const upper = catVal.toUpperCase();
+      const subWrap = document.getElementById(subWrapId);
+      const subSel = document.getElementById(subSelectId);
+      const chanWrap = document.getElementById(chanWrapId);
+      const chanSel = document.getElementById(chanSelectId);
 
-      if (listForCat.length > 0) {
-        wrap.style.display = "block";
-        listForCat.forEach(val => {
-          const opt = document.createElement("option");
-          opt.value = val;
-          opt.textContent = val;
-          sel.appendChild(opt);
-        });
-        const cleanDesired = (desiredVal || "").trim().toUpperCase();
-        sel.value = listForCat.includes(cleanDesired) ? cleanDesired : listForCat[0];
+      const isChan = isChannelCategory(catVal);
+      if (chanWrap) {
+        chanWrap.style.display = isChan ? "block" : "none";
+        if (isChan && chanSel && desiredChan) {
+          const exists = Array.from(chanSel.options).some(o => o.value === desiredChan);
+          if (exists) chanSel.value = desiredChan;
+        }
+      }
+
+      if (subSel && subWrap) {
+        subSel.innerHTML = "";
+        const listForCat = upper.includes("WWE")
+          ? ["RAW", "SMACKDOWN", "NXT", "PPV"]
+          : upper.includes("AEW")
+            ? ["DYNAMITE", "COLLISION"]
+            : upper.includes("UFC")
+              ? ["UFC"]
+              : [];
+
+        if (listForCat.length > 0 && !isChan) {
+          subWrap.style.display = "block";
+          listForCat.forEach(val => {
+            const opt = document.createElement("option");
+            opt.value = val;
+            opt.textContent = val;
+            subSel.appendChild(opt);
+          });
+          const cleanDesired = (desiredSub || "").trim().toUpperCase();
+          subSel.value = listForCat.includes(cleanDesired) ? cleanDesired : listForCat[0];
+        } else {
+          subWrap.style.display = "none";
+          subSel.value = "";
+        }
+      }
+
+      if (autoBroadcast && broadcastSelectId) {
+        const bSel = document.getElementById(broadcastSelectId);
+        if (bSel) bSel.value = isChan ? "live" : "vod";
+      }
+    }
+
+    function applyQuickPreset(mode) {
+      if (mode === "channel") {
+        document.getElementById("vidCategory").value = "قنوات";
+        onCategoryChanged("vidCategory", "vidSubCategoryWrap", "vidSubCategory", "vidChannelGroupWrap", "vidChannelGroup", "vidBroadcastType", true, "", "رياضية");
+        document.getElementById("vidBroadcastType").value = "live";
+        if (document.getElementById("serverCountSelect").value === "0") {
+          document.getElementById("serverCountSelect").value = "1";
+          onServerCountChange("serversContainer", "1");
+        }
+        document.getElementById("vidTitle").focus();
       } else {
-        wrap.style.display = "none";
-        sel.value = "";
+        document.getElementById("vidCategory").value = "WWE";
+        onCategoryChanged("vidCategory", "vidSubCategoryWrap", "vidSubCategory", "vidChannelGroupWrap", "vidChannelGroup", "vidBroadcastType", true, "RAW", "");
+        document.getElementById("vidBroadcastType").value = "vod";
+        document.getElementById("vidTitle").focus();
       }
     }
 
@@ -399,8 +473,7 @@
       const raw = String(item?.broadcastType || item?.streamType || item?.type || "").trim().toLowerCase();
       if (raw === "live" || raw === "بث" || raw === "مباشر") return "live";
       if (raw === "vod" || raw === "normal" || raw === "عرض" || raw === "عادي") return "vod";
-      const cat = String(item?.category || "").toLowerCase();
-      if (cat.includes("قنوات") || cat.includes("قناة") || cat.includes("channel")) return "live";
+      if (isChannelCategory(item?.category)) return "live";
       return "vod";
     }
 
@@ -508,17 +581,17 @@
             </div>
             <div>
               <label style="margin-top: 2px;">رابط جودة 1080 (اختياري)</label>
-              <input type="text" class="srv-1080" data-srv="${i}" value="${escapeAttr(u1080)}" placeholder="https://.../1080.mp4" />
+              <input type="text" class="srv-1080" data-srv="${i}" value="${escapeAttr(u1080)}" placeholder="https://.../1080.mp4 أو .m3u8" />
             </div>
           </div>
           <div class="grid2" style="margin-top: 6px;">
             <div>
               <label style="margin-top: 2px;">رابط جودة 720 (اختياري)</label>
-              <input type="text" class="srv-720" data-srv="${i}" value="${escapeAttr(u720)}" placeholder="https://.../720.mp4" />
+              <input type="text" class="srv-720" data-srv="${i}" value="${escapeAttr(u720)}" placeholder="https://.../720.mp4 أو .m3u8" />
             </div>
             <div>
               <label style="margin-top: 2px;">رابط جودة 480 (اختياري)</label>
-              <input type="text" class="srv-480" data-srv="${i}" value="${escapeAttr(u480)}" placeholder="https://.../480.mp4" />
+              <input type="text" class="srv-480" data-srv="${i}" value="${escapeAttr(u480)}" placeholder="https://.../480.mp4 أو .m3u8" />
             </div>
           </div>
           <div style="margin-top: 6px;">
@@ -603,7 +676,7 @@
           }
         }
       }
-      syncSubCategorySelect("vidCategory", "vidSubCategoryWrap", "vidSubCategory");
+      onCategoryChanged("vidCategory", "vidSubCategoryWrap", "vidSubCategory", "vidChannelGroupWrap", "vidChannelGroup", "vidBroadcastType", false);
       renderServerInputs("serversContainer", document.getElementById("serverCountSelect").value);
       const draftState = loadDraftForCurrentFile();
       renderItemsFromEditor();
@@ -635,6 +708,7 @@
     function getTargetArray(data) {
       if (Array.isArray(data)) return data;
       if (data && Array.isArray(data.videos)) return data.videos;
+      if (data && Array.isArray(data.channels)) return data.channels;
       if (data && Array.isArray(data.series)) return data.series;
       return null;
     }
@@ -682,6 +756,7 @@
           const title = item.title || item.name || `عنصر #${idx + 1}`;
           const cat = item.category || "";
           const subCat = item.subCategory || "";
+          const chanGroup = item.channelGroup || "";
           const dateVal = item.date || "";
           const schedTime = item.scheduleTime || "4 فجر";
           const mode = detectBroadcastMode(item);
@@ -692,7 +767,7 @@
           const activeLinksCount = partsArr.filter(p => normalizeUrl(p?.url1080 || p?.url720 || p?.url480 || p?.watchUrl || p?.url || "")).length;
           const firstLink = extractFirstUrlFromParts(partsArr, item.videoUrl || item.url || "");
           const dlLink = extractFirstDownloadFromParts(partsArr, item.downloadUrl || "");
-          if (q && !(`${title} ${cat} ${subCat} ${dateVal} ${schedTime} ${modeLabel} ${firstLink} ${dlLink} ${thumb}`).toLowerCase().includes(q)) return;
+          if (q && !(`${title} ${cat} ${subCat} ${chanGroup} ${dateVal} ${schedTime} ${modeLabel} ${firstLink} ${dlLink} ${thumb}`).toLowerCase().includes(q)) return;
 
           const div = document.createElement("div");
           div.className = "item";
@@ -711,6 +786,7 @@
           info.innerHTML = `
             <strong>${title}</strong>
             ${cat ? `<span class="badge">${cat}</span>` : ""}
+            ${chanGroup ? `<span class="badge badge-chan">${chanGroup}</span>` : ""}
             ${subCat ? `<span class="badge badge-sub">${subCat}</span>` : ""}
             ${dateVal ? `<span class="badge">${dateVal}</span>` : ""}
             <span class="badge ${modeBadgeClass}">${modeLabel}</span>
@@ -757,8 +833,9 @@
         document.getElementById("editingItemTitleLabel").textContent = item.title || `#${index + 1}`;
         document.getElementById("editTitle").value = item.title || "";
         document.getElementById("editDate").value = item.date || "";
-        document.getElementById("editCategory").value = item.category || "WWE";
-        syncSubCategorySelect("editCategory", "editSubCategoryWrap", "editSubCategory", item.subCategory || "");
+        const catVal = item.category || (isChannelCategory(item.channelGroup) ? "قنوات" : "WWE");
+        document.getElementById("editCategory").value = catVal;
+        onCategoryChanged("editCategory", "editSubCategoryWrap", "editSubCategory", "editChannelGroupWrap", "editChannelGroup", "editBroadcastType", false, item.subCategory || "", item.channelGroup || "رياضية");
         document.getElementById("editBroadcastType").value = detectBroadcastMode(item);
         document.getElementById("editScheduleTime").value = item.scheduleTime || "4 فجر";
         document.getElementById("editDownloadUrl").value = normalizeUrl(item.downloadUrl || "");
@@ -796,11 +873,13 @@
 
       const title = document.getElementById("editTitle").value.trim() || "بدون عنوان";
       const dateVal = document.getElementById("editDate").value.trim();
-      const category = document.getElementById("editCategory").value.trim() || "WWE";
-      const subCategory = ["WWE", "AEW", "UFC"].some(org => category.toUpperCase().includes(org))
+      const category = document.getElementById("editCategory").value.trim() || "قنوات";
+      const isChan = isChannelCategory(category);
+      const subCategory = !isChan && ["WWE", "AEW", "UFC"].some(org => category.toUpperCase().includes(org))
         ? document.getElementById("editSubCategory").value.trim()
         : "";
-      const broadcastType = document.getElementById("editBroadcastType").value === "live" ? "live" : "vod";
+      const channelGroup = isChan ? (document.getElementById("editChannelGroup").value.trim() || "رياضية") : "";
+      const broadcastType = document.getElementById("editBroadcastType").value === "vod" ? "vod" : "live";
       const scheduleTime = document.getElementById("editScheduleTime").value.trim() || "4 فجر";
       const downloadUrl = normalizeUrl(document.getElementById("editDownloadUrl").value);
       const thumb = exactThumbUrl(document.getElementById("editThumb").value);
@@ -817,7 +896,7 @@
 
         const old = list[idx];
         list[idx] = {
-          id: old.id || ("wrest_" + Date.now()),
+          id: old.id || ((isChan ? "chan_" : "wrest_") + Date.now()),
           title,
           date: dateVal,
           scheduleTime,
@@ -828,6 +907,7 @@
           imageUrl: thumb,
           category,
           subCategory,
+          channelGroup,
           broadcastType,
           wrestlingMode: old.wrestlingMode || "عربي",
           topRank: old.topRank || 0,
@@ -868,11 +948,13 @@
     function addVideoItemLocal() {
       const title = document.getElementById("vidTitle").value.trim() || "بدون عنوان";
       const dateVal = document.getElementById("vidDate").value.trim();
-      const category = document.getElementById("vidCategory").value.trim() || "WWE";
-      const subCategory = ["WWE", "AEW", "UFC"].some(org => category.toUpperCase().includes(org))
+      const category = document.getElementById("vidCategory").value.trim() || "قنوات";
+      const isChan = isChannelCategory(category);
+      const subCategory = !isChan && ["WWE", "AEW", "UFC"].some(org => category.toUpperCase().includes(org))
         ? document.getElementById("vidSubCategory").value.trim()
         : "";
-      const broadcastType = document.getElementById("vidBroadcastType").value === "live" ? "live" : "vod";
+      const channelGroup = isChan ? (document.getElementById("vidChannelGroup").value.trim() || "رياضية") : "";
+      const broadcastType = document.getElementById("vidBroadcastType").value === "vod" ? "vod" : "live";
       const scheduleTime = document.getElementById("vidScheduleTime").value.trim() || "4 فجر";
       const downloadUrl = normalizeUrl(document.getElementById("vidDownloadUrl").value);
       const thumb = exactThumbUrl(document.getElementById("vidThumb").value);
@@ -885,7 +967,7 @@
       try {
         let data = JSON.parse(document.getElementById("jsonEditor").value);
         const newObj = {
-          id: "wrest_" + Date.now(),
+          id: (isChan ? "chan_" : "wrest_") + Date.now(),
           title,
           date: dateVal,
           scheduleTime,
@@ -896,6 +978,7 @@
           imageUrl: thumb,
           category,
           subCategory,
+          channelGroup,
           broadcastType,
           wrestlingMode: "عربي",
           topRank: 0,
@@ -904,6 +987,8 @@
 
         if (Array.isArray(data)) {
           data.unshift(newObj);
+        } else if (Array.isArray(data.channels) && isChan) {
+          data.channels.unshift(newObj);
         } else if (Array.isArray(data.series)) {
           data.series.unshift(newObj);
         } else {
