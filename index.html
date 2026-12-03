@@ -15,19 +15,11 @@
       --blue: #2563eb;
       --text: #ffffff;
       --muted: #a8aebf;
-      --border: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.12);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-    }
-    .wrap {
-      max-width: 760px;
-      margin: 0 auto;
-    }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .wrap { max-width: 760px; margin: 0 auto; }
     .box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -40,7 +32,9 @@
     .section-title { font-weight: 700; margin-bottom: 8px; font-size: 15px; }
     .row { display: flex; gap: 8px; margin-bottom: 10px; }
     .row > * { flex: 1; }
-    input, select {
+    .q-field { margin-bottom: 10px; }
+    .q-label { display: block; font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
+    input {
       width: 100%;
       background: var(--card);
       color: var(--text);
@@ -50,7 +44,7 @@
       font-size: 14px;
       outline: none;
     }
-    input:focus, select:focus { border-color: var(--gold); }
+    input:focus { border-color: var(--gold); }
     button {
       width: 100%;
       border: none;
@@ -62,7 +56,8 @@
       color: var(--text);
     }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-publish { background: var(--red); }
+    .btn-publish { background: var(--green); color: #051b0d; }
+    .btn-wipe { background: var(--red); }
     .btn-kind-wrestling { background: var(--card); border: 1px solid var(--border); }
     .btn-kind-wrestling.active { background: var(--red); border-color: var(--red); }
     .btn-kind-channel { background: var(--card); border: 1px solid var(--border); }
@@ -71,13 +66,16 @@
     .btn-cat.active { background: var(--gold); color: #000; border-color: var(--gold); }
     .btn-add { background: var(--blue); }
     .btn-edit { background: var(--gold); color: #000; }
-    .btn-save { background: var(--green); color: #fff; }
+    .btn-save { background: var(--green); color: #051b0d; }
     .btn-del { background: var(--red); width: auto; padding: 7px 12px; font-size: 12px; border-radius: 8px; }
     .status-text {
-      margin-top: 8px;
+      margin-top: 10px;
+      padding: 9px;
+      border-radius: 10px;
+      background: var(--card);
       text-align: center;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--gold);
     }
     .item-card {
@@ -101,12 +99,15 @@
   <div class="wrap">
     <div class="box publish-box">
       <h1>لوحة تحكم alawiTV — GitHub</h1>
-      <button id="publishBtn" class="btn-publish" onclick="publishToGitHub()">نشر إلى التطبيق</button>
+      <div class="row" style="margin-bottom:0;">
+        <button id="publishBtn" class="btn-publish" onclick="publishToGitHub()">نشر إلى التطبيق</button>
+        <button id="wipeBtn" class="btn-wipe" style="flex:0 0 155px;" onclick="wipeAllData()">حذف الكل</button>
+      </div>
       <div id="publishStatus" class="status-text" style="display:none;"></div>
     </div>
 
     <div class="box">
-      <div class="section-title">إعدادات مستودع GitHub (نفس المربوط بالتطبيق):</div>
+      <div class="section-title">إعدادات مستودع GitHub:</div>
       <div class="row">
         <input id="ghOwner" placeholder="Owner (alisonecena-ops)" />
         <input id="ghRepo" placeholder="Repo (alawitv-data)" />
@@ -114,12 +115,11 @@
       </div>
       <div class="row">
         <input id="ghToken" type="password" placeholder="GitHub Personal Access Token (Contents: Read & Write)" />
-        <button class="btn-add" style="flex:0 0 150px;" onclick="loadFromGitHub()">جلب البيانات</button>
+        <button class="btn-add" style="flex:0 0 140px;" onclick="loadFromGitHub()">جلب البيانات</button>
       </div>
-      <div class="row">
+      <div class="row" style="margin-bottom:0;">
         <input id="apkUpdateUrl" placeholder="رابط تحديث التطبيق في المتصفح (update.json)" />
       </div>
-      <div class="hint">يتم حفظ إعدادات GitHub محلياً في المتصفح فقط.</div>
     </div>
 
     <div class="box">
@@ -129,23 +129,32 @@
         <button id="kindChannelBtn" class="btn-kind-channel" onclick="setKind('channel')">قناة</button>
       </div>
 
-      <input id="titleInput" placeholder="الاسم (مثال: بين سبورت 1 أو عرض سماكداون)" style="margin-bottom:10px;" />
+      <input id="titleInput" placeholder="الاسم (مثال: beIN Sports 1 أو عرض RAW)" style="margin-bottom:10px;" />
 
       <div id="channelBox" style="display:none; margin-bottom:10px;">
         <div class="section-title" style="color:var(--gold);">تصنيف القناة:</div>
-        <div class="row">
+        <div class="row" style="margin-bottom:0;">
           <button id="catFoot" class="btn-cat active" onclick="setCategory('كرة القدم')">كرة القدم</button>
           <button id="catNews" class="btn-cat" onclick="setCategory('اخبار')">اخبار</button>
           <button id="catEnt" class="btn-cat" onclick="setCategory('ترفيهي')">ترفيهي</button>
         </div>
       </div>
 
-      <input id="thumbInput" placeholder="رابط صورة اختياري (https://...)" style="margin-bottom:10px;" />
+      <input id="thumbInput" placeholder="رابط صورة حقيقية (https://...) — اتركه فارغاً إذا لا توجد صورة" style="margin-bottom:12px;" />
 
-      <div class="row">
-        <input id="u1080Input" placeholder="رابط 1080 (m3u8 أو mp4)" />
-        <input id="u720Input" placeholder="رابط 720" />
-        <input id="u480Input" placeholder="رابط 480" />
+      <div class="q-field">
+        <label class="q-label">1080</label>
+        <input id="u1080Input" placeholder="رابط 1080 (اتركه فارغاً إذا غير متوفر)" />
+      </div>
+
+      <div class="q-field">
+        <label class="q-label">720</label>
+        <input id="u720Input" placeholder="رابط 720 (اتركه فارغاً إذا غير متوفر)" />
+      </div>
+
+      <div class="q-field">
+        <label class="q-label">480</label>
+        <input id="u480Input" placeholder="رابط 480 (اتركه فارغاً إذا غير متوفر)" />
       </div>
 
       <button class="btn-add" onclick="addItem()">إضافة للقائمة</button>
@@ -165,7 +174,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "alawi_tv_gh_admin_v2";
+    const STORAGE_KEY = "alawi_tv_gh_admin_v3";
     let state = {
       owner: "alisonecena-ops",
       repo: "alawitv-data",
@@ -181,7 +190,7 @@
 
     function loadLocal() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("alawi_tv_gh_admin_v1");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("alawi_tv_gh_admin_v2");
         if (raw) {
           const parsed = JSON.parse(raw);
           state = { ...state, ...parsed, editingIndex: null, editingEnabled: false };
@@ -264,9 +273,7 @@
     }
 
     function addItem() {
-      if (state.editingIndex !== null) {
-        clearForm();
-      }
+      if (state.editingIndex !== null) clearForm();
       const entry = readFormEntry(null);
       if (!entry) {
         alert("أدخل الاسم أولاً");
@@ -275,6 +282,7 @@
       state.items.unshift(entry);
       clearForm();
       saveLocal();
+      setPublishStatus("تمت الإضافة للقائمة — اضغط (نشر إلى التطبيق) لحفظها على GitHub", "#eab308");
     }
 
     function selectItem(idx) {
@@ -295,9 +303,7 @@
     }
 
     function enableEditMode() {
-      if (state.editingIndex === null && state.items.length > 0) {
-        selectItem(0);
-      }
+      if (state.editingIndex === null && state.items.length > 0) selectItem(0);
       state.editingEnabled = true;
       syncFormEditableState();
       document.getElementById("titleInput").focus();
@@ -318,7 +324,7 @@
       }
       clearForm();
       saveLocal();
-      setPublishStatus("تم حفظ التعديل محلياً — اضغط (نشر إلى التطبيق) بالأعلى", "#eab308");
+      setPublishStatus("تم حفظ التعديل — اضغط (نشر إلى التطبيق) لرفعه للتطبيق", "#eab308");
     }
 
     function deleteItem(ev, idx) {
@@ -327,6 +333,7 @@
       if (state.editingIndex === idx) clearForm();
       saveLocal();
       renderList();
+      setPublishStatus("تم الحذف من القائمة — اضغط (نشر إلى التطبيق) لتحديث التطبيق", "#eab308");
     }
 
     function renderList() {
@@ -334,17 +341,21 @@
       const container = document.getElementById("itemsList");
       container.innerHTML = "";
       if (!state.items.length) {
-        container.innerHTML = '<div class="hint">لا توجد عناصر بعد — اضغط "جلب البيانات" أو أضف عنصراً جديداً</div>';
+        container.innerHTML = '<div class="hint">القائمة فارغة حالياً</div>';
         return;
       }
       state.items.forEach((item, idx) => {
         const div = document.createElement("div");
         div.className = "item-card" + (state.editingIndex === idx ? " selected" : "");
         div.onclick = () => selectItem(idx);
-        const qCount = [item.url1080, item.url720, item.url480].filter(Boolean).length;
+        const quals = [
+          item.url1080 ? "1080" : "",
+          item.url720 ? "720" : "",
+          item.url480 ? "480" : ""
+        ].filter(Boolean).join(" / ") || "بدون روابط";
         const sub = item.kind === "channel"
-          ? `قناة • ${item.channelCategory || "عام"} • (${qCount} روابط)`
-          : `مصارعة • (${qCount} روابط)`;
+          ? `قناة • ${item.channelCategory || "عام"} • الدقات: ${quals}`
+          : `مصارعة • الدقات: ${quals}`;
         div.innerHTML = `
           <div>
             <div style="font-weight:700;">${escapeHtml(item.title)}</div>
@@ -415,7 +426,7 @@
       });
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(`${path} (${res.status}): ${errData.message || "خطأ غير معروف"}`);
+        throw new Error(`${path} (${res.status}): ${errData.message || "خطأ"}`);
       }
     }
 
@@ -488,7 +499,7 @@
       }
       const btn = document.getElementById("publishBtn");
       btn.disabled = true;
-      setPublishStatus("جاري النشر إلى GitHub...", "#eab308");
+      setPublishStatus("جاري النشر الفعلي إلى GitHub...", "#eab308");
 
       const channelsArr = state.items
         .filter(i => i.kind === "channel")
@@ -497,12 +508,10 @@
           title: i.title,
           category: "قنوات",
           channelCategory: i.channelCategory || "كرة القدم",
-          thumbnailUrl: i.thumbnailUrl || "",
-          url1080: i.url1080 || "",
-          url720: i.url720 || "",
-          url480: i.url480 || "",
-          videoUrl: i.url1080 || i.url720 || i.url480 || "",
-          isLive: true
+          thumbnailUrl: (i.thumbnailUrl || "").trim(),
+          url1080: (i.url1080 || "").trim(),
+          url720: (i.url720 || "").trim(),
+          url480: (i.url480 || "").trim()
         }));
 
       const wrestlingArr = state.items
@@ -512,27 +521,42 @@
           title: i.title,
           category: "مصارعة",
           channelCategory: "مصارعة",
-          thumbnailUrl: i.thumbnailUrl || "",
-          url1080: i.url1080 || "",
-          url720: i.url720 || "",
-          url480: i.url480 || "",
-          videoUrl: i.url1080 || i.url720 || i.url480 || "",
-          isLive: false
+          thumbnailUrl: (i.thumbnailUrl || "").trim(),
+          url1080: (i.url1080 || "").trim(),
+          url720: (i.url720 || "").trim(),
+          url480: (i.url480 || "").trim()
         }));
 
       const finalUpdateUrl = state.updateUrl || "https://alisonecena-ops.github.io/alaiwTVAPK/";
-      const updateObj = { url: finalUpdateUrl, apkUrl: finalUpdateUrl };
+      const updateObj = {
+        url: finalUpdateUrl,
+        apkUrl: finalUpdateUrl,
+        updatedAt: Date.now()
+      };
 
       try {
-        await ghPutFile("videos.json", JSON.stringify(channelsArr, null, 2), "Update channels via alawiTV admin");
-        await ghPutFile("series.json", JSON.stringify(wrestlingArr, null, 2), "Update wrestling via alawiTV admin");
-        await ghPutFile("update.json", JSON.stringify(updateObj, null, 2), "Update app link via alawiTV admin");
-        setPublishStatus(`تم النشر بنجاح (${channelsArr.length} قناة + ${wrestlingArr.length} مصارعة)`, "#22c55e");
+        await ghPutFile("videos.json", JSON.stringify(channelsArr, null, 2), "Publish channels via alawiTV admin");
+        await ghPutFile("series.json", JSON.stringify(wrestlingArr, null, 2), "Publish wrestling via alawiTV admin");
+        await ghPutFile("update.json", JSON.stringify(updateObj, null, 2), "Update metadata via alawiTV admin");
+        setPublishStatus(`تم النشر الحقيقي بنجاح (${channelsArr.length} قناة • ${wrestlingArr.length} مصارعة)`, "#22c55e");
       } catch (e) {
         setPublishStatus("فشل النشر: " + e.message, "#e50914");
       } finally {
         btn.disabled = false;
       }
+    }
+
+    async function wipeAllData() {
+      saveLocal();
+      if (!state.owner || !state.repo || !state.token) {
+        alert("أدخل Owner و Repo و GitHub Token أولاً");
+        return;
+      }
+      if (!confirm("هل تريد حذف كل القنوات والمصارعة من اللوحة والتطبيق نهائياً؟")) return;
+      state.items = [];
+      clearForm();
+      saveLocal();
+      await publishToGitHub();
     }
 
     loadLocal();
