@@ -1,72 +1,12 @@
 [
   {
-    "id": "item_1796289418405_dvkb",
-    "title": "BIN SPORT 1",
-    "category": "قنوات",
-    "channelCategory": "كرة القدم",
-    "thumbnailUrl": "data:image/png;base64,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",
-    "url1080": "",
-    "url720": "",
-    "url480": "http://main.light-ott.net:80/play/live.php?mac=00:1A:79:00:46:AF&stream=985188&extension=ts"
-  },
-  {
-    "id": "item_1796289793973_l8ry",
-    "title": "BIN SPORT 2",
+    "id": "item_1796395702716_mfyk",
+    "title": "BIN sport 2",
     "category": "قنوات",
     "channelCategory": "كرة القدم",
     "thumbnailUrl": "",
     "url1080": "",
-    "url720": "",
-    "url480": "http://main.light-ott.net:80/play/live.php?mac=00:1A:79:00:46:AF&stream=985189&extension=ts"
-  },
-  {
-    "id": "sport_ch_3",
-    "title": "SPORT 3 SD",
-    "category": "قنوات",
-    "channelCategory": "كرة القدم",
-    "thumbnailUrl": "",
-    "url1080": "",
-    "url720": "",
-    "url480": "http://main.light-ott.net:80/play/live.php?mac=00:1A:79:00:46:AF&stream=985190&extension=ts"
-  },
-  {
-    "id": "sport_ch_4",
-    "title": "SPORT 4 SD",
-    "category": "قنوات",
-    "channelCategory": "كرة القدم",
-    "thumbnailUrl": "",
-    "url1080": "",
-    "url720": "",
-    "url480": "http://main.light-ott.net:80/play/live.php?mac=00:1A:79:00:46:AF&stream=985191&extension=ts"
-  },
-  {
-    "id": "sport_ch_5",
-    "title": "SPORT 5 SD",
-    "category": "قنوات",
-    "channelCategory": "كرة القدم",
-    "thumbnailUrl": "",
-    "url1080": "",
-    "url720": "",
-    "url480": "http://main.light-ott.net:80/play/live.php?mac=00:1A:79:00:46:AF&stream=985192&extension=ts"
-  },
-  {
-    "id": "sport_ch_6",
-    "title": "SPORT 6 SD",
-    "category": "قنوات",
-    "channelCategory": "كرة القدم",
-    "thumbnailUrl": "",
-    "url1080": "",
-    "url720": "",
-    "url480": "http://main.light-ott.net:80/play/live.php?mac=00:1A:79:00:46:AF&stream=985193&extension=ts"
-  },
-  {
-    "id": "sport_ch_7",
-    "title": "SPORT 7 SD",
-    "category": "قنوات",
-    "channelCategory": "كرة القدم",
-    "thumbnailUrl": "",
-    "url1080": "",
-    "url720": "",
-    "url480": "http://main.light-ott.net:80/play/live.php?mac=00:1A:79:00:46:AF&stream=985194&extension=ts"
+    "url720": "http://194.76.0.163/gshAXQ2fQa/NZP6JGIxJO//652311?token=ShJdY2ZmQQNHCmMZCDZXUh9GSHAWGFMD.ZDsGQVN.WGBFNX013GR9YV1QbGBp0QE9SWmpcXlQXXlUHWlcbRxFACmcDY1tXEVkbVAoAAQJUFxUbRFldAxdeUAdaVAFcUwcHAhwWQlpXQQMLTFhUG0FQQU1VQl4HWTsFVBQLVABGCVxEXFgeEVwNZgFcWVlZBxcDGwESHERcFxETWAxCCQgfEFNZQEBSRwYbX1dBVFtPF1pWRV5EFExGWxMmJxVJRlZKRVVaQVpcDRtfG0BLFU8XUEpvQlUVQRYEUA8HRUdeEQITHBZfUks8WgpXWl1UF1xWV0MSCkQERk0TDw1ZDBBcQG5AXVYRCQ1MCVVJ",
+    "url480": ""
   }
 ]
