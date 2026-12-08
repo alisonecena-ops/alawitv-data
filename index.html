@@ -31,6 +31,8 @@
     .act-blue { background:var(--blue) !important; border-color:var(--blue) !important; }
     .act-gold { background:var(--gold) !important; color:#000 !important; border-color:var(--gold) !important; }
     .act-green { background:var(--green) !important; color:#041b0c !important; border-color:var(--green) !important; }
+    .multi-panel { background:#111522; border:1px dashed var(--gold); border-radius:12px; padding:10px 12px; margin-bottom:10px; }
+    .q-tag { display:inline-block; font-size:12px; font-weight:700; color:var(--gold); margin-bottom:4px; }
     .badge { display:inline-block; padding:5px 10px; border-radius:8px; font-size:12px; font-weight:700; margin-bottom:8px; }
     .badge.ok { background:rgba(34,197,94,.18); color:var(--green); border:1px solid var(--green); }
     .badge.no { background:rgba(229,9,20,.15); color:#fca5a5; border:1px solid rgba(229,9,20,.45); }
@@ -140,19 +142,38 @@
     </div>
     <button id="clearImgBtn" type="button" style="display:none; margin-bottom:8px; padding:6px 10px; font-size:12px;" onclick="clearImage()">إزالة الصورة</button>
 
-    <!-- الروابط -->
-    <span class="lbl">روابط التشغيل (اترك الفارغ إذا غير متوفر):</span>
+    <!-- الروابط ووضع متعدد الجودات -->
+    <span class="lbl">نوع الرابط والجودات:</span>
     <div class="row">
-      <input id="u1080" placeholder="رابط 1080p" />
-      <button type="button" class="b-paste" onclick="pasteTo('u1080')">لصق</button>
+      <button type="button" id="btnSingleQ" onclick="setMulti(false)">رابط واحد (1080)</button>
+      <button type="button" id="btnMultiQ" onclick="setMulti(true)">متعدد الجودات</button>
     </div>
-    <div class="row">
-      <input id="u720" placeholder="رابط 720p (أو الرابط الرئيسي)" />
-      <button type="button" class="b-paste" onclick="pasteTo('u720')">لصق</button>
+
+    <div id="singleUrlBox">
+      <span class="q-tag">رابط بجودة 1080</span>
+      <div class="row">
+        <input id="u1080" placeholder="ضع رابط بجودة 1080 هنا" />
+        <button type="button" class="b-paste" onclick="pasteTo('u1080')">لصق</button>
+      </div>
     </div>
-    <div class="row">
-      <input id="u480" placeholder="رابط 480p" />
-      <button type="button" class="b-paste" onclick="pasteTo('u480')">لصق</button>
+
+    <div id="multiUrlBox" class="multi-panel" style="display:none;">
+      <span class="q-tag">متعدد الجودات</span>
+      <span class="q-tag" style="margin-top:4px;">1080</span>
+      <div class="row">
+        <input id="m1080" placeholder="رابط 1080" />
+        <button type="button" class="b-paste" onclick="pasteTo('m1080')">لصق</button>
+      </div>
+      <span class="q-tag">720</span>
+      <div class="row">
+        <input id="m720" placeholder="رابط 720" />
+        <button type="button" class="b-paste" onclick="pasteTo('m720')">لصق</button>
+      </div>
+      <span class="q-tag">480</span>
+      <div class="row" style="margin-bottom:0;">
+        <input id="m480" placeholder="رابط 480" />
+        <button type="button" class="b-paste" onclick="pasteTo('m480')">لصق</button>
+      </div>
     </div>
 
     <button class="b-blue" style="width:100%; margin-top:4px;" onclick="addItem()">إضافة للقائمة</button>
@@ -236,19 +257,38 @@
       </div>
       <button id="edClearImgBtn" type="button" style="display:none; margin-bottom:8px; padding:6px 10px; font-size:12px;" onclick="clearEdImage()">إزالة الصورة</button>
 
-      <!-- تعديل الروابط -->
-      <span class="lbl">تعديل روابط التشغيل:</span>
+      <!-- تعديل الروابط ووضع متعدد الجودات -->
+      <span class="lbl">تعديل نوع الرابط والجودات:</span>
       <div class="row">
-        <input id="edU1080" placeholder="رابط 1080p" />
-        <button type="button" class="b-paste" onclick="pasteTo('edU1080')">لصق</button>
+        <button type="button" id="edBtnSingleQ" onclick="setEdMulti(false)">رابط واحد (1080)</button>
+        <button type="button" id="edBtnMultiQ" onclick="setEdMulti(true)">متعدد الجودات</button>
       </div>
-      <div class="row">
-        <input id="edU720" placeholder="رابط 720p (أو الرابط الرئيسي)" />
-        <button type="button" class="b-paste" onclick="pasteTo('edU720')">لصق</button>
+
+      <div id="edSingleUrlBox">
+        <span class="q-tag">رابط بجودة 1080</span>
+        <div class="row">
+          <input id="edU1080" placeholder="رابط بجودة 1080" />
+          <button type="button" class="b-paste" onclick="pasteTo('edU1080')">لصق</button>
+        </div>
       </div>
-      <div class="row">
-        <input id="edU480" placeholder="رابط 480p" />
-        <button type="button" class="b-paste" onclick="pasteTo('edU480')">لصق</button>
+
+      <div id="edMultiUrlBox" class="multi-panel" style="display:none;">
+        <span class="q-tag">متعدد الجودات</span>
+        <span class="q-tag" style="margin-top:4px;">1080</span>
+        <div class="row">
+          <input id="edM1080" placeholder="رابط 1080" />
+          <button type="button" class="b-paste" onclick="pasteTo('edM1080')">لصق</button>
+        </div>
+        <span class="q-tag">720</span>
+        <div class="row">
+          <input id="edM720" placeholder="رابط 720" />
+          <button type="button" class="b-paste" onclick="pasteTo('edM720')">لصق</button>
+        </div>
+        <span class="q-tag">480</span>
+        <div class="row" style="margin-bottom:0;">
+          <input id="edM480" placeholder="رابط 480" />
+          <button type="button" class="b-paste" onclick="pasteTo('edM480')">لصق</button>
+        </div>
       </div>
 
       <div class="row" style="margin-top:10px; margin-bottom:0;">
@@ -260,21 +300,22 @@
 </div>
 
 <script>
-const KEY = "alawi_tv_admin_v5";
+const KEY = "alawi_tv_admin_v6";
 let st = {
   owner: "alisonecena-ops", repo: "alawitv-data", branch: "main", token: "",
   updateUrl: "https://alisonecena-ops.github.io/alaiwTVAPK/",
   kind: "wrestling", chCat: "كرة القدم", org: "WWE", show: "RAW", isLive: false,
-  thumbData: "", items: []
+  multiQuality: false, thumbData: "", items: []
 };
 
 let ed = {
-  idx: null, kind: "wrestling", chCat: "كرة القدم", org: "WWE", show: "RAW", isLive: false, thumbData: ""
+  idx: null, kind: "wrestling", chCat: "كرة القدم", org: "WWE", show: "RAW", isLive: false,
+  multiQuality: false, thumbData: ""
 };
 
 function init() {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("alawi_tv_admin_v4") || "null");
+    const saved = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("alawi_tv_admin_v5") || localStorage.getItem("alawi_tv_admin_v4") || "null");
     if (saved) st = { ...st, ...saved };
   } catch (_) {}
   ghOwner.value = st.owner; ghRepo.value = st.repo; ghBranch.value = st.branch;
@@ -315,6 +356,7 @@ function setOrg(o) {
 }
 function setShow(s) { st.show = s; refreshAddUI(); }
 function setLive(v) { st.isLive = v; refreshAddUI(); }
+function setMulti(v) { st.multiQuality = Boolean(v); refreshAddUI(); }
 
 function refreshAddUI() {
   const isCh = st.kind === "channel";
@@ -346,6 +388,11 @@ function refreshAddUI() {
   ppvNameBox.style.display = (!isCh && (st.show === "PPV" || st.org === "UFC")) ? "block" : "none";
   modeRec.className = !st.isLive ? "act-green" : "";
   modeLive.className = st.isLive ? "act-red" : "";
+
+  btnSingleQ.className = !st.multiQuality ? "act-blue" : "";
+  btnMultiQ.className = st.multiQuality ? "act-gold" : "";
+  singleUrlBox.style.display = !st.multiQuality ? "block" : "none";
+  multiUrlBox.style.display = st.multiQuality ? "block" : "none";
 
   updateImageBadge();
 }
@@ -413,13 +460,31 @@ function buildTitleFrom(data, chInput, ppvInput) {
 function clearAddForm() {
   st.thumbData = "";
   chTitle.value = ""; ppvNameInput.value = ""; thumbUrl.value = "";
-  u1080.value = ""; u720.value = ""; u480.value = "";
+  u1080.value = ""; m1080.value = ""; m720.value = ""; m480.value = "";
   refreshAddUI();
+}
+
+function extractQualitiesFromAdd() {
+  if (st.multiQuality) {
+    return {
+      multiQuality: true,
+      url1080: m1080.value.trim(),
+      url720: m720.value.trim(),
+      url480: m480.value.trim()
+    };
+  }
+  return {
+    multiQuality: false,
+    url1080: u1080.value.trim(),
+    url720: "",
+    url480: ""
+  };
 }
 
 function addItem() {
   const title = buildTitleFrom(st, chTitle.value, ppvNameInput.value);
   if (!title) return alert("أدخل اسم القناة أو اسم العرض أولاً");
+  const q = extractQualitiesFromAdd();
   const item = {
     id: "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
     kind: st.kind,
@@ -428,11 +493,12 @@ function addItem() {
     showType: st.kind === "wrestling" ? st.show : "",
     ppvName: st.kind === "wrestling" ? ppvNameInput.value.trim() : "",
     isLive: st.kind === "channel" ? true : Boolean(st.isLive),
+    multiQuality: q.multiQuality,
     channelCategory: st.kind === "channel" ? st.chCat : st.org,
     thumbnailUrl: st.thumbData || thumbUrl.value.trim(),
-    url1080: u1080.value.trim(),
-    url720: u720.value.trim(),
-    url480: u480.value.trim()
+    url1080: q.url1080,
+    url720: q.url720,
+    url480: q.url480
   };
   st.items.unshift(item);
   clearAddForm();
@@ -452,6 +518,9 @@ function openEdit(idx) {
   ed.show = it.showType || "RAW";
   ed.isLive = Boolean(it.isLive);
 
+  const qCount = [it.url1080, it.url720, it.url480].filter(Boolean).length;
+  ed.multiQuality = Boolean(it.multiQuality) || qCount > 1;
+
   editHeaderTitle.textContent = "تعديل: " + it.title;
   edChTitle.value = it.kind === "channel" ? it.title : "";
   edPpvNameInput.value = it.ppvName || "";
@@ -465,8 +534,9 @@ function openEdit(idx) {
   }
 
   edU1080.value = it.url1080 || "";
-  edU720.value = it.url720 || "";
-  edU480.value = it.url480 || "";
+  edM1080.value = it.url1080 || "";
+  edM720.value = it.url720 || "";
+  edM480.value = it.url480 || "";
 
   editDrawer.style.display = "block";
   refreshEditUI();
@@ -489,6 +559,7 @@ function setEdOrg(o) {
 }
 function setEdShow(s) { ed.show = s; refreshEditUI(); }
 function setEdLive(v) { ed.isLive = v; refreshEditUI(); }
+function setEdMulti(v) { ed.multiQuality = Boolean(v); refreshEditUI(); }
 
 function refreshEditUI() {
   const isCh = ed.kind === "channel";
@@ -521,6 +592,11 @@ function refreshEditUI() {
   edModeRec.className = !ed.isLive ? "act-green" : "";
   edModeLive.className = ed.isLive ? "act-red" : "";
 
+  edBtnSingleQ.className = !ed.multiQuality ? "act-blue" : "";
+  edBtnMultiQ.className = ed.multiQuality ? "act-gold" : "";
+  edSingleUrlBox.style.display = !ed.multiQuality ? "block" : "none";
+  edMultiUrlBox.style.display = ed.multiQuality ? "block" : "none";
+
   updateEdImageBadge();
 }
 
@@ -546,10 +622,28 @@ function clearEdImage() {
   updateEdImageBadge();
 }
 
+function extractQualitiesFromEdit() {
+  if (ed.multiQuality) {
+    return {
+      multiQuality: true,
+      url1080: edM1080.value.trim(),
+      url720: edM720.value.trim(),
+      url480: edM480.value.trim()
+    };
+  }
+  return {
+    multiQuality: false,
+    url1080: edU1080.value.trim(),
+    url720: "",
+    url480: ""
+  };
+}
+
 function saveEdit() {
   if (ed.idx === null || !st.items[ed.idx]) return;
   const title = buildTitleFrom(ed, edChTitle.value, edPpvNameInput.value);
   if (!title) return alert("أدخل اسم القناة أو اسم العرض أولاً");
+  const q = extractQualitiesFromEdit();
 
   const old = st.items[ed.idx];
   st.items[ed.idx] = {
@@ -560,11 +654,12 @@ function saveEdit() {
     showType: ed.kind === "wrestling" ? ed.show : "",
     ppvName: ed.kind === "wrestling" ? edPpvNameInput.value.trim() : "",
     isLive: ed.kind === "channel" ? true : Boolean(ed.isLive),
+    multiQuality: q.multiQuality,
     channelCategory: ed.kind === "channel" ? ed.chCat : ed.org,
     thumbnailUrl: ed.thumbData || edThumbUrl.value.trim(),
-    url1080: edU1080.value.trim(),
-    url720: edU720.value.trim(),
-    url480: edU480.value.trim()
+    url1080: q.url1080,
+    url720: q.url720,
+    url480: q.url480
   };
 
   saveLocal();
@@ -601,9 +696,10 @@ function renderList() {
     const liveTag = it.kind === "wrestling" ? (it.isLive ? " • LIVE مباشر" : " • مسجل") : ` • ${it.channelCategory}`;
     const imgTag = (it.thumbnailUrl || "").length > 5 ? " • صورة ✓" : "";
     const linksCount = [it.url1080, it.url720, it.url480].filter(Boolean).length;
+    const qTag = (it.multiQuality || linksCount > 1) ? ` • متعدد الجودات (${linksCount})` : (it.url1080 ? " • 1080" : "");
     d.innerHTML = `<div>
         <b>${esc(it.title)}</b>
-        <div class="meta">${it.kind === "channel" ? "قناة" : "مصارعة"}${liveTag}${imgTag} • روابط: ${linksCount}</div>
+        <div class="meta">${it.kind === "channel" ? "قناة" : "مصارعة"}${liveTag}${imgTag}${qTag}</div>
       </div>
       <div style="display:flex; gap:6px;">
         <button class="b-gold" style="padding:6px 10px;font-size:12px;" onclick="event.stopPropagation();openEdit(${idx})">تعديل</button>
@@ -663,15 +759,23 @@ async function publishGitHub() {
   if (!st.owner || !st.repo || !st.token) return alert("أكمل بيانات GitHub و Token");
   pubBtn.disabled = true;
   setStatus("جاري النشر إلى GitHub...", "#eab308");
-  const channels = st.items.filter(i => i.kind === "channel").map(i => ({
-    id: i.id, title: i.title, category: "قنوات", channelCategory: i.channelCategory || "كرة القدم",
-    isLive: true, thumbnailUrl: i.thumbnailUrl || "", url1080: i.url1080 || "", url720: i.url720 || "", url480: i.url480 || ""
-  }));
-  const wrestling = st.items.filter(i => i.kind === "wrestling").map(i => ({
-    id: i.id, title: i.title, category: "مصارعة", org: i.org || "WWE", showType: i.showType || "",
-    ppvName: i.ppvName || "", isLive: Boolean(i.isLive), channelCategory: i.org || "WWE",
-    thumbnailUrl: i.thumbnailUrl || "", url1080: i.url1080 || "", url720: i.url720 || "", url480: i.url480 || ""
-  }));
+  const channels = st.items.filter(i => i.kind === "channel").map(i => {
+    const qCount = [i.url1080, i.url720, i.url480].filter(Boolean).length;
+    return {
+      id: i.id, title: i.title, category: "قنوات", channelCategory: i.channelCategory || "كرة القدم",
+      isLive: true, multiQuality: Boolean(i.multiQuality) || qCount > 1,
+      thumbnailUrl: i.thumbnailUrl || "", url1080: i.url1080 || "", url720: i.url720 || "", url480: i.url480 || ""
+    };
+  });
+  const wrestling = st.items.filter(i => i.kind === "wrestling").map(i => {
+    const qCount = [i.url1080, i.url720, i.url480].filter(Boolean).length;
+    return {
+      id: i.id, title: i.title, category: "مصارعة", org: i.org || "WWE", showType: i.showType || "",
+      ppvName: i.ppvName || "", isLive: Boolean(i.isLive), multiQuality: Boolean(i.multiQuality) || qCount > 1,
+      channelCategory: i.org || "WWE", thumbnailUrl: i.thumbnailUrl || "",
+      url1080: i.url1080 || "", url720: i.url720 || "", url480: i.url480 || ""
+    };
+  });
   try {
     await ghPut("videos.json", JSON.stringify(channels, null, 2), "Update channels");
     await ghPut("series.json", JSON.stringify(wrestling, null, 2), "Update wrestling");
