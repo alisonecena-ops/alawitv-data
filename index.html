@@ -33,6 +33,7 @@
     .act-green { background:var(--green) !important; color:#041b0c !important; border-color:var(--green) !important; }
     .multi-panel { background:#111522; border:1px dashed var(--gold); border-radius:12px; padding:10px 12px; margin-bottom:10px; }
     .q-tag { display:inline-block; font-size:12px; font-weight:700; color:var(--gold); margin-bottom:4px; }
+    .hint-auto { font-size:12px; color:#fde047; margin:4px 0 8px; }
     .badge { display:inline-block; padding:5px 10px; border-radius:8px; font-size:12px; font-weight:700; margin-bottom:8px; }
     .badge.ok { background:rgba(34,197,94,.18); color:var(--green); border:1px solid var(--green); }
     .badge.no { background:rgba(229,9,20,.15); color:#fca5a5; border:1px solid rgba(229,9,20,.45); }
@@ -142,37 +143,38 @@
     </div>
     <button id="clearImgBtn" type="button" style="display:none; margin-bottom:8px; padding:6px 10px; font-size:12px;" onclick="clearImage()">إزالة الصورة</button>
 
-    <!-- الروابط ووضع متعدد الجودات -->
-    <span class="lbl">نوع الرابط والجودات:</span>
+    <!-- جودات ثابتة يدوية مقابل جودة متعدد تلقائية -->
+    <span class="lbl">نظام الجودات:</span>
     <div class="row">
-      <button type="button" id="btnSingleQ" onclick="setMulti(false)">رابط واحد (1080)</button>
-      <button type="button" id="btnMultiQ" onclick="setMulti(true)">متعدد الجودات</button>
+      <button type="button" id="btnManualQ" onclick="setMulti(false)">جودات عادية (إدخال يدوي)</button>
+      <button type="button" id="btnAutoMultiQ" onclick="setMulti(true)">جودة متعدد (تلقائي من 1080)</button>
     </div>
 
-    <div id="singleUrlBox">
-      <span class="q-tag">رابط بجودة 1080</span>
-      <div class="row">
-        <input id="u1080" placeholder="ضع رابط بجودة 1080 هنا" />
-        <button type="button" class="b-paste" onclick="pasteTo('u1080')">لصق</button>
-      </div>
-    </div>
-
-    <div id="multiUrlBox" class="multi-panel" style="display:none;">
-      <span class="q-tag">متعدد الجودات</span>
-      <span class="q-tag" style="margin-top:4px;">1080</span>
+    <div id="manualUrlBox" class="multi-panel">
+      <span class="q-tag">جودات عادية ثابتة (ما تضيفه يظهر كما هو)</span>
+      <span class="q-tag" style="margin-top:4px;">دقة 1080</span>
       <div class="row">
         <input id="m1080" placeholder="رابط 1080" />
         <button type="button" class="b-paste" onclick="pasteTo('m1080')">لصق</button>
       </div>
-      <span class="q-tag">720</span>
+      <span class="q-tag">دقة 720</span>
       <div class="row">
         <input id="m720" placeholder="رابط 720" />
         <button type="button" class="b-paste" onclick="pasteTo('m720')">لصق</button>
       </div>
-      <span class="q-tag">480</span>
+      <span class="q-tag">دقة 480</span>
       <div class="row" style="margin-bottom:0;">
         <input id="m480" placeholder="رابط 480" />
         <button type="button" class="b-paste" onclick="pasteTo('m480')">لصق</button>
+      </div>
+    </div>
+
+    <div id="autoMultiUrlBox" class="multi-panel" style="display:none;">
+      <span class="q-tag">جودة متعدد — رابط 1080</span>
+      <div class="hint-auto">ضع رابط 1080 فقط؛ وعند النشر يتم إنشاء (متعدد + 1080 + 720 + 480 + 360) تلقائياً وتبديلها داخل المشغل.</div>
+      <div class="row" style="margin-bottom:0;">
+        <input id="auto1080" placeholder="رابط 1080 للعرض أو القناة" />
+        <button type="button" class="b-paste" onclick="pasteTo('auto1080')">لصق</button>
       </div>
     </div>
 
@@ -197,7 +199,6 @@
         <button id="edBtnKindC" onclick="setEdKind('channel')">قنوات</button>
       </div>
 
-      <!-- خيارات القنوات في التعديل -->
       <div id="edChannelSec" style="display:none;">
         <span class="lbl">تصنيف القناة:</span>
         <div class="row">
@@ -209,7 +210,6 @@
         <input id="edChTitle" placeholder="اسم القناة" />
       </div>
 
-      <!-- خيارات المصارعة في التعديل -->
       <div id="edWrestlingSec">
         <span class="lbl">الاتحاد:</span>
         <div class="row">
@@ -234,7 +234,7 @@
         </div>
 
         <div id="edPpvNameBox" style="display:none; margin-top:8px;">
-          <span class="lbl">اسم عرض الـ PPV (أو الحدث):</span>
+          <span class="lbl">اسم عرض الـ PPV (أو اسم الحدث):</span>
           <input id="edPpvNameInput" placeholder="اسم الحدث" />
         </div>
 
@@ -257,37 +257,38 @@
       </div>
       <button id="edClearImgBtn" type="button" style="display:none; margin-bottom:8px; padding:6px 10px; font-size:12px;" onclick="clearEdImage()">إزالة الصورة</button>
 
-      <!-- تعديل الروابط ووضع متعدد الجودات -->
-      <span class="lbl">تعديل نوع الرابط والجودات:</span>
+      <!-- تعديل نظام الجودات -->
+      <span class="lbl">تعديل نظام الجودات:</span>
       <div class="row">
-        <button type="button" id="edBtnSingleQ" onclick="setEdMulti(false)">رابط واحد (1080)</button>
-        <button type="button" id="edBtnMultiQ" onclick="setEdMulti(true)">متعدد الجودات</button>
+        <button type="button" id="edBtnManualQ" onclick="setEdMulti(false)">جودات عادية (يدوي)</button>
+        <button type="button" id="edBtnAutoMultiQ" onclick="setEdMulti(true)">جودة متعدد (تلقائي)</button>
       </div>
 
-      <div id="edSingleUrlBox">
-        <span class="q-tag">رابط بجودة 1080</span>
-        <div class="row">
-          <input id="edU1080" placeholder="رابط بجودة 1080" />
-          <button type="button" class="b-paste" onclick="pasteTo('edU1080')">لصق</button>
-        </div>
-      </div>
-
-      <div id="edMultiUrlBox" class="multi-panel" style="display:none;">
-        <span class="q-tag">متعدد الجودات</span>
-        <span class="q-tag" style="margin-top:4px;">1080</span>
+      <div id="edManualUrlBox" class="multi-panel">
+        <span class="q-tag">جودات عادية ثابتة</span>
+        <span class="q-tag" style="margin-top:4px;">دقة 1080</span>
         <div class="row">
           <input id="edM1080" placeholder="رابط 1080" />
           <button type="button" class="b-paste" onclick="pasteTo('edM1080')">لصق</button>
         </div>
-        <span class="q-tag">720</span>
+        <span class="q-tag">دقة 720</span>
         <div class="row">
           <input id="edM720" placeholder="رابط 720" />
           <button type="button" class="b-paste" onclick="pasteTo('edM720')">لصق</button>
         </div>
-        <span class="q-tag">480</span>
+        <span class="q-tag">دقة 480</span>
         <div class="row" style="margin-bottom:0;">
           <input id="edM480" placeholder="رابط 480" />
           <button type="button" class="b-paste" onclick="pasteTo('edM480')">لصق</button>
+        </div>
+      </div>
+
+      <div id="edAutoMultiUrlBox" class="multi-panel" style="display:none;">
+        <span class="q-tag">جودة متعدد — رابط 1080</span>
+        <div class="hint-auto">يتم توليد (متعدد + 1080 + 720 + 480 + 360) تلقائياً عند النشر.</div>
+        <div class="row" style="margin-bottom:0;">
+          <input id="edAuto1080" placeholder="رابط 1080" />
+          <button type="button" class="b-paste" onclick="pasteTo('edAuto1080')">لصق</button>
         </div>
       </div>
 
@@ -300,7 +301,7 @@
 </div>
 
 <script>
-const KEY = "alawi_tv_admin_v6";
+const KEY = "alawi_tv_admin_v7";
 let st = {
   owner: "alisonecena-ops", repo: "alawitv-data", branch: "main", token: "",
   updateUrl: "https://alisonecena-ops.github.io/alaiwTVAPK/",
@@ -313,9 +314,40 @@ let ed = {
   multiQuality: false, thumbData: ""
 };
 
+function deriveResUrl(base1080, targetRes) {
+  if (!base1080) return "";
+  const replaced = base1080.replace(
+    /(1080p?|fullhd|fhd)/gi,
+    targetRes === 720 ? "720p" : (targetRes === 480 ? "480p" : "360p")
+  );
+  if (replaced !== base1080) return replaced;
+  const sep = base1080.includes("?") ? "&" : "?";
+  return `${base1080}${sep}quality=${targetRes}`;
+}
+
+function buildGeneratedQualities(isMulti, u1080, u720, u480) {
+  const c1080 = (u1080 || "").trim();
+  if (isMulti) {
+    return {
+      multiQuality: true,
+      url1080: c1080,
+      url720: (u720 || "").trim() || deriveResUrl(c1080, 720),
+      url480: (u480 || "").trim() || deriveResUrl(c1080, 480),
+      url360: deriveResUrl(c1080, 360)
+    };
+  }
+  return {
+    multiQuality: false,
+    url1080: c1080,
+    url720: (u720 || "").trim(),
+    url480: (u480 || "").trim(),
+    url360: ""
+  };
+}
+
 function init() {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("alawi_tv_admin_v5") || localStorage.getItem("alawi_tv_admin_v4") || "null");
+    const saved = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("alawi_tv_admin_v6") || localStorage.getItem("alawi_tv_admin_v5") || "null");
     if (saved) st = { ...st, ...saved };
   } catch (_) {}
   ghOwner.value = st.owner; ghRepo.value = st.repo; ghBranch.value = st.branch;
@@ -356,7 +388,15 @@ function setOrg(o) {
 }
 function setShow(s) { st.show = s; refreshAddUI(); }
 function setLive(v) { st.isLive = v; refreshAddUI(); }
-function setMulti(v) { st.multiQuality = Boolean(v); refreshAddUI(); }
+function setMulti(v) {
+  if (st.multiQuality && !v) {
+    if (!m1080.value.trim() && auto1080.value.trim()) m1080.value = auto1080.value.trim();
+  } else if (!st.multiQuality && v) {
+    if (!auto1080.value.trim() && m1080.value.trim()) auto1080.value = m1080.value.trim();
+  }
+  st.multiQuality = Boolean(v);
+  refreshAddUI();
+}
 
 function refreshAddUI() {
   const isCh = st.kind === "channel";
@@ -389,10 +429,10 @@ function refreshAddUI() {
   modeRec.className = !st.isLive ? "act-green" : "";
   modeLive.className = st.isLive ? "act-red" : "";
 
-  btnSingleQ.className = !st.multiQuality ? "act-blue" : "";
-  btnMultiQ.className = st.multiQuality ? "act-gold" : "";
-  singleUrlBox.style.display = !st.multiQuality ? "block" : "none";
-  multiUrlBox.style.display = st.multiQuality ? "block" : "none";
+  btnManualQ.className = !st.multiQuality ? "act-blue" : "";
+  btnAutoMultiQ.className = st.multiQuality ? "act-gold" : "";
+  manualUrlBox.style.display = !st.multiQuality ? "block" : "none";
+  autoMultiUrlBox.style.display = st.multiQuality ? "block" : "none";
 
   updateImageBadge();
 }
@@ -460,25 +500,15 @@ function buildTitleFrom(data, chInput, ppvInput) {
 function clearAddForm() {
   st.thumbData = "";
   chTitle.value = ""; ppvNameInput.value = ""; thumbUrl.value = "";
-  u1080.value = ""; m1080.value = ""; m720.value = ""; m480.value = "";
+  auto1080.value = ""; m1080.value = ""; m720.value = ""; m480.value = "";
   refreshAddUI();
 }
 
 function extractQualitiesFromAdd() {
   if (st.multiQuality) {
-    return {
-      multiQuality: true,
-      url1080: m1080.value.trim(),
-      url720: m720.value.trim(),
-      url480: m480.value.trim()
-    };
+    return buildGeneratedQualities(true, auto1080.value.trim(), "", "");
   }
-  return {
-    multiQuality: false,
-    url1080: u1080.value.trim(),
-    url720: "",
-    url480: ""
-  };
+  return buildGeneratedQualities(false, m1080.value.trim(), m720.value.trim(), m480.value.trim());
 }
 
 function addItem() {
@@ -498,7 +528,8 @@ function addItem() {
     thumbnailUrl: st.thumbData || thumbUrl.value.trim(),
     url1080: q.url1080,
     url720: q.url720,
-    url480: q.url480
+    url480: q.url480,
+    url360: q.url360
   };
   st.items.unshift(item);
   clearAddForm();
@@ -517,9 +548,7 @@ function openEdit(idx) {
   ed.org = it.org || "WWE";
   ed.show = it.showType || "RAW";
   ed.isLive = Boolean(it.isLive);
-
-  const qCount = [it.url1080, it.url720, it.url480].filter(Boolean).length;
-  ed.multiQuality = Boolean(it.multiQuality) || qCount > 1;
+  ed.multiQuality = Boolean(it.multiQuality);
 
   editHeaderTitle.textContent = "تعديل: " + it.title;
   edChTitle.value = it.kind === "channel" ? it.title : "";
@@ -533,7 +562,7 @@ function openEdit(idx) {
     edThumbUrl.value = it.thumbnailUrl || "";
   }
 
-  edU1080.value = it.url1080 || "";
+  edAuto1080.value = it.url1080 || "";
   edM1080.value = it.url1080 || "";
   edM720.value = it.url720 || "";
   edM480.value = it.url480 || "";
@@ -559,7 +588,15 @@ function setEdOrg(o) {
 }
 function setEdShow(s) { ed.show = s; refreshEditUI(); }
 function setEdLive(v) { ed.isLive = v; refreshEditUI(); }
-function setEdMulti(v) { ed.multiQuality = Boolean(v); refreshEditUI(); }
+function setEdMulti(v) {
+  if (ed.multiQuality && !v) {
+    if (!edM1080.value.trim() && edAuto1080.value.trim()) edM1080.value = edAuto1080.value.trim();
+  } else if (!ed.multiQuality && v) {
+    if (!edAuto1080.value.trim() && edM1080.value.trim()) edAuto1080.value = edM1080.value.trim();
+  }
+  ed.multiQuality = Boolean(v);
+  refreshEditUI();
+}
 
 function refreshEditUI() {
   const isCh = ed.kind === "channel";
@@ -592,10 +629,10 @@ function refreshEditUI() {
   edModeRec.className = !ed.isLive ? "act-green" : "";
   edModeLive.className = ed.isLive ? "act-red" : "";
 
-  edBtnSingleQ.className = !ed.multiQuality ? "act-blue" : "";
-  edBtnMultiQ.className = ed.multiQuality ? "act-gold" : "";
-  edSingleUrlBox.style.display = !ed.multiQuality ? "block" : "none";
-  edMultiUrlBox.style.display = ed.multiQuality ? "block" : "none";
+  edBtnManualQ.className = !ed.multiQuality ? "act-blue" : "";
+  edBtnAutoMultiQ.className = ed.multiQuality ? "act-gold" : "";
+  edManualUrlBox.style.display = !ed.multiQuality ? "block" : "none";
+  edAutoMultiUrlBox.style.display = ed.multiQuality ? "block" : "none";
 
   updateEdImageBadge();
 }
@@ -624,19 +661,9 @@ function clearEdImage() {
 
 function extractQualitiesFromEdit() {
   if (ed.multiQuality) {
-    return {
-      multiQuality: true,
-      url1080: edM1080.value.trim(),
-      url720: edM720.value.trim(),
-      url480: edM480.value.trim()
-    };
+    return buildGeneratedQualities(true, edAuto1080.value.trim(), "", "");
   }
-  return {
-    multiQuality: false,
-    url1080: edU1080.value.trim(),
-    url720: "",
-    url480: ""
-  };
+  return buildGeneratedQualities(false, edM1080.value.trim(), edM720.value.trim(), edM480.value.trim());
 }
 
 function saveEdit() {
@@ -659,7 +686,8 @@ function saveEdit() {
     thumbnailUrl: ed.thumbData || edThumbUrl.value.trim(),
     url1080: q.url1080,
     url720: q.url720,
-    url480: q.url480
+    url480: q.url480,
+    url360: q.url360
   };
 
   saveLocal();
@@ -695,8 +723,8 @@ function renderList() {
     d.onclick = () => openEdit(idx);
     const liveTag = it.kind === "wrestling" ? (it.isLive ? " • LIVE مباشر" : " • مسجل") : ` • ${it.channelCategory}`;
     const imgTag = (it.thumbnailUrl || "").length > 5 ? " • صورة ✓" : "";
-    const linksCount = [it.url1080, it.url720, it.url480].filter(Boolean).length;
-    const qTag = (it.multiQuality || linksCount > 1) ? ` • متعدد الجودات (${linksCount})` : (it.url1080 ? " • 1080" : "");
+    const linksCount = [it.url1080, it.url720, it.url480, it.url360].filter(Boolean).length;
+    const qTag = it.multiQuality ? ` • جودة متعدد (تلقائي ${linksCount})` : (linksCount > 0 ? ` • جودات عادية (${linksCount})` : "");
     d.innerHTML = `<div>
         <b>${esc(it.title)}</b>
         <div class="meta">${it.kind === "channel" ? "قناة" : "مصارعة"}${liveTag}${imgTag}${qTag}</div>
@@ -760,20 +788,20 @@ async function publishGitHub() {
   pubBtn.disabled = true;
   setStatus("جاري النشر إلى GitHub...", "#eab308");
   const channels = st.items.filter(i => i.kind === "channel").map(i => {
-    const qCount = [i.url1080, i.url720, i.url480].filter(Boolean).length;
+    const q = buildGeneratedQualities(Boolean(i.multiQuality), i.url1080, i.url720, i.url480);
     return {
       id: i.id, title: i.title, category: "قنوات", channelCategory: i.channelCategory || "كرة القدم",
-      isLive: true, multiQuality: Boolean(i.multiQuality) || qCount > 1,
-      thumbnailUrl: i.thumbnailUrl || "", url1080: i.url1080 || "", url720: i.url720 || "", url480: i.url480 || ""
+      isLive: true, multiQuality: q.multiQuality,
+      thumbnailUrl: i.thumbnailUrl || "", url1080: q.url1080, url720: q.url720, url480: q.url480, url360: q.url360
     };
   });
   const wrestling = st.items.filter(i => i.kind === "wrestling").map(i => {
-    const qCount = [i.url1080, i.url720, i.url480].filter(Boolean).length;
+    const q = buildGeneratedQualities(Boolean(i.multiQuality), i.url1080, i.url720, i.url480);
     return {
       id: i.id, title: i.title, category: "مصارعة", org: i.org || "WWE", showType: i.showType || "",
-      ppvName: i.ppvName || "", isLive: Boolean(i.isLive), multiQuality: Boolean(i.multiQuality) || qCount > 1,
+      ppvName: i.ppvName || "", isLive: Boolean(i.isLive), multiQuality: q.multiQuality,
       channelCategory: i.org || "WWE", thumbnailUrl: i.thumbnailUrl || "",
-      url1080: i.url1080 || "", url720: i.url720 || "", url480: i.url480 || ""
+      url1080: q.url1080, url720: q.url720, url480: q.url480, url360: q.url360
     };
   });
   try {
