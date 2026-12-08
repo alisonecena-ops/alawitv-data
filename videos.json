@@ -9,7 +9,8 @@
     "thumbnailUrl": "",
     "url1080": "",
     "url720": "http://main.light-ott.net:80/play/live.php?mac=00:1A:79:00:46:AF&stream=798828&extension=ts",
-    "url480": ""
+    "url480": "",
+    "url360": ""
   },
   {
     "id": "bein_2_s1_798829",
@@ -21,7 +22,8 @@
     "thumbnailUrl": "",
     "url1080": "",
     "url720": "http://main.light-ott.net:80/play/live.php?mac=00:1A:79:00:46:AF&stream=798829&extension=ts",
-    "url480": ""
+    "url480": "",
+    "url360": ""
   },
   {
     "id": "bein_3_s1_798830",
@@ -33,7 +35,8 @@
     "thumbnailUrl": "",
     "url1080": "",
     "url720": "http://main.light-ott.net:80/play/live.php?mac=00:1A:79:00:46:AF&stream=798830&extension=ts",
-    "url480": ""
+    "url480": "",
+    "url360": ""
   },
   {
     "id": "bein_4_s1_798831",
@@ -45,7 +48,8 @@
     "thumbnailUrl": "",
     "url1080": "",
     "url720": "http://main.light-ott.net:80/play/live.php?mac=00:1A:79:00:46:AF&stream=798831&extension=ts",
-    "url480": ""
+    "url480": "",
+    "url360": ""
   },
   {
     "id": "bein_5_s1_798833",
@@ -57,7 +61,8 @@
     "thumbnailUrl": "",
     "url1080": "",
     "url720": "http://main.light-ott.net:80/play/live.php?mac=00:1A:79:00:46:AF&stream=798833&extension=ts",
-    "url480": ""
+    "url480": "",
+    "url360": ""
   },
   {
     "id": "bein_6_s1_798834",
@@ -69,7 +74,8 @@
     "thumbnailUrl": "",
     "url1080": "",
     "url720": "http://main.light-ott.net:80/play/live.php?mac=00:1A:79:00:46:AF&stream=798834&extension=ts",
-    "url480": ""
+    "url480": "",
+    "url360": ""
   },
   {
     "id": "bein_7_s1_798835",
@@ -81,6 +87,7 @@
     "thumbnailUrl": "",
     "url1080": "",
     "url720": "http://main.light-ott.net:80/play/live.php?mac=00:1A:79:00:46:AF&stream=798835&extension=ts",
-    "url480": ""
+    "url480": "",
+    "url360": ""
   }
 ]
