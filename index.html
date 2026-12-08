@@ -16,7 +16,7 @@
     .box.gold { border-color:var(--gold); }
     h1 { margin:0 0 10px; font-size:19px; }
     .lbl { font-size:13px; font-weight:700; color:var(--gold); margin:8px 0 6px; display:block; }
-    .row { display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+    .row { display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap; align-items:center; }
     .row > * { flex:1; min-width:85px; }
     input { width:100%; background:var(--card); color:#fff; border:1px solid rgba(255,255,255,.14); border-radius:10px; padding:10px 12px; font-size:14px; outline:none; }
     input:focus { border-color:var(--gold); }
@@ -26,6 +26,7 @@
     .b-red { background:var(--red); border:none; }
     .b-blue { background:var(--blue); border:none; }
     .b-gold { background:var(--gold); color:#000; border:none; }
+    .b-paste { flex:0 0 72px !important; min-width:72px !important; background:#262b3d; color:var(--gold); border:1px solid rgba(234,179,8,.35); padding:10px 8px; font-size:13px; }
     .act-red { background:var(--red) !important; border-color:var(--red) !important; }
     .act-blue { background:var(--blue) !important; border-color:var(--blue) !important; }
     .act-gold { background:var(--gold) !important; color:#000 !important; border-color:var(--gold) !important; }
@@ -35,13 +36,18 @@
     .badge.no { background:rgba(229,9,20,.15); color:#fca5a5; border:1px solid rgba(229,9,20,.45); }
     .preview { max-height:95px; border-radius:10px; display:none; margin-bottom:8px; border:1px solid var(--gold); }
     .status { margin-top:8px; padding:9px; border-radius:10px; background:var(--card); text-align:center; font-weight:700; font-size:13px; color:var(--gold); display:none; }
-    .card { background:var(--card); border:1px solid rgba(255,255,255,.1); border-radius:11px; padding:10px 12px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; }
-    .card.sel { border:2px solid var(--gold); }
+    .card { background:var(--card); border:1px solid rgba(255,255,255,.1); border-radius:11px; padding:10px 12px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; transition:border-color .15s; }
+    .card:hover { border-color:rgba(234,179,8,.5); }
+    .card.sel { border:2px solid var(--gold); background:#23283a; }
     .meta { color:var(--muted); font-size:12px; margin-top:3px; }
+    .edit-drawer { margin-top:14px; padding:14px; border-radius:12px; background:#10131c; border:2px solid var(--gold); display:none; }
+    .edit-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,.1); }
+    .edit-head b { color:var(--gold); font-size:15px; }
   </style>
 </head>
 <body>
 <div class="wrap">
+  <!-- الشريط العلوي -->
   <div class="box gold">
     <h1>لوحة تحكم alawiTV</h1>
     <div class="row" style="margin:0;">
@@ -51,6 +57,7 @@
     <div id="pubStatus" class="status"></div>
   </div>
 
+  <!-- إعدادات GitHub -->
   <div class="box">
     <span class="lbl" style="margin-top:0;">إعدادات GitHub:</span>
     <div class="row">
@@ -65,8 +72,10 @@
     <input id="updUrl" placeholder="رابط تحديث التطبيق في المتصفح" />
   </div>
 
+  <!-- إضافة عنصر جديد -->
   <div class="box">
-    <span class="lbl" style="margin-top:0;">1. اختر القسم:</span>
+    <span class="lbl" style="margin-top:0; font-size:15px;">إضافة عنصر جديد:</span>
+    <span class="lbl">1. اختر القسم:</span>
     <div class="row">
       <button id="btnKindW" onclick="setKind('wrestling')">مصارعة</button>
       <button id="btnKindC" onclick="setKind('channel')">قنوات</button>
@@ -125,47 +134,153 @@
     <img id="imgPreview" class="preview" alt="preview" />
     <div class="row">
       <input id="thumbUrl" placeholder="رابط الصورة (https://...)" oninput="onThumbUrlChange()" />
-      <button type="button" class="b-gold" style="flex:0 0 145px;" onclick="document.getElementById('studioFile').click()">من الاستوديو</button>
-      <input id="studioFile" type="file" accept="image/*" style="display:none;" onchange="pickStudioImage(event)" />
+      <button type="button" class="b-paste" onclick="pasteTo('thumbUrl', onThumbUrlChange)">لصق</button>
+      <button type="button" class="b-gold" style="flex:0 0 125px;" onclick="document.getElementById('studioFile').click()">من الاستوديو</button>
+      <input id="studioFile" type="file" accept="image/*" style="display:none;" onchange="pickStudioImage(event, 'add')" />
     </div>
     <button id="clearImgBtn" type="button" style="display:none; margin-bottom:8px; padding:6px 10px; font-size:12px;" onclick="clearImage()">إزالة الصورة</button>
 
     <!-- الروابط -->
     <span class="lbl">روابط التشغيل (اترك الفارغ إذا غير متوفر):</span>
-    <div class="row"><input id="u1080" placeholder="رابط 1080p" /></div>
-    <div class="row"><input id="u720" placeholder="رابط 720p (أو الرابط الرئيسي)" /></div>
-    <div class="row"><input id="u480" placeholder="رابط 480p" /></div>
+    <div class="row">
+      <input id="u1080" placeholder="رابط 1080p" />
+      <button type="button" class="b-paste" onclick="pasteTo('u1080')">لصق</button>
+    </div>
+    <div class="row">
+      <input id="u720" placeholder="رابط 720p (أو الرابط الرئيسي)" />
+      <button type="button" class="b-paste" onclick="pasteTo('u720')">لصق</button>
+    </div>
+    <div class="row">
+      <input id="u480" placeholder="رابط 480p" />
+      <button type="button" class="b-paste" onclick="pasteTo('u480')">لصق</button>
+    </div>
 
     <button class="b-blue" style="width:100%; margin-top:4px;" onclick="addItem()">إضافة للقائمة</button>
   </div>
 
+  <!-- قائمة العناصر + صندوق التعديل السفلي -->
   <div class="box">
-    <span class="lbl" style="margin-top:0;">العناصر الحالية (<span id="countTxt">0</span>):</span>
+    <span class="lbl" style="margin-top:0; font-size:15px;">العناصر الحالية (<span id="countTxt">0</span>) — اضغط على أي عنصر لتعديله بالأسفل:</span>
     <div id="listBox"></div>
-    <div class="row" style="margin:8px 0 0;">
-      <button class="b-gold" onclick="enableEdit()">تعديل المحدد</button>
-      <button class="b-green" onclick="saveEdit()">حفظ التعديل</button>
+
+    <!-- صندوق التعديل المباشر بالأسفل -->
+    <div id="editDrawer" class="edit-drawer">
+      <div class="edit-head">
+        <b id="editHeaderTitle">تعديل العنصر</b>
+        <button type="button" style="padding:5px 10px; font-size:12px;" onclick="closeEdit()">إغلاق ✕</button>
+      </div>
+
+      <span class="lbl">القسم:</span>
+      <div class="row">
+        <button id="edBtnKindW" onclick="setEdKind('wrestling')">مصارعة</button>
+        <button id="edBtnKindC" onclick="setEdKind('channel')">قنوات</button>
+      </div>
+
+      <!-- خيارات القنوات في التعديل -->
+      <div id="edChannelSec" style="display:none;">
+        <span class="lbl">تصنيف القناة:</span>
+        <div class="row">
+          <button id="edCatFoot" onclick="setEdChCat('كرة القدم')">كرة القدم</button>
+          <button id="edCatNews" onclick="setEdChCat('اخبار')">اخبار</button>
+          <button id="edCatEnt" onclick="setEdChCat('ترفيهي')">ترفيهي</button>
+        </div>
+        <span class="lbl">اسم القناة:</span>
+        <input id="edChTitle" placeholder="اسم القناة" />
+      </div>
+
+      <!-- خيارات المصارعة في التعديل -->
+      <div id="edWrestlingSec">
+        <span class="lbl">الاتحاد:</span>
+        <div class="row">
+          <button id="edOrgWWE" onclick="setEdOrg('WWE')">WWE</button>
+          <button id="edOrgAEW" onclick="setEdOrg('AEW')">AEW</button>
+          <button id="edOrgUFC" onclick="setEdOrg('UFC')">UFC</button>
+        </div>
+
+        <div id="edSubShowBox">
+          <span class="lbl">العرض:</span>
+          <div id="edWweShows" class="row">
+            <button id="edShRAW" onclick="setEdShow('RAW')">RAW</button>
+            <button id="edShSD" onclick="setEdShow('SMACKDOWN')">SMACKDOWN</button>
+            <button id="edShNXT" onclick="setEdShow('NXT')">NXT</button>
+            <button id="edShWWEPPV" onclick="setEdShow('PPV')">PPV</button>
+          </div>
+          <div id="edAewShows" class="row" style="display:none;">
+            <button id="edShDYN" onclick="setEdShow('Dynamite')">دايناميت</button>
+            <button id="edShCOL" onclick="setEdShow('Collision')">كوليجن</button>
+            <button id="edShAEWPPV" onclick="setEdShow('PPV')">PPV</button>
+          </div>
+        </div>
+
+        <div id="edPpvNameBox" style="display:none; margin-top:8px;">
+          <span class="lbl">اسم عرض الـ PPV (أو الحدث):</span>
+          <input id="edPpvNameInput" placeholder="اسم الحدث" />
+        </div>
+
+        <span class="lbl">حالة العرض:</span>
+        <div class="row">
+          <button id="edModeRec" onclick="setEdLive(false)">عادي (مسجل)</button>
+          <button id="edModeLive" onclick="setEdLive(true)">LIVE (بث مباشر)</button>
+        </div>
+      </div>
+
+      <!-- تعديل الصورة -->
+      <span class="lbl">تعديل الصورة:</span>
+      <div id="edImgStatusBadge" class="badge no">الصورة: غير متاحة</div>
+      <img id="edImgPreview" class="preview" alt="preview" />
+      <div class="row">
+        <input id="edThumbUrl" placeholder="رابط الصورة (https://...)" oninput="onEdThumbUrlChange()" />
+        <button type="button" class="b-paste" onclick="pasteTo('edThumbUrl', onEdThumbUrlChange)">لصق</button>
+        <button type="button" class="b-gold" style="flex:0 0 125px;" onclick="document.getElementById('edStudioFile').click()">من الاستوديو</button>
+        <input id="edStudioFile" type="file" accept="image/*" style="display:none;" onchange="pickStudioImage(event, 'edit')" />
+      </div>
+      <button id="edClearImgBtn" type="button" style="display:none; margin-bottom:8px; padding:6px 10px; font-size:12px;" onclick="clearEdImage()">إزالة الصورة</button>
+
+      <!-- تعديل الروابط -->
+      <span class="lbl">تعديل روابط التشغيل:</span>
+      <div class="row">
+        <input id="edU1080" placeholder="رابط 1080p" />
+        <button type="button" class="b-paste" onclick="pasteTo('edU1080')">لصق</button>
+      </div>
+      <div class="row">
+        <input id="edU720" placeholder="رابط 720p (أو الرابط الرئيسي)" />
+        <button type="button" class="b-paste" onclick="pasteTo('edU720')">لصق</button>
+      </div>
+      <div class="row">
+        <input id="edU480" placeholder="رابط 480p" />
+        <button type="button" class="b-paste" onclick="pasteTo('edU480')">لصق</button>
+      </div>
+
+      <div class="row" style="margin-top:10px; margin-bottom:0;">
+        <button type="button" class="b-green" onclick="saveEdit()">حفظ التعديلات على العنصر</button>
+        <button type="button" class="b-red" style="flex:0 0 110px;" onclick="deleteCurrentEdit()">حذف العنصر</button>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-const KEY = "alawi_tv_admin_v4";
+const KEY = "alawi_tv_admin_v5";
 let st = {
   owner: "alisonecena-ops", repo: "alawitv-data", branch: "main", token: "",
   updateUrl: "https://alisonecena-ops.github.io/alaiwTVAPK/",
   kind: "wrestling", chCat: "كرة القدم", org: "WWE", show: "RAW", isLive: false,
-  thumbData: "", editIdx: null, editUnlocked: false, items: []
+  thumbData: "", items: []
+};
+
+let ed = {
+  idx: null, kind: "wrestling", chCat: "كرة القدم", org: "WWE", show: "RAW", isLive: false, thumbData: ""
 };
 
 function init() {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (saved) st = { ...st, ...saved, editIdx: null, editUnlocked: false };
+    const saved = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("alawi_tv_admin_v4") || "null");
+    if (saved) st = { ...st, ...saved };
   } catch (_) {}
   ghOwner.value = st.owner; ghRepo.value = st.repo; ghBranch.value = st.branch;
   ghToken.value = st.token; updUrl.value = st.updateUrl;
-  refreshUI(); renderList();
+  refreshAddUI();
+  renderList();
 }
 
 function saveLocal() {
@@ -175,17 +290,33 @@ function saveLocal() {
   localStorage.setItem(KEY, JSON.stringify(st));
 }
 
-function setKind(k) { st.kind = k; refreshUI(); }
-function setChCat(c) { st.chCat = c; refreshUI(); }
+async function pasteTo(inputId, cb) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  try {
+    const txt = await navigator.clipboard.readText();
+    if (txt) {
+      el.value = txt.trim();
+      if (cb) cb();
+    }
+  } catch (_) {
+    el.focus();
+    alert("اضغط مطولاً داخل الحقل واختر لصق");
+  }
+}
+
+/* --- قسم الإضافة العلوي --- */
+function setKind(k) { st.kind = k; refreshAddUI(); }
+function setChCat(c) { st.chCat = c; refreshAddUI(); }
 function setOrg(o) {
   st.org = o;
   st.show = o === "WWE" ? "RAW" : (o === "AEW" ? "Dynamite" : "PPV");
-  refreshUI();
+  refreshAddUI();
 }
-function setShow(s) { st.show = s; refreshUI(); }
-function setLive(v) { st.isLive = v; refreshUI(); }
+function setShow(s) { st.show = s; refreshAddUI(); }
+function setLive(v) { st.isLive = v; refreshAddUI(); }
 
-function refreshUI() {
+function refreshAddUI() {
   const isCh = st.kind === "channel";
   btnKindW.className = !isCh ? "act-red" : "";
   btnKindC.className = isCh ? "act-blue" : "";
@@ -217,10 +348,6 @@ function refreshUI() {
   modeLive.className = st.isLive ? "act-red" : "";
 
   updateImageBadge();
-  const editable = st.editUnlocked || st.editIdx === null;
-  [chTitle, ppvNameInput, thumbUrl, u1080, u720, u480].forEach(el => {
-    el.disabled = !editable; el.style.opacity = editable ? "1" : "0.65";
-  });
 }
 
 function updateImageBadge() {
@@ -245,7 +372,7 @@ function clearImage() {
   updateImageBadge();
 }
 
-function pickStudioImage(ev) {
+function pickStudioImage(ev, target) {
   const file = ev.target.files && ev.target.files[0];
   if (!file) return;
   const reader = new FileReader();
@@ -258,30 +385,43 @@ function pickStudioImage(ev) {
       canvas.width = Math.round(img.width * scale);
       canvas.height = Math.round(img.height * scale);
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      st.thumbData = canvas.toDataURL("image/jpeg", 0.78);
-      thumbUrl.value = "";
-      updateImageBadge();
+      const data = canvas.toDataURL("image/jpeg", 0.78);
+      if (target === "edit") {
+        ed.thumbData = data;
+        edThumbUrl.value = "";
+        updateEdImageBadge();
+      } else {
+        st.thumbData = data;
+        thumbUrl.value = "";
+        updateImageBadge();
+      }
     };
     img.src = reader.result;
   };
   reader.readAsDataURL(file);
 }
 
-function buildTitle() {
-  if (st.kind === "channel") return chTitle.value.trim();
-  const ppv = ppvNameInput.value.trim();
-  if (st.org === "UFC") return ppv ? `UFC — ${ppv}` : "UFC";
-  if (st.show === "PPV") return ppv ? `${st.org} PPV — ${ppv}` : `${st.org} PPV`;
-  const arShow = st.show === "Dynamite" ? "دايناميت" : (st.show === "Collision" ? "كوليجن" : st.show);
-  return `${st.org} ${arShow}`;
+function buildTitleFrom(data, chInput, ppvInput) {
+  if (data.kind === "channel") return chInput.trim();
+  const ppv = ppvInput.trim();
+  if (data.org === "UFC") return ppv ? `UFC — ${ppv}` : "UFC";
+  if (data.show === "PPV") return ppv ? `${data.org} PPV — ${ppv}` : `${data.org} PPV`;
+  const arShow = data.show === "Dynamite" ? "دايناميت" : (data.show === "Collision" ? "كوليجن" : data.show);
+  return `${data.org} ${arShow}`;
 }
 
-function readEntry(oldId) {
-  const title = buildTitle();
-  if (!title) return null;
-  const img = (st.thumbData || thumbUrl.value.trim());
-  return {
-    id: oldId || ("item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+function clearAddForm() {
+  st.thumbData = "";
+  chTitle.value = ""; ppvNameInput.value = ""; thumbUrl.value = "";
+  u1080.value = ""; u720.value = ""; u480.value = "";
+  refreshAddUI();
+}
+
+function addItem() {
+  const title = buildTitleFrom(st, chTitle.value, ppvNameInput.value);
+  if (!title) return alert("أدخل اسم القناة أو اسم العرض أولاً");
+  const item = {
+    id: "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
     kind: st.kind,
     title,
     org: st.kind === "wrestling" ? st.org : "",
@@ -289,68 +429,165 @@ function readEntry(oldId) {
     ppvName: st.kind === "wrestling" ? ppvNameInput.value.trim() : "",
     isLive: st.kind === "channel" ? true : Boolean(st.isLive),
     channelCategory: st.kind === "channel" ? st.chCat : st.org,
-    thumbnailUrl: img,
+    thumbnailUrl: st.thumbData || thumbUrl.value.trim(),
     url1080: u1080.value.trim(),
     url720: u720.value.trim(),
     url480: u480.value.trim()
   };
-}
-
-function clearForm() {
-  st.editIdx = null; st.editUnlocked = false; st.thumbData = "";
-  chTitle.value = ""; ppvNameInput.value = ""; thumbUrl.value = "";
-  u1080.value = ""; u720.value = ""; u480.value = "";
-  refreshUI(); renderList();
-}
-
-function addItem() {
-  if (st.editIdx !== null) clearForm();
-  const item = readEntry(null);
-  if (!item) return alert("أدخل اسم القناة أو اسم العرض أولاً");
   st.items.unshift(item);
-  clearForm(); saveLocal();
+  clearAddForm();
+  saveLocal();
+  renderList();
   setStatus("تمت الإضافة — اضغط (نشر إلى التطبيق) لرفعه", "#eab308");
 }
 
-function selectItem(idx) {
-  const it = st.items[idx]; if (!it) return;
-  st.editIdx = idx; st.editUnlocked = false;
-  st.kind = it.kind === "channel" ? "channel" : "wrestling";
-  st.chCat = it.channelCategory || "كرة القدم";
-  st.org = it.org || "WWE";
-  st.show = it.showType || "RAW";
-  st.isLive = Boolean(it.isLive);
-  chTitle.value = it.kind === "channel" ? it.title : "";
-  ppvNameInput.value = it.ppvName || "";
+/* --- قسم التعديل السفلي --- */
+function openEdit(idx) {
+  const it = st.items[idx];
+  if (!it) return;
+  ed.idx = idx;
+  ed.kind = it.kind === "channel" ? "channel" : "wrestling";
+  ed.chCat = it.channelCategory || "كرة القدم";
+  ed.org = it.org || "WWE";
+  ed.show = it.showType || "RAW";
+  ed.isLive = Boolean(it.isLive);
+
+  editHeaderTitle.textContent = "تعديل: " + it.title;
+  edChTitle.value = it.kind === "channel" ? it.title : "";
+  edPpvNameInput.value = it.ppvName || "";
+
   if ((it.thumbnailUrl || "").startsWith("data:image/")) {
-    st.thumbData = it.thumbnailUrl; thumbUrl.value = "";
+    ed.thumbData = it.thumbnailUrl;
+    edThumbUrl.value = "";
   } else {
-    st.thumbData = ""; thumbUrl.value = it.thumbnailUrl || "";
+    ed.thumbData = "";
+    edThumbUrl.value = it.thumbnailUrl || "";
   }
-  u1080.value = it.url1080 || ""; u720.value = it.url720 || ""; u480.value = it.url480 || "";
-  refreshUI(); renderList();
+
+  edU1080.value = it.url1080 || "";
+  edU720.value = it.url720 || "";
+  edU480.value = it.url480 || "";
+
+  editDrawer.style.display = "block";
+  refreshEditUI();
+  renderList();
+  editDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-function enableEdit() {
-  if (st.editIdx === null && st.items.length) selectItem(0);
-  st.editUnlocked = true; refreshUI();
+function closeEdit() {
+  ed.idx = null;
+  editDrawer.style.display = "none";
+  renderList();
+}
+
+function setEdKind(k) { ed.kind = k; refreshEditUI(); }
+function setEdChCat(c) { ed.chCat = c; refreshEditUI(); }
+function setEdOrg(o) {
+  ed.org = o;
+  ed.show = o === "WWE" ? "RAW" : (o === "AEW" ? "Dynamite" : "PPV");
+  refreshEditUI();
+}
+function setEdShow(s) { ed.show = s; refreshEditUI(); }
+function setEdLive(v) { ed.isLive = v; refreshEditUI(); }
+
+function refreshEditUI() {
+  const isCh = ed.kind === "channel";
+  edBtnKindW.className = !isCh ? "act-red" : "";
+  edBtnKindC.className = isCh ? "act-blue" : "";
+  edChannelSec.style.display = isCh ? "block" : "none";
+  edWrestlingSec.style.display = isCh ? "none" : "block";
+
+  edCatFoot.className = ed.chCat === "كرة القدم" ? "act-gold" : "";
+  edCatNews.className = ed.chCat === "اخبار" ? "act-gold" : "";
+  edCatEnt.className = ed.chCat === "ترفيهي" ? "act-gold" : "";
+
+  edOrgWWE.className = ed.org === "WWE" ? "act-red" : "";
+  edOrgAEW.className = ed.org === "AEW" ? "act-gold" : "";
+  edOrgUFC.className = ed.org === "UFC" ? "act-blue" : "";
+
+  edSubShowBox.style.display = ed.org === "UFC" ? "none" : "block";
+  edWweShows.style.display = ed.org === "WWE" ? "flex" : "none";
+  edAewShows.style.display = ed.org === "AEW" ? "flex" : "none";
+
+  edShRAW.className = ed.show === "RAW" ? "act-gold" : "";
+  edShSD.className = ed.show === "SMACKDOWN" ? "act-gold" : "";
+  edShNXT.className = ed.show === "NXT" ? "act-gold" : "";
+  edShWWEPPV.className = ed.show === "PPV" ? "act-gold" : "";
+  edShDYN.className = ed.show === "Dynamite" ? "act-gold" : "";
+  edShCOL.className = ed.show === "Collision" ? "act-gold" : "";
+  edShAEWPPV.className = ed.show === "PPV" ? "act-gold" : "";
+
+  edPpvNameBox.style.display = (!isCh && (ed.show === "PPV" || ed.org === "UFC")) ? "block" : "none";
+  edModeRec.className = !ed.isLive ? "act-green" : "";
+  edModeLive.className = ed.isLive ? "act-red" : "";
+
+  updateEdImageBadge();
+}
+
+function updateEdImageBadge() {
+  const src = ed.thumbData || edThumbUrl.value.trim();
+  const has = src.startsWith("http") || src.startsWith("data:image/");
+  edImgStatusBadge.textContent = has ? "الصورة: متاحة وجاهزة ✓" : "الصورة: غير متاحة";
+  edImgStatusBadge.className = "badge " + (has ? "ok" : "no");
+  edImgPreview.style.display = has ? "block" : "none";
+  edClearImgBtn.style.display = has ? "inline-block" : "none";
+  if (has) edImgPreview.src = src;
+}
+
+function onEdThumbUrlChange() {
+  ed.thumbData = "";
+  updateEdImageBadge();
+}
+
+function clearEdImage() {
+  ed.thumbData = "";
+  edThumbUrl.value = "";
+  edStudioFile.value = "";
+  updateEdImageBadge();
 }
 
 function saveEdit() {
-  const idx = st.editIdx;
-  const oldId = (idx !== null && st.items[idx]) ? st.items[idx].id : null;
-  const upd = readEntry(oldId);
-  if (!upd) return alert("أدخل الاسم أولاً");
-  if (idx !== null && st.items[idx]) st.items[idx] = upd; else st.items.unshift(upd);
-  clearForm(); saveLocal();
-  setStatus("تم حفظ التعديل — اضغط (نشر إلى التطبيق)", "#eab308");
+  if (ed.idx === null || !st.items[ed.idx]) return;
+  const title = buildTitleFrom(ed, edChTitle.value, edPpvNameInput.value);
+  if (!title) return alert("أدخل اسم القناة أو اسم العرض أولاً");
+
+  const old = st.items[ed.idx];
+  st.items[ed.idx] = {
+    id: old.id,
+    kind: ed.kind,
+    title,
+    org: ed.kind === "wrestling" ? ed.org : "",
+    showType: ed.kind === "wrestling" ? ed.show : "",
+    ppvName: ed.kind === "wrestling" ? edPpvNameInput.value.trim() : "",
+    isLive: ed.kind === "channel" ? true : Boolean(ed.isLive),
+    channelCategory: ed.kind === "channel" ? ed.chCat : ed.org,
+    thumbnailUrl: ed.thumbData || edThumbUrl.value.trim(),
+    url1080: edU1080.value.trim(),
+    url720: edU720.value.trim(),
+    url480: edU480.value.trim()
+  };
+
+  saveLocal();
+  closeEdit();
+  setStatus("تم حفظ التعديلات — اضغط (نشر إلى التطبيق) لتحديث التطبيق", "#22c55e");
+}
+
+function deleteCurrentEdit() {
+  if (ed.idx === null) return;
+  const idx = ed.idx;
+  st.items.splice(idx, 1);
+  saveLocal();
+  closeEdit();
+  setStatus("تم حذف العنصر — اضغط (نشر إلى التطبيق)", "#eab308");
 }
 
 function delItem(e, idx) {
   e.stopPropagation();
   st.items.splice(idx, 1);
-  if (st.editIdx === idx) clearForm();
-  saveLocal(); renderList();
+  if (ed.idx === idx) closeEdit();
+  else if (ed.idx !== null && ed.idx > idx) ed.idx--;
+  saveLocal();
+  renderList();
   setStatus("تم الحذف — اضغط (نشر إلى التطبيق)", "#eab308");
 }
 
@@ -359,12 +596,19 @@ function renderList() {
   listBox.innerHTML = st.items.length ? "" : '<div class="meta">القائمة فارغة</div>';
   st.items.forEach((it, idx) => {
     const d = document.createElement("div");
-    d.className = "card" + (st.editIdx === idx ? " sel" : "");
-    d.onclick = () => selectItem(idx);
+    d.className = "card" + (ed.idx === idx ? " sel" : "");
+    d.onclick = () => openEdit(idx);
     const liveTag = it.kind === "wrestling" ? (it.isLive ? " • LIVE مباشر" : " • مسجل") : ` • ${it.channelCategory}`;
     const imgTag = (it.thumbnailUrl || "").length > 5 ? " • صورة ✓" : "";
-    d.innerHTML = `<div><b>${esc(it.title)}</b><div class="meta">${it.kind === "channel" ? "قناة" : "مصارعة"}${liveTag}${imgTag}</div></div>
-      <button class="b-red" style="padding:6px 10px;font-size:12px;" onclick="delItem(event,${idx})">حذف</button>`;
+    const linksCount = [it.url1080, it.url720, it.url480].filter(Boolean).length;
+    d.innerHTML = `<div>
+        <b>${esc(it.title)}</b>
+        <div class="meta">${it.kind === "channel" ? "قناة" : "مصارعة"}${liveTag}${imgTag} • روابط: ${linksCount}</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="b-gold" style="padding:6px 10px;font-size:12px;" onclick="event.stopPropagation();openEdit(${idx})">تعديل</button>
+        <button class="b-red" style="padding:6px 10px;font-size:12px;" onclick="delItem(event,${idx})">حذف</button>
+      </div>`;
     listBox.appendChild(d);
   });
 }
@@ -406,7 +650,10 @@ async function loadGitHub() {
       const u = JSON.parse(fromB64(uf.content));
       if (u?.url) { st.updateUrl = u.url; updUrl.value = u.url; }
     }
-    st.items = out; saveLocal(); renderList();
+    st.items = out;
+    closeEdit();
+    saveLocal();
+    renderList();
     setStatus(`تم جلب ${out.length} عنصر`, "#22c55e");
   } catch (e) { setStatus("فشل الجلب: " + e.message, "#e50914"); }
 }
@@ -436,7 +683,11 @@ async function publishGitHub() {
 
 async function wipeAll() {
   if (!confirm("حذف كل البيانات نهائياً؟")) return;
-  st.items = []; clearForm(); saveLocal(); await publishGitHub();
+  st.items = [];
+  clearAddForm();
+  closeEdit();
+  saveLocal();
+  await publishGitHub();
 }
 
 init();
