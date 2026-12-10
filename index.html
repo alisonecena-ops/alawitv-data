@@ -3,231 +3,406 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>alawiTV — لوحة التحكم</title>
+  <title>لوحة تحكم alawiTV</title>
   <style>
-    :root {
-      --bg: #0b0d14; --surface: #141721; --card: #1c202e;
-      --red: #e50914; --gold: #eab308; --green: #22c55e; --blue: #2563eb;
-      --text: #ffffff; --muted: #a8aebf; --border: rgba(255,255,255,0.12);
-    }
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-    .container { max-width: 980px; margin: 0 auto; }
-    .header {
-      background: var(--surface); border: 1px solid var(--gold); border-radius: 14px;
-      padding: 12px 16px; margin-bottom: 12px; display: flex; flex-wrap: wrap;
-      gap: 8px; align-items: center; justify-content: space-between;
+    body { margin: 0; background: #0b0d14; color: #fff; padding: 14px; }
+    .box { max-width: 960px; margin: 0 auto; }
+    .card {
+      background: #141721; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px; padding: 14px; margin-bottom: 12px;
     }
-    .title { margin: 0; font-size: 19px; color: var(--gold); }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .tab-btn {
-      background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: bold;
+    .gold-border { border-color: #eab308; }
+    h2, h3, h4 { margin: 0 0 10px; color: #eab308; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 12px; color: #b5bccd; margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 9px 10px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.16); background: #1d2232; color: #fff;
     }
-    .tab-btn.active { background: var(--red); border-color: var(--gold); }
-    .panel {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button {
+      border: 0; border-radius: 8px; padding: 9px 14px;
+      font-weight: bold; cursor: pointer; font-size: 13px;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%; background: var(--card); color: var(--text);
-      border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 13px;
+    .b-gold { background: #eab308; color: #000; }
+    .b-blue { background: #2563eb; color: #fff; }
+    .b-green { background: #22c55e; color: #000; }
+    .b-red { background: #e50914; color: #fff; }
+    .b-gray { background: #282e42; color: #fff; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab.active { outline: 2px solid #eab308; }
+    .item {
+      background: #1d2232; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 11px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
-    textarea { min-height: 150px; direction: ltr; text-align: left; font-family: monospace; }
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    button { border: none; border-radius: 9px; padding: 8px 13px; font-weight: bold; cursor: pointer; font-size: 13px; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-gold { background: var(--gold); color: #000; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    .btn-green { background: var(--green); color: #000; }
-    .btn-gray { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-    .item-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 11px; margin-bottom: 8px; display: flex; gap: 10px;
-      align-items: center; justify-content: space-between; flex-wrap: wrap;
-    }
-    .item-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .badge {
-      display: inline-block; background: rgba(234,179,8,0.16); color: var(--gold);
-      border-radius: 6px; padding: 2px 7px; font-size: 11px; margin-left: 4px;
-    }
-    .status-msg { font-size: 12px; color: var(--gold); margin-top: 8px; min-height: 18px; }
+    .small { font-size: 12px; color: #b5bccd; margin-top: 3px; }
+    #log { font-size: 12px; color: #eab308; margin-top: 10px; white-space: pre-line; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1 class="title">لوحة تحكم alawiTV</h1>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn-gold" onclick="exportJson('series')">تحميل series.json</button>
-        <button class="btn-blue" onclick="exportJson('videos')">تحميل videos.json</button>
-        <button class="btn-green" onclick="copyJson()">نسخ JSON</button>
+<div class="box">
+
+  <!-- التوكن: استرجاع ونشر -->
+  <div class="card gold-border">
+    <h2>إعدادات GitHub (استرجاع ونشر)</h2>
+    <div class="grid">
+      <div>
+        <label>GitHub Token</label>
+        <input type="password" id="token" placeholder="الصق التوكن هنا" />
+      </div>
+      <div>
+        <label>المستودع (Owner/Repo)</label>
+        <input type="text" id="repo" value="alisonecena-ops/alawitv-data" />
+      </div>
+      <div>
+        <label>الفرع (Branch)</label>
+        <input type="text" id="branch" value="main" />
+      </div>
+    </div>
+    <div class="btns">
+      <button class="b-blue" onclick="pullAll()">استرجاع كل شيء</button>
+      <button class="b-green" onclick="publishAll()">نشر على GitHub</button>
+      <button class="b-gray" onclick="saveSettingsOnly()">حفظ التوكن فقط</button>
+    </div>
+    <div id="log"></div>
+  </div>
+
+  <!-- التبويبات -->
+  <div class="tabs">
+    <button id="t-wrestling" class="tab b-red active" onclick="setKind('wrestling')">مصارعة (series.json)</button>
+    <button id="t-channel" class="tab b-blue" onclick="setKind('channel')">قنوات (videos.json)</button>
+  </div>
+
+  <!-- نموذج الإضافة والتعديل -->
+  <div class="card">
+    <h3 id="formTitle">إضافة / تعديل عنصر</h3>
+    <input type="hidden" id="editIdx" value="-1" />
+    <div class="grid">
+      <div><label>العنوان</label><input type="text" id="title" placeholder="WWE Raw" /></div>
+      <div><label>الاتحاد / القسم</label><input type="text" id="org" placeholder="WWE / AEW / UFC" /></div>
+      <div><label>تصنيف القناة</label><input type="text" id="cat" placeholder="رياضة / اخبار" /></div>
+      <div><label>رابط الصورة</label><input type="text" id="thumb" placeholder="https://..." /></div>
+      <div><label>المدة</label><input type="text" id="duration" placeholder="01:30:00" /></div>
+      <div>
+        <label>النوع</label>
+        <select id="isLive">
+          <option value="false">مسجل</option>
+          <option value="true">مباشر LIVE</option>
+        </select>
       </div>
     </div>
 
-    <div class="panel">
-      <h3 style="margin-top:0; color:var(--gold);">التوكن والمزامنة مع GitHub</h3>
-      <div class="grid">
-        <div>
-          <label>GitHub Token</label>
-          <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxx" />
-        </div>
-        <div>
-          <label>المستودع (Owner/Repo)</label>
-          <input type="text" id="gh-repo" value="alisonecena-ops/alawitv-data" />
-        </div>
-        <div>
-          <label>الفرع (Branch)</label>
-          <input type="text" id="gh-branch" value="main" />
-        </div>
-      </div>
-      <div class="row-actions">
-        <button class="btn-gold" onclick="saveAndPull()">حفظ واسترجاع من GitHub</button>
-        <button class="btn-green" onclick="pushToGitHub()">رفع التعديلات إلى GitHub</button>
-        <button class="btn-gray" onclick="clearGhToken()">مسح التوكن</button>
-      </div>
-      <div id="gh-status" class="status-msg"></div>
+    <h4>مشاهدة داخل التطبيق</h4>
+    <div class="grid">
+      <div><label>app1080</label><input type="text" id="app1080" /></div>
+      <div><label>app720</label><input type="text" id="app720" /></div>
+      <div><label>app480</label><input type="text" id="app480" /></div>
+      <div><label>app360</label><input type="text" id="app360" /></div>
     </div>
 
-    <div class="tabs">
-      <button id="tab-wrestling" class="tab-btn active" onclick="switchKind('wrestling')">مصارعة (series.json)</button>
-      <button id="tab-channel" class="tab-btn" onclick="switchKind('channel')">قنوات (videos.json)</button>
-      <button id="tab-raw" class="tab-btn" onclick="switchKind('raw')">JSON خام</button>
+    <h4>مشاهدة في المتصفح</h4>
+    <div class="grid">
+      <div><label>browser1080</label><input type="text" id="br1080" /></div>
+      <div><label>browser720</label><input type="text" id="br720" /></div>
+      <div><label>browser480</label><input type="text" id="br480" /></div>
+      <div><label>browser360</label><input type="text" id="br360" /></div>
     </div>
 
-    <div id="form-panel" class="panel">
-      <h3 id="form-heading" style="margin-top:0;">إضافة عنصر جديد</h3>
-      <input type="hidden" id="edit-index" value="-1" />
-      <div class="grid">
-        <div><label>العنوان</label><input type="text" id="f-title" placeholder="مثال: WWE Raw" /></div>
-        <div><label>الاتحاد</label><input type="text" id="f-org" placeholder="WWE / AEW / UFC" /></div>
-        <div><label>تصنيف القناة</label><input type="text" id="f-cat" placeholder="كرة القدم / اخبار / ترفيهي" /></div>
-        <div><label>رابط الصورة</label><input type="text" id="f-thumb" placeholder="https://..." /></div>
-        <div><label>المدة</label><input type="text" id="f-duration" placeholder="01:45:00" /></div>
-        <div>
-          <label>حالة البث</label>
-          <select id="f-live">
-            <option value="false">مسجل / VOD</option>
-            <option value="true">مباشر LIVE</option>
-          </select>
-        </div>
-      </div>
-
-      <h4 style="margin:12px 0 6px; color:var(--gold);">روابط المشاهدة في التطبيق (App)</h4>
-      <div class="grid">
-        <div><label>app1080</label><input type="text" id="f-app1080" /></div>
-        <div><label>app720</label><input type="text" id="f-app720" /></div>
-        <div><label>app480</label><input type="text" id="f-app480" /></div>
-        <div><label>app360</label><input type="text" id="f-app360" /></div>
-      </div>
-
-      <h4 style="margin:12px 0 6px; color:var(--gold);">روابط المشاهدة في المتصفح (Browser)</h4>
-      <div class="grid">
-        <div><label>browser1080</label><input type="text" id="f-br1080" /></div>
-        <div><label>browser720</label><input type="text" id="f-br720" /></div>
-        <div><label>browser480</label><input type="text" id="f-br480" /></div>
-        <div><label>browser360</label><input type="text" id="f-br360" /></div>
-      </div>
-
-      <h4 style="margin:12px 0 6px; color:var(--gold);">روابط التحميل (1DM / TDM)</h4>
-      <div class="grid">
-        <div><label>dl1080</label><input type="text" id="f-dl1080" /></div>
-        <div><label>dl720</label><input type="text" id="f-dl720" /></div>
-        <div><label>dl480</label><input type="text" id="f-dl480" /></div>
-        <div><label>dl360</label><input type="text" id="f-dl360" /></div>
-      </div>
-
-      <div class="row-actions">
-        <button class="btn-red" onclick="saveItem()">حفظ العنصر</button>
-        <button class="btn-gray" onclick="resetForm()">تفريغ الحقول</button>
-      </div>
+    <h4>روابط التحميل</h4>
+    <div class="grid">
+      <div><label>dl1080</label><input type="text" id="dl1080" /></div>
+      <div><label>dl720</label><input type="text" id="dl720" /></div>
+      <div><label>dl480</label><input type="text" id="dl480" /></div>
+      <div><label>dl360</label><input type="text" id="dl360" /></div>
     </div>
 
-    <div id="list-panel" class="panel">
-      <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:10px;">
-        <h3 id="list-heading" style="margin:0;">العناصر المحفوظة</h3>
-        <input type="text" id="search-box" placeholder="بحث..." oninput="renderList()" style="max-width:240px;" />
-      </div>
-      <div id="items-list"></div>
-    </div>
-
-    <div id="raw-panel" class="panel" style="display:none;">
-      <h3 style="margin-top:0;">تحرير JSON مباشرة</h3>
-      <select id="raw-target" onchange="loadRawArea()" style="max-width:260px; margin-bottom:10px;">
-        <option value="wrestling">مصارعة (series.json)</option>
-        <option value="channel">قنوات (videos.json)</option>
-      </select>
-      <textarea id="raw-textarea"></textarea>
-      <div class="row-actions">
-        <button class="btn-green" onclick="applyRawJson()">تطبيق JSON</button>
-      </div>
+    <div class="btns">
+      <button class="b-gold" onclick="saveItem()">حفظ في القائمة</button>
+      <button class="b-gray" onclick="clearForm()">تفريغ</button>
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'alawi_tv_dashboard_v2';
-    const GH_CFG_KEY = 'alawi_tv_gh_cfg_v2';
-    let currentKind = 'wrestling';
-    let data = { wrestling: [], channel: [] };
+  <!-- القائمة -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+      <h3 id="listTitle" style="margin:0;">العناصر</h3>
+      <input type="text" id="q" placeholder="بحث..." oninput="render()" style="max-width:240px;" />
+    </div>
+    <div id="list"></div>
+  </div>
 
-    function setGhStatus(msg) { document.getElementById('gh-status').textContent = msg; }
-    function val(id) { return document.getElementById(id).value.trim(); }
-    function setVal(id, v) { document.getElementById(id).value = v ?? ''; }
+</div>
 
-    function loadGhConfig() {
-      try {
-        const cfg = JSON.parse(localStorage.getItem(GH_CFG_KEY) || '{}');
-        if (cfg.token) setVal('gh-token', cfg.token);
-        if (cfg.repo) setVal('gh-repo', cfg.repo);
-        if (cfg.branch) setVal('gh-branch', cfg.branch);
-      } catch (_) {}
+<script>
+  const CFG_KEY = 'alawi_gh_simple_cfg';
+  const DATA_KEY = 'alawi_gh_simple_data';
+  let kind = 'wrestling';
+  let store = { wrestling: [], channel: [] };
+
+  const g = id => document.getElementById(id);
+  const v = id => g(id).value.trim();
+  const sv = (id, val) => { g(id).value = val ?? ''; };
+  const logMsg = m => { g('log').textContent = m; };
+
+  function getCfg() {
+    return {
+      token: v('token'),
+      repo: v('repo') || 'alisonecena-ops/alawitv-data',
+      branch: v('branch') || 'main'
+    };
+  }
+
+  function saveSettingsOnly() {
+    localStorage.setItem(CFG_KEY, JSON.stringify(getCfg()));
+    logMsg('تم حفظ إعدادات التوكن.');
+  }
+
+  function loadSettings() {
+    try {
+      const c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+      if (c.token) sv('token', c.token);
+      if (c.repo) sv('repo', c.repo);
+      if (c.branch) sv('branch', c.branch);
+    } catch (_) {}
+  }
+
+  function saveLocal() {
+    localStorage.setItem(DATA_KEY, JSON.stringify(store));
+  }
+
+  function loadLocal() {
+    try {
+      const d = JSON.parse(localStorage.getItem(DATA_KEY) || '{}');
+      store.wrestling = Array.isArray(d.wrestling) ? d.wrestling : [];
+      store.channel = Array.isArray(d.channel) ? d.channel : [];
+    } catch (_) {}
+  }
+
+  function b64Encode(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function b64Decode(b64) {
+    const bin = atob(b64.replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function extractArray(rawJson) {
+    if (Array.isArray(rawJson)) return rawJson;
+    if (rawJson && Array.isArray(rawJson.items)) return rawJson.items;
+    return [];
+  }
+
+  async function readRepoFile(cfg, fileName) {
+    const headers = { Accept: 'application/vnd.github+json' };
+    if (cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
+    const url = `https://api.github.com/repos/${cfg.repo}/contents/${fileName}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
+    const res = await fetch(url, { headers, cache: 'no-store' });
+    if (res.status === 404) return [];
+    if (!res.ok) throw new Error(`${fileName} -> HTTP ${res.status}`);
+    const data = await res.json();
+    const text = b64Decode(data.content || '');
+    return extractArray(JSON.parse(text));
+  }
+
+  async function pullAll() {
+    const cfg = getCfg();
+    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    logMsg('جاري الاسترجاع من GitHub...');
+    try {
+      const [wr, ch] = await Promise.all([
+        readRepoFile(cfg, 'series.json'),
+        readRepoFile(cfg, 'videos.json')
+      ]);
+      store.wrestling = wr;
+      store.channel = ch;
+      saveLocal();
+      render();
+      logMsg(`تم الاسترجاع بنجاح:\n• مصارعة (series.json): ${wr.length} عنصر\n• قنوات (videos.json): ${ch.length} عنصر`);
+    } catch (e) {
+      logMsg('فشل الاسترجاع: ' + e.message);
+    }
+  }
+
+  async function writeRepoFile(cfg, fileName, list) {
+    const headers = {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${cfg.token}`,
+      'Content-Type': 'application/json'
+    };
+    const getUrl = `https://api.github.com/repos/${cfg.repo}/contents/${fileName}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
+    let sha;
+    const headRes = await fetch(getUrl, { headers, cache: 'no-store' });
+    if (headRes.ok) {
+      const headJson = await headRes.json();
+      sha = headJson.sha;
     }
 
-    function saveGhConfig() {
-      const token = val('gh-token');
-      const repo = val('gh-repo') || 'alisonecena-ops/alawitv-data';
-      const branch = val('gh-branch') || 'main';
-      localStorage.setItem(GH_CFG_KEY, JSON.stringify({ token, repo, branch }));
-      return { token, repo, branch };
-    }
+    const body = {
+      message: `Publish ${fileName}`,
+      content: b64Encode(JSON.stringify(list, null, 2)),
+      branch: cfg.branch
+    };
+    if (sha) body.sha = sha;
 
-    async function saveAndPull() {
-      const cfg = saveGhConfig();
-      await pullFromGitHub(cfg);
+    const putUrl = `https://api.github.com/repos/${cfg.repo}/contents/${fileName}`;
+    const putRes = await fetch(putUrl, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify(body)
+    });
+    if (!putRes.ok) {
+      const errTxt = await putRes.text();
+      throw new Error(`${fileName} -> HTTP ${putRes.status} (${errTxt.slice(0, 120)})`);
     }
+  }
 
-    function clearGhToken() {
-      setVal('gh-token', '');
-      saveGhConfig();
-      setGhStatus('تم مسح التوكن.');
+  async function publishAll() {
+    const cfg = getCfg();
+    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    if (!cfg.token) {
+      logMsg('اكتب GitHub Token أولاً حتى يتم النشر.');
+      return;
     }
-
-    function toBase64Utf8(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
+    logMsg('جاري النشر إلى GitHub...');
+    try {
+      await writeRepoFile(cfg, 'series.json', store.wrestling);
+      await writeRepoFile(cfg, 'videos.json', store.channel);
+      logMsg('تم النشر بنجاح على GitHub.');
+    } catch (e) {
+      logMsg('فشل النشر: ' + e.message);
     }
+  }
 
-    function fromBase64Utf8(b64) {
-      const bin = atob(b64.replace(/\s/g, ''));
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
-    }
+  function setKind(nextKind) {
+    kind = nextKind;
+    g('t-wrestling').classList.toggle('active', kind === 'wrestling');
+    g('t-channel').classList.toggle('active', kind === 'channel');
+    g('listTitle').textContent = kind === 'wrestling' ? 'عروض المصارعة (series.json)' : 'القنوات (videos.json)';
+    clearForm();
+    render();
+  }
 
-    function normalizeList(parsed) {
-      if (Array.isArray(parsed)) return parsed;
-      if (parsed && Array.isArray(parsed.items)) return parsed.items;
-      return [];
-    }
+  function clearForm() {
+    sv('editIdx', '-1');
+    g('formTitle').textContent = kind === 'wrestling' ? 'إضافة / تعديل عرض مصارعة' : 'إضافة / تعديل قناة';
+    ['title','org','cat','thumb','duration','app1080','app720','app480','app360','br1080','br720','br480','br360','dl1080','dl720','dl480','dl360']
+      .forEach(id => sv(id, ''));
+    sv('isLive', kind === 'channel' ? 'true' : 'false');
+  }
 
-    async function fetchGhFile(repo, path, branch, token) {
-      const headers = { 'Accept': 'application/vnd.github+json' };
-      if (token) headers['Authorization'] = `Bearer ${token}`; const url = `https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`; const res = await fetch(url, { headers, cache: 'no-store' }); if (res.status === 404) return []; if (!res.ok) throw new Error(`${path}: ${res.status}`); const json = await res.json(); const rawText = fromBase64Utf8(json.content \vert{}\vert{} ''); return normalizeList(JSON.parse(rawText)); }  async function pullFromGitHub(cfgOverride) { const cfg = cfgOverride \vert{}\vert{} saveGhConfig(); setGhStatus('جاري الاسترجاع من GitHub...'); try { const [sList, vList] = await Promise.all([ fetchGhFile(cfg.repo, 'series.json', cfg.branch, cfg.token), fetchGhFile(cfg.repo, 'videos.json', cfg.branch, cfg.token) ]); data.wrestling = sList; data.channel = vList; persistData(); renderList(); setGhStatus(`تم الحفظ والاسترجاع: مصارعة (${data.wrestling.length}) • قنوات (${data.channel.length})`); } catch (e) { setGhStatus('خطأ أثناء الاسترجاع: ' + e.message); } }  async function putGhFile(repo, path, branch, token, contentObj) { const headers = { 'Accept': 'application/vnd.github+json', 'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      };
-      let sha;
-      const checkRes = await fetch(`
+  function saveItem() {
+    const t = v('title');
+    if (!t) { alert('اكتب العنوان أولاً'); return; }
+    const idx = parseInt(v('editIdx'), 10);
+    const old = idx >= 0 && store[kind][idx] ? store[kind][idx] : {};
+
+    const item = {
+      ...old,
+      id: old.id || `${kind}_${Date.now()}`,
+      title: t,
+      kind,
+      isLive: v('isLive') === 'true',
+      org: v('org') || (kind === 'wrestling' ? 'WWE' : ''),
+      channelCategory: v('cat'),
+      thumbnailUrl: v('thumb'),
+      duration: v('duration'),
+      app1080: v('app1080'), app720: v('app720'), app480: v('app480'), app360: v('app360'),
+      browser1080: v('br1080'), browser720: v('br720'), browser480: v('br480'), browser360: v('br360'),
+      dl1080: v('dl1080'), dl720: v('dl720'), dl480: v('dl480'), dl360: v('dl360')
+    };
+
+    if (idx >= 0) store[kind][idx] = item;
+    else store[kind].unshift(item);
+
+    saveLocal();
+    clearForm();
+    render();
+    logMsg('تم الحفظ في القائمة. اضغط "نشر على GitHub" لاعتماد التعديل.');
+  }
+
+  function editItem(idx) {
+    const it = store[kind][idx];
+    if (!it) return;
+    sv('editIdx', String(idx));
+    g('formTitle').textContent = `تعديل: ${it.title || it.name || ''}`;
+    sv('title', it.title || it.name || '');
+    sv('org', it.org || '');
+    sv('cat', it.channelCategory || it.category || '');
+    sv('thumb', it.thumbnailUrl || it.image || '');
+    sv('duration', it.duration || '');
+    sv('isLive', it.isLive ? 'true' : 'false');
+    sv('app1080', it.app1080 || it.url1080 || it.url || '');
+    sv('app720', it.app720 || it.url720 || '');
+    sv('app480', it.app480 || it.url480 || '');
+    sv('app360', it.app360 || it.url360 || '');
+    sv('br1080', it.browser1080 || ''); sv('br720', it.browser720 || '');
+    sv('br480', it.browser480 || ''); sv('br360', it.browser360 || '');
+    sv('dl1080', it.dl1080 || ''); sv('dl720', it.dl720 || '');
+    sv('dl480', it.dl480 || ''); sv('dl360', it.dl360 || '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function delItem(idx) {
+    if (!confirm('حذف هذا العنصر؟')) return;
+    store[kind].splice(idx, 1);
+    saveLocal();
+    render();
+  }
+
+  function render() {
+    const q = v('q').toLowerCase();
+    const listEl = g('list');
+    listEl.innerHTML = '';
+
+    store[kind].forEach((it, idx) => {
+      const name = it.title || it.name || '';
+      const text = `${name} ${it.org || ''} ${it.channelCategory || ''}`.toLowerCase();
+      if (q && !text.includes(q)) return;
+
+      const row = document.createElement('div');
+      row.className = 'item';
+
+      const info = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = name;
+      const meta = document.createElement('div');
+      meta.className = 'small';
+      meta.textContent = `${it.org || '—'} ${it.isLive ? '• LIVE' : ''}`;
+      info.appendChild(strong);
+      info.appendChild(meta);
+
+      const actions = document.createElement('div');
+      actions.style.display = 'flex';
+      actions.style.gap = '6px';
+
+      const bEdit = document.createElement('button');
+      bEdit.className = 'b-gold';
+      bEdit.textContent = 'تعديل';
+      bEdit.onclick = () => editItem(idx);
+
+      const bDel = document.createElement('button');
+      bDel.className = 'b-red';
+      bDel.textContent = 'حذف';
+      bDel.onclick = () => delItem(idx);
+
+      actions.appendChild(bEdit);
+      actions.appendChild(bDel);
+
+      row.appendChild(info);
+      row.appendChild(actions);
+      listEl.appendChild(row);
+    });
+
+    if (!listEl.children.length) {
+      const empty = document.createElement('div');
+      empty.className = 'small';
+      empty.textContent = 'لا توجد عناصر.';
+      listEl.appendChild(empty
