@@ -3,51 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>alawiTV — لوحة التحكم (index.html)</title>
+  <title>alawiTV — لوحة التحكم</title>
   <style>
     :root {
-      --bg: #0b0d14;
-      --surface: #141721;
-      --card: #1c202e;
-      --red: #e50914;
-      --gold: #eab308;
-      --green: #22c55e;
-      --blue: #2563eb;
-      --text: #ffffff;
-      --muted: #a8aebf;
-      --border: rgba(255,255,255,0.12);
+      --bg: #0b0d14; --surface: #141721; --card: #1c202e;
+      --red: #e50914; --gold: #eab308; --green: #22c55e; --blue: #2563eb;
+      --text: #ffffff; --muted: #a8aebf; --border: rgba(255,255,255,0.12);
     }
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
     .container { max-width: 980px; margin: 0 auto; }
     .header {
-      background: var(--surface); border: 1px solid var(--gold);
-      border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--gold); border-radius: 14px;
+      padding: 12px 16px; margin-bottom: 12px; display: flex; flex-wrap: wrap;
+      gap: 8px; align-items: center; justify-content: space-between;
     }
-    .title { margin: 0; font-size: 20px; color: var(--gold); }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .title { margin: 0; font-size: 19px; color: var(--gold); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .tab-btn {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 16px; border-radius: 10px; cursor: pointer; font-weight: bold;
+      padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: bold;
     }
     .tab-btn.active { background: var(--red); border-color: var(--gold); }
     .panel {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
       width: 100%; background: var(--card); color: var(--text);
-      border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px; font-size: 13px;
+      border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 13px;
     }
     textarea { min-height: 150px; direction: ltr; text-align: left; font-family: monospace; }
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    button {
-      border: none; border-radius: 9px; padding: 9px 14px;
-      font-weight: bold; cursor: pointer; font-size: 13px;
-    }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    button { border: none; border-radius: 9px; padding: 8px 13px; font-weight: bold; cursor: pointer; font-size: 13px; }
     .btn-red { background: var(--red); color: #fff; }
     .btn-gold { background: var(--gold); color: #000; }
     .btn-blue { background: var(--blue); color: #fff; }
@@ -55,7 +45,7 @@
     .btn-gray { background: var(--card); color: var(--text); border: 1px solid var(--border); }
     .item-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; margin-bottom: 10px; display: flex; gap: 10px;
+      padding: 11px; margin-bottom: 8px; display: flex; gap: 10px;
       align-items: center; justify-content: space-between; flex-wrap: wrap;
     }
     .item-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
@@ -73,16 +63,15 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn-gold" onclick="exportJson('series')">تحميل series.json</button>
         <button class="btn-blue" onclick="exportJson('videos')">تحميل videos.json</button>
-        <button class="btn-green" onclick="copyJson()">نسخ JSON القسم الحالي</button>
+        <button class="btn-green" onclick="copyJson()">نسخ JSON</button>
       </div>
     </div>
 
-    <!-- قسم التوكن والمزامنة مع GitHub للاسترجاع والرفع -->
     <div class="panel">
-      <h3 style="margin-top:0; color:var(--gold);">إعدادات GitHub Token (للاسترجاع والرفع المباشر)</h3>
+      <h3 style="margin-top:0; color:var(--gold);">التوكن والمزامنة مع GitHub</h3>
       <div class="grid">
         <div>
-          <label>GitHub Token (يُحفظ محلياً في المتصفح)</label>
+          <label>GitHub Token</label>
           <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxx" />
         </div>
         <div>
@@ -95,8 +84,7 @@
         </div>
       </div>
       <div class="row-actions">
-        <button class="btn-gold" onclick="saveGhConfig()">حفظ التوكن والإعدادات</button>
-        <button class="btn-blue" onclick="pullFromGitHub()">استرجاع / جلب من GitHub</button>
+        <button class="btn-gold" onclick="saveAndPull()">حفظ واسترجاع من GitHub</button>
         <button class="btn-green" onclick="pushToGitHub()">رفع التعديلات إلى GitHub</button>
         <button class="btn-gray" onclick="clearGhToken()">مسح التوكن</button>
       </div>
@@ -106,33 +94,18 @@
     <div class="tabs">
       <button id="tab-wrestling" class="tab-btn active" onclick="switchKind('wrestling')">مصارعة (series.json)</button>
       <button id="tab-channel" class="tab-btn" onclick="switchKind('channel')">قنوات (videos.json)</button>
-      <button id="tab-raw" class="tab-btn" onclick="switchKind('raw')">استيراد / تصدير JSON</button>
+      <button id="tab-raw" class="tab-btn" onclick="switchKind('raw')">JSON خام</button>
     </div>
 
     <div id="form-panel" class="panel">
       <h3 id="form-heading" style="margin-top:0;">إضافة عنصر جديد</h3>
       <input type="hidden" id="edit-index" value="-1" />
       <div class="grid">
-        <div>
-          <label>العنوان</label>
-          <input type="text" id="f-title" placeholder="مثال: WWE Raw" />
-        </div>
-        <div>
-          <label id="lbl-org">الاتحاد (WWE / AEW / UFC)</label>
-          <input type="text" id="f-org" placeholder="WWE" />
-        </div>
-        <div>
-          <label>تصنيف القناة (اختياري)</label>
-          <input type="text" id="f-cat" placeholder="كرة القدم / اخبار / ترفيهي" />
-        </div>
-        <div>
-          <label>رابط الصورة (Thumbnail)</label>
-          <input type="text" id="f-thumb" placeholder="https://..." />
-        </div>
-        <div>
-          <label>المدة (اختياري)</label>
-          <input type="text" id="f-duration" placeholder="01:45:00" />
-        </div>
+        <div><label>العنوان</label><input type="text" id="f-title" placeholder="مثال: WWE Raw" /></div>
+        <div><label>الاتحاد</label><input type="text" id="f-org" placeholder="WWE / AEW / UFC" /></div>
+        <div><label>تصنيف القناة</label><input type="text" id="f-cat" placeholder="كرة القدم / اخبار / ترفيهي" /></div>
+        <div><label>رابط الصورة</label><input type="text" id="f-thumb" placeholder="https://..." /></div>
+        <div><label>المدة</label><input type="text" id="f-duration" placeholder="01:45:00" /></div>
         <div>
           <label>حالة البث</label>
           <select id="f-live">
@@ -142,7 +115,7 @@
         </div>
       </div>
 
-      <h4 style="margin:14px 0 8px; color:var(--gold);">روابط المشاهدة داخل التطبيق (App)</h4>
+      <h4 style="margin:12px 0 6px; color:var(--gold);">روابط المشاهدة في التطبيق (App)</h4>
       <div class="grid">
         <div><label>app1080</label><input type="text" id="f-app1080" /></div>
         <div><label>app720</label><input type="text" id="f-app720" /></div>
@@ -150,7 +123,7 @@
         <div><label>app360</label><input type="text" id="f-app360" /></div>
       </div>
 
-      <h4 style="margin:14px 0 8px; color:var(--gold);">روابط المشاهدة في المتصفح (Browser)</h4>
+      <h4 style="margin:12px 0 6px; color:var(--gold);">روابط المشاهدة في المتصفح (Browser)</h4>
       <div class="grid">
         <div><label>browser1080</label><input type="text" id="f-br1080" /></div>
         <div><label>browser720</label><input type="text" id="f-br720" /></div>
@@ -158,7 +131,7 @@
         <div><label>browser360</label><input type="text" id="f-br360" /></div>
       </div>
 
-      <h4 style="margin:14px 0 8px; color:var(--gold);">روابط التحميل (1DM / TDM)</h4>
+      <h4 style="margin:12px 0 6px; color:var(--gold);">روابط التحميل (1DM / TDM)</h4>
       <div class="grid">
         <div><label>dl1080</label><input type="text" id="f-dl1080" /></div>
         <div><label>dl720</label><input type="text" id="f-dl720" /></div>
@@ -173,240 +146,88 @@
     </div>
 
     <div id="list-panel" class="panel">
-      <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:12px;">
+      <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:10px;">
         <h3 id="list-heading" style="margin:0;">العناصر المحفوظة</h3>
-        <input type="text" id="search-box" placeholder="بحث سريع..." oninput="renderList()" style="max-width:260px;" />
+        <input type="text" id="search-box" placeholder="بحث..." oninput="renderList()" style="max-width:240px;" />
       </div>
       <div id="items-list"></div>
     </div>
 
     <div id="raw-panel" class="panel" style="display:none;">
-      <h3 style="margin-top:0;">تحرير أو لصق JSON مباشرة</h3>
+      <h3 style="margin-top:0;">تحرير JSON مباشرة</h3>
       <select id="raw-target" onchange="loadRawArea()" style="max-width:260px; margin-bottom:10px;">
         <option value="wrestling">مصارعة (series.json)</option>
         <option value="channel">قنوات (videos.json)</option>
       </select>
       <textarea id="raw-textarea"></textarea>
       <div class="row-actions">
-        <button class="btn-green" onclick="applyRawJson()">تطبيق JSON على القائمة</button>
+        <button class="btn-green" onclick="applyRawJson()">تطبيق JSON</button>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'alawi_tv_dashboard_v1';
-    const GH_CFG_KEY = 'alawi_tv_gh_cfg_v1';
+    const STORAGE_KEY = 'alawi_tv_dashboard_v2';
+    const GH_CFG_KEY = 'alawi_tv_gh_cfg_v2';
     let currentKind = 'wrestling';
     let data = { wrestling: [], channel: [] };
 
-    function setGhStatus(msg) {
-      document.getElementById('gh-status').textContent = msg;
-    }
+    function setGhStatus(msg) { document.getElementById('gh-status').textContent = msg; }
+    function val(id) { return document.getElementById(id).value.trim(); }
+    function setVal(id, v) { document.getElementById(id).value = v ?? ''; }
 
     function loadGhConfig() {
       try {
         const cfg = JSON.parse(localStorage.getItem(GH_CFG_KEY) || '{}');
-        if (cfg.token) document.getElementById('gh-token').value = cfg.token;
-        if (cfg.repo) document.getElementById('gh-repo').value = cfg.repo;
-        if (cfg.branch) document.getElementById('gh-branch').value = cfg.branch;
+        if (cfg.token) setVal('gh-token', cfg.token);
+        if (cfg.repo) setVal('gh-repo', cfg.repo);
+        if (cfg.branch) setVal('gh-branch', cfg.branch);
       } catch (_) {}
     }
 
     function saveGhConfig() {
-      const token = document.getElementById('gh-token').value.trim();
-      const repo = document.getElementById('gh-repo').value.trim() || 'alisonecena-ops/alawitv-data';
-      const branch = document.getElementById('gh-branch').value.trim() || 'main';
+      const token = val('gh-token');
+      const repo = val('gh-repo') || 'alisonecena-ops/alawitv-data';
+      const branch = val('gh-branch') || 'main';
       localStorage.setItem(GH_CFG_KEY, JSON.stringify({ token, repo, branch }));
-      setGhStatus('تم حفظ إعدادات GitHub والتوكن محلياً.');
+      return { token, repo, branch };
+    }
+
+    async function saveAndPull() {
+      const cfg = saveGhConfig();
+      await pullFromGitHub(cfg);
     }
 
     function clearGhToken() {
-      document.getElementById('gh-token').value = '';
+      setVal('gh-token', '');
       saveGhConfig();
-      setGhStatus('تم مسح التوكن من المتصفح.');
+      setGhStatus('تم مسح التوكن.');
     }
 
     function toBase64Utf8(str) {
       const bytes = new TextEncoder().encode(str);
       let bin = '';
-      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
       return btoa(bin);
     }
 
     function fromBase64Utf8(b64) {
-      const bin = atob(b64.replace(/\n/g, ''));
+      const bin = atob(b64.replace(/\s/g, ''));
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return new TextDecoder().decode(bytes);
     }
 
+    function normalizeList(parsed) {
+      if (Array.isArray(parsed)) return parsed;
+      if (parsed && Array.isArray(parsed.items)) return parsed.items;
+      return [];
+    }
+
     async function fetchGhFile(repo, path, branch, token) {
       const headers = { 'Accept': 'application/vnd.github+json' };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-      const res = await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`, { headers });
-      if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
-      const json = await res.json();
-      const decoded = JSON.parse(fromBase64Utf8(json.content || ''));
-      return { list: Array.isArray(decoded) ? decoded : [], sha: json.sha };
-    }
-
-    async function pullFromGitHub() {
-      const token = document.getElementById('gh-token').value.trim();
-      const repo = document.getElementById('gh-repo').value.trim() || 'alisonecena-ops/alawitv-data';
-      const branch = document.getElementById('gh-branch').value.trim() || 'main';
-      setGhStatus('جاري الاسترجاع من GitHub...');
-      try {
-        const [sRes, vRes] = await Promise.allSettled([
-          fetchGhFile(repo, 'series.json', branch, token),
-          fetchGhFile(repo, 'videos.json', branch, token)
-        ]);
-        if (sRes.status === 'fulfilled') data.wrestling = sRes.value.list;
-        if (vRes.status === 'fulfilled') data.channel = vRes.value.list;
-        persistData();
-        renderList();
-        setGhStatus(`تم الاسترجاع: مصارعة (${data.wrestling.length}) • قنوات (${data.channel.length})`);
-      } catch (err) {
-        setGhStatus('فشل الاسترجاع: ' + err.message);
-      }
-    }
-
-    async function putGhFile(repo, path, branch, token, contentObj) {
-      const headers = {
-        'Accept': 'application/vnd.github+json',
-        'Authorization': `Bearer ${token}`,
+      if (token) headers['Authorization'] = `Bearer ${token}`; const url = `https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`; const res = await fetch(url, { headers, cache: 'no-store' }); if (res.status === 404) return []; if (!res.ok) throw new Error(`${path}: ${res.status}`); const json = await res.json(); const rawText = fromBase64Utf8(json.content \vert{}\vert{} ''); return normalizeList(JSON.parse(rawText)); }  async function pullFromGitHub(cfgOverride) { const cfg = cfgOverride \vert{}\vert{} saveGhConfig(); setGhStatus('جاري الاسترجاع من GitHub...'); try { const [sList, vList] = await Promise.all([ fetchGhFile(cfg.repo, 'series.json', cfg.branch, cfg.token), fetchGhFile(cfg.repo, 'videos.json', cfg.branch, cfg.token) ]); data.wrestling = sList; data.channel = vList; persistData(); renderList(); setGhStatus(`تم الحفظ والاسترجاع: مصارعة (${data.wrestling.length}) • قنوات (${data.channel.length})`); } catch (e) { setGhStatus('خطأ أثناء الاسترجاع: ' + e.message); } }  async function putGhFile(repo, path, branch, token, contentObj) { const headers = { 'Accept': 'application/vnd.github+json', 'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json'
       };
-      let sha = undefined;
-      const getRes = await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`, { headers });
-      if (getRes.ok) {
-        const cur = await getRes.json();
-        sha = cur.sha;
-      }
-      const body = {
-        message: `Update ${path} from alawiTV dashboard`,
-        content: toBase64Utf8(JSON.stringify(contentObj, null, 2)),
-        branch
-      };
-      if (sha) body.sha = sha;
-      const putRes = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify(body)
-      });
-      if (!putRes.ok) throw new Error(`${path}: HTTP ${putRes.status}`);
-    }
-
-    async function pushToGitHub() {
-      const token = document.getElementById('gh-token').value.trim();
-      const repo = document.getElementById('gh-repo').value.trim() || 'alisonecena-ops/alawitv-data';
-      const branch = document.getElementById('gh-branch').value.trim() || 'main';
-      if (!token) {
-        setGhStatus('أدخل GitHub Token أولاً للرفع إلى المستودع.');
-        return;
-      }
-      setGhStatus('جاري رفع series.json و videos.json إلى GitHub...');
-      try {
-        await putGhFile(repo, 'series.json', branch, token, data.wrestling);
-        await putGhFile(repo, 'videos.json', branch, token, data.channel);
-        setGhStatus('تم رفع التعديلات بنجاح إلى GitHub.');
-      } catch (err) {
-        setGhStatus('فشل الرفع: ' + err.message);
-      }
-    }
-
-    function loadData() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        data.wrestling = Array.isArray(saved.wrestling) ? saved.wrestling : [];
-        data.channel = Array.isArray(saved.channel) ? saved.channel : [];
-      } catch (_) {}
-    }
-
-    function persistData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    }
-
-    function switchKind(kind) {
-      currentKind = kind;
-      document.getElementById('tab-wrestling').classList.toggle('active', kind === 'wrestling');
-      document.getElementById('tab-channel').classList.toggle('active', kind === 'channel');
-      document.getElementById('tab-raw').classList.toggle('active', kind === 'raw');
-
-      const isRaw = kind === 'raw';
-      document.getElementById('form-panel').style.display = isRaw ? 'none' : 'block';
-      document.getElementById('list-panel').style.display = isRaw ? 'none' : 'block';
-      document.getElementById('raw-panel').style.display = isRaw ? 'block' : 'none';
-
-      if (isRaw) {
-        document.getElementById('raw-target').value = 'wrestling';
-        loadRawArea();
-      } else {
-        document.getElementById('list-heading').textContent =
-          kind === 'wrestling' ? 'عروض المصارعة (series.json)' : 'القنوات (videos.json)';
-        resetForm();
-        renderList();
-      }
-    }
-
-    function val(id) { return document.getElementById(id).value.trim(); }
-    function setVal(id, v) { document.getElementById(id).value = v || ''; }
-
-    function resetForm() {
-      setVal('edit-index', '-1');
-      document.getElementById('form-heading').textContent =
-        currentKind === 'wrestling' ? 'إضافة عرض مصارعة جديد' : 'إضافة قناة جديدة';
-      ['f-title','f-org','f-cat','f-thumb','f-duration','f-app1080','f-app720','f-app480','f-app360',
-       'f-br1080','f-br720','f-br480','f-br360','f-dl1080','f-dl720','f-dl480','f-dl360'].forEach(id => setVal(id, ''));
-      document.getElementById('f-live').value = currentKind === 'channel' ? 'true' : 'false';
-    }
-
-    function saveItem() {
-      const title = val('f-title');
-      if (!title) { alert('أدخل العنوان أولاً'); return; }
-      const idx = parseInt(val('edit-index'), 10);
-      const existingId = idx >= 0 && data[currentKind][idx] ? data[currentKind][idx].id : `${currentKind}_${Date.now()}`;
-
-      const obj = {
-        id: existingId,
-        title,
-        kind: currentKind,
-        isLive: document.getElementById('f-live').value === 'true',
-        org: val('f-org') || (currentKind === 'wrestling' ? 'WWE' : ''),
-        channelCategory: val('f-cat'),
-        thumbnailUrl: val('f-thumb'),
-        duration: val('f-duration'),
-        app1080: val('f-app1080'), app720: val('f-app720'), app480: val('f-app480'), app360: val('f-app360'),
-        browser1080: val('f-br1080'), browser720: val('f-br720'), browser480: val('f-br480'), browser360: val('f-br360'),
-        dl1080: val('f-dl1080'), dl720: val('f-dl720'), dl480: val('f-dl480'), dl360: val('f-dl360')
-      };
-
-      if (idx >= 0) data[currentKind][idx] = obj;
-      else data[currentKind].unshift(obj);
-
-      persistData();
-      resetForm();
-      renderList();
-    }
-
-    function editItem(idx) {
-      const it = data[currentKind][idx];
-      if (!it) return;
-      setVal('edit-index', String(idx));
-      document.getElementById('form-heading').textContent = `تعديل: ${it.title}`;
-      setVal('f-title', it.title); setVal('f-org', it.org); setVal('f-cat', it.channelCategory);
-      setVal('f-thumb', it.thumbnailUrl); setVal('f-duration', it.duration);
-      document.getElementById('f-live').value = it.isLive ? 'true' : 'false';
-      setVal('f-app1080', it.app1080); setVal('f-app720', it.app720); setVal('f-app480', it.app480); setVal('f-app360', it.app360);
-      setVal('f-br1080', it.browser1080); setVal('f-br720', it.browser720); setVal('f-br480', it.browser480); setVal('f-br360', it.browser360);
-      setVal('f-dl1080', it.dl1080); setVal('f-dl720', it.dl720); setVal('f-dl480', it.dl480); setVal('f-dl360', it.dl360);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function deleteItem(idx) {
-      if (!confirm('حذف هذا العنصر؟')) return;
-      data[currentKind].splice(idx, 1);
-      persistData();
-      renderList();
-    }
-
-    function renderList() {
+      let sha;
+      const checkRes = await fetch(`
