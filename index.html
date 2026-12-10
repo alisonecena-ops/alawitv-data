@@ -3,42 +3,185 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة تحكم alawiTV</title>
+  <title>alawiTV — لوحة التحكم (index.html)</title>
   <style>
     :root {
-      --bg:#0b0d14; --surface:#141721; --card:#1c202e; --red:#e50914;
-      --gold:#eab308; --green:#22c55e; --blue:#2563eb; --text:#fff; --muted:#9ca3af;
+      --bg: #0b0d14;
+      --surface: #141721;
+      --card: #1c202e;
+      --red: #e50914;
+      --gold: #eab308;
+      --green: #22c55e;
+      --blue: #2563eb;
+      --text: #ffffff;
+      --muted: #a8aebf;
+      --border: rgba(255,255,255,0.12);
     }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); padding:14px; }
-    .wrap { max-width:740px; margin:0 auto; }
-    .box { background:var(--surface); border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:14px; margin-bottom:12px; }
-    .box.gold { border-color:var(--gold); }
-    h1 { margin:0 0 10px; font-size:19px; }
-    .lbl { font-size:13px; font-weight:700; color:var(--gold); margin:8px 0 6px; display:block; }
-    .row { display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap; align-items:center; }
-    .row > * { flex:1; min-width:85px; }
-    input { width:100%; background:var(--card); color:#fff; border:1px solid rgba(255,255,255,.14); border-radius:10px; padding:10px 12px; font-size:14px; outline:none; }
-    input:focus { border-color:var(--gold); }
-    button { border:none; border-radius:10px; padding:11px 12px; font-size:14px; font-weight:700; cursor:pointer; color:#fff; background:var(--card); border:1px solid rgba(255,255,255,.12); }
-    button:disabled { opacity:.55; cursor:not-allowed; }
-    .b-green { background:var(--green); color:#041b0c; border:none; }
-    .b-red { background:var(--red); border:none; }
-    .b-blue { background:var(--blue); border:none; }
-    .b-gold { background:var(--gold); color:#000; border:none; }
-    .b-paste { flex:0 0 72px !important; min-width:72px !important; background:#262b3d; color:var(--gold); border:1px solid rgba(234,179,8,.35); padding:10px 8px; font-size:13px; }
-    .act-red { background:var(--red) !important; border-color:var(--red) !important; }
-    .act-blue { background:var(--blue) !important; border-color:var(--blue) !important; }
-    .act-gold { background:var(--gold) !important; color:#000 !important; border-color:var(--gold) !important; }
-    .act-green { background:var(--green) !important; color:#041b0c !important; border-color:var(--green) !important; }
-    .multi-panel { background:#111522; border:1px dashed var(--gold); border-radius:12px; padding:10px 12px; margin-bottom:10px; }
-    .dl-panel { background:#0f1724; border:1px dashed var(--blue); border-radius:12px; padding:10px 12px; margin-bottom:10px; }
-    .q-card { background:#161b29; border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:9px 10px; margin-top:8px; }
-    .q-tag { display:inline-block; font-size:12.5px; font-weight:700; color:var(--gold); margin-bottom:6px; }
-    .dl-tag { display:inline-block; font-size:12.5px; font-weight:700; color:#60a5fa; margin-bottom:4px; }
-    .hint-auto { font-size:12px; color:#fde047; margin:2px 0 6px; }
-    .badge { display:inline-block; padding:5px 10px; border-radius:8px; font-size:12px; font-weight:700; margin-bottom:8px; }
-    .badge.ok { background:rgba(34,197,94,.18); color:var(--green); border:1px solid var(--green); }
-    .badge.no { background:rgba(229,9,20,.15); color:#fca5a5; border:1px solid rgba(229,9,20,.45); }
-    .preview { max-height:95px; border-radius:10px; display:none; margin-bottom:8px; border:1px solid var(--gold); }
-    
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .header {
+      background: var(--surface); border: 1px solid var(--gold);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+    .title { margin: 0; font-size: 20px; color: var(--gold); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 16px; border-radius: 10px; cursor: pointer; font-weight: bold;
+    }
+    .tab-btn.active { background: var(--red); border-color: var(--gold); }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 16px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px; font-size: 13px;
+    }
+    textarea { min-height: 150px; direction: ltr; text-align: left; font-family: monospace; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    button {
+      border: none; border-radius: 9px; padding: 9px 14px;
+      font-weight: bold; cursor: pointer; font-size: 13px;
+    }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-gold { background: var(--gold); color: #000; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); color: #000; }
+    .btn-gray { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .item-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 10px; display: flex; gap: 10px;
+      align-items: center; justify-content: space-between; flex-wrap: wrap;
+    }
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .badge {
+      display: inline-block; background: rgba(234,179,8,0.16); color: var(--gold);
+      border-radius: 6px; padding: 2px 7px; font-size: 11px; margin-left: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1 class="title">لوحة تحكم alawiTV</h1>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-gold" onclick="exportJson('series')">تحميل series.json</button>
+        <button class="btn-blue" onclick="exportJson('videos')">تحميل videos.json</button>
+        <button class="btn-green" onclick="copyJson()">نسخ JSON القسم الحالي</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button id="tab-wrestling" class="tab-btn active" onclick="switchKind('wrestling')">مصارعة (series.json)</button>
+      <button id="tab-channel" class="tab-btn" onclick="switchKind('channel')">قنوات (videos.json)</button>
+      <button id="tab-raw" class="tab-btn" onclick="switchKind('raw')">استيراد / تصدير JSON</button>
+    </div>
+
+    <div id="form-panel" class="panel">
+      <h3 id="form-heading" style="margin-top:0;">إضافة عنصر جديد</h3>
+      <input type="hidden" id="edit-index" value="-1" />
+      <div class="grid">
+        <div>
+          <label>العنوان</label>
+          <input type="text" id="f-title" placeholder="مثال: WWE Raw" />
+        </div>
+        <div>
+          <label id="lbl-org">الاتحاد (WWE / AEW / UFC)</label>
+          <input type="text" id="f-org" placeholder="WWE" />
+        </div>
+        <div>
+          <label>تصنيف القناة (اختياري)</label>
+          <input type="text" id="f-cat" placeholder="كرة القدم / اخبار / ترفيهي" />
+        </div>
+        <div>
+          <label>رابط الصورة (Thumbnail)</label>
+          <input type="text" id="f-thumb" placeholder="https://..." />
+        </div>
+        <div>
+          <label>المدة (اختياري)</label>
+          <input type="text" id="f-duration" placeholder="01:45:00" />
+        </div>
+        <div>
+          <label>حالة البث</label>
+          <select id="f-live">
+            <option value="false">مسجل / VOD</option>
+            <option value="true">مباشر LIVE</option>
+          </select>
+        </div>
+      </div>
+
+      <h4 style="margin:14px 0 8px; color:var(--gold);">روابط المشاهدة داخل التطبيق (App)</h4>
+      <div class="grid">
+        <div><label>app1080</label><input type="text" id="f-app1080" /></div>
+        <div><label>app720</label><input type="text" id="f-app720" /></div>
+        <div><label>app480</label><input type="text" id="f-app480" /></div>
+        <div><label>app360</label><input type="text" id="f-app360" /></div>
+      </div>
+
+      <h4 style="margin:14px 0 8px; color:var(--gold);">روابط المشاهدة في المتصفح (Browser)</h4>
+      <div class="grid">
+        <div><label>browser1080</label><input type="text" id="f-br1080" /></div>
+        <div><label>browser720</label><input type="text" id="f-br720" /></div>
+        <div><label>browser480</label><input type="text" id="f-br480" /></div>
+        <div><label>browser360</label><input type="text" id="f-br360" /></div>
+      </div>
+
+      <h4 style="margin:14px 0 8px; color:var(--gold);">روابط التحميل (1DM / TDM)</h4>
+      <div class="grid">
+        <div><label>dl1080</label><input type="text" id="f-dl1080" /></div>
+        <div><label>dl720</label><input type="text" id="f-dl720" /></div>
+        <div><label>dl480</label><input type="text" id="f-dl480" /></div>
+        <div><label>dl360</label><input type="text" id="f-dl360" /></div>
+      </div>
+
+      <div class="row-actions">
+        <button class="btn-red" onclick="saveItem()">حفظ العنصر</button>
+        <button class="btn-gray" onclick="resetForm()">تفريغ الحقول</button>
+      </div>
+    </div>
+
+    <div id="list-panel" class="panel">
+      <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:12px;">
+        <h3 id="list-heading" style="margin:0;">العناصر المحفوظة</h3>
+        <input type="text" id="search-box" placeholder="بحث سريع..." oninput="renderList()" style="max-width:260px;" />
+      </div>
+      <div id="items-list"></div>
+    </div>
+
+    <div id="raw-panel" class="panel" style="display:none;">
+      <h3 style="margin-top:0;">تحرير أو لصق JSON مباشرة</h3>
+      <select id="raw-target" onchange="loadRawArea()" style="max-width:260px; margin-bottom:10px;">
+        <option value="wrestling">مصارعة (series.json)</option>
+        <option value="channel">قنوات (videos.json)</option>
+      </select>
+      <textarea id="raw-textarea"></textarea>
+      <div class="row-actions">
+        <button class="btn-green" onclick="applyRawJson()">تطبيق JSON على القائمة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'alawi_tv_dashboard_v1';
+    let currentKind = 'wrestling';
+    let data = { wrestling: [], channel: [] };
+
+    function loadData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        data.wrestling = Array.isArray(saved.wrestling) ? saved.wrestling : [];
+        data.channel = Array.isArray(saved.channel) ? saved.channel : [];
+      } catch (_) {}
+    }
+
+    function persistData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function switchKind(kind) {
+      current
