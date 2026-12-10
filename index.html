@@ -65,6 +65,7 @@
       <button class="b-blue" onclick="pullAll()">استرجاع كل شيء</button>
       <button class="b-green" onclick="publishAll()">نشر على GitHub</button>
       <button class="b-gray" onclick="saveSettingsOnly()">حفظ التوكن فقط</button>
+      <button class="b-gold" onclick="inspectRaw()">فحص Raw</button>
     </div>
     <div id="log"></div>
   </div>
@@ -206,7 +207,7 @@
     const url = `https://api.github.com/repos/${cfg.repo}/contents/${fileName}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
     const res = await fetch(url, { headers, cache: 'no-store' });
     if (res.status === 404) return [];
-    if (!res.ok) throw new Error(`${fileName} -> HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`${fileName} -> HTTP${res.status}`);
     const data = await res.json();
     const text = b64Decode(data.content || '');
     return extractArray(JSON.parse(text));
@@ -225,184 +226,4 @@
       store.channel = ch;
       saveLocal();
       render();
-      logMsg(`تم الاسترجاع بنجاح:\n• مصارعة (series.json): ${wr.length} عنصر\n• قنوات (videos.json): ${ch.length} عنصر`);
-    } catch (e) {
-      logMsg('فشل الاسترجاع: ' + e.message);
-    }
-  }
-
-  async function writeRepoFile(cfg, fileName, list) {
-    const headers = {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${cfg.token}`,
-      'Content-Type': 'application/json'
-    };
-    const getUrl = `https://api.github.com/repos/${cfg.repo}/contents/${fileName}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
-    let sha;
-    const headRes = await fetch(getUrl, { headers, cache: 'no-store' });
-    if (headRes.ok) {
-      const headJson = await headRes.json();
-      sha = headJson.sha;
-    }
-
-    const body = {
-      message: `Publish ${fileName}`,
-      content: b64Encode(JSON.stringify(list, null, 2)),
-      branch: cfg.branch
-    };
-    if (sha) body.sha = sha;
-
-    const putUrl = `https://api.github.com/repos/${cfg.repo}/contents/${fileName}`;
-    const putRes = await fetch(putUrl, {
-      method: 'PUT',
-      headers,
-      body: JSON.stringify(body)
-    });
-    if (!putRes.ok) {
-      const errTxt = await putRes.text();
-      throw new Error(`${fileName} -> HTTP ${putRes.status} (${errTxt.slice(0, 120)})`);
-    }
-  }
-
-  async function publishAll() {
-    const cfg = getCfg();
-    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
-    if (!cfg.token) {
-      logMsg('اكتب GitHub Token أولاً حتى يتم النشر.');
-      return;
-    }
-    logMsg('جاري النشر إلى GitHub...');
-    try {
-      await writeRepoFile(cfg, 'series.json', store.wrestling);
-      await writeRepoFile(cfg, 'videos.json', store.channel);
-      logMsg('تم النشر بنجاح على GitHub.');
-    } catch (e) {
-      logMsg('فشل النشر: ' + e.message);
-    }
-  }
-
-  function setKind(nextKind) {
-    kind = nextKind;
-    g('t-wrestling').classList.toggle('active', kind === 'wrestling');
-    g('t-channel').classList.toggle('active', kind === 'channel');
-    g('listTitle').textContent = kind === 'wrestling' ? 'عروض المصارعة (series.json)' : 'القنوات (videos.json)';
-    clearForm();
-    render();
-  }
-
-  function clearForm() {
-    sv('editIdx', '-1');
-    g('formTitle').textContent = kind === 'wrestling' ? 'إضافة / تعديل عرض مصارعة' : 'إضافة / تعديل قناة';
-    ['title','org','cat','thumb','duration','app1080','app720','app480','app360','br1080','br720','br480','br360','dl1080','dl720','dl480','dl360']
-      .forEach(id => sv(id, ''));
-    sv('isLive', kind === 'channel' ? 'true' : 'false');
-  }
-
-  function saveItem() {
-    const t = v('title');
-    if (!t) { alert('اكتب العنوان أولاً'); return; }
-    const idx = parseInt(v('editIdx'), 10);
-    const old = idx >= 0 && store[kind][idx] ? store[kind][idx] : {};
-
-    const item = {
-      ...old,
-      id: old.id || `${kind}_${Date.now()}`,
-      title: t,
-      kind,
-      isLive: v('isLive') === 'true',
-      org: v('org') || (kind === 'wrestling' ? 'WWE' : ''),
-      channelCategory: v('cat'),
-      thumbnailUrl: v('thumb'),
-      duration: v('duration'),
-      app1080: v('app1080'), app720: v('app720'), app480: v('app480'), app360: v('app360'),
-      browser1080: v('br1080'), browser720: v('br720'), browser480: v('br480'), browser360: v('br360'),
-      dl1080: v('dl1080'), dl720: v('dl720'), dl480: v('dl480'), dl360: v('dl360')
-    };
-
-    if (idx >= 0) store[kind][idx] = item;
-    else store[kind].unshift(item);
-
-    saveLocal();
-    clearForm();
-    render();
-    logMsg('تم الحفظ في القائمة. اضغط "نشر على GitHub" لاعتماد التعديل.');
-  }
-
-  function editItem(idx) {
-    const it = store[kind][idx];
-    if (!it) return;
-    sv('editIdx', String(idx));
-    g('formTitle').textContent = `تعديل: ${it.title || it.name || ''}`;
-    sv('title', it.title || it.name || '');
-    sv('org', it.org || '');
-    sv('cat', it.channelCategory || it.category || '');
-    sv('thumb', it.thumbnailUrl || it.image || '');
-    sv('duration', it.duration || '');
-    sv('isLive', it.isLive ? 'true' : 'false');
-    sv('app1080', it.app1080 || it.url1080 || it.url || '');
-    sv('app720', it.app720 || it.url720 || '');
-    sv('app480', it.app480 || it.url480 || '');
-    sv('app360', it.app360 || it.url360 || '');
-    sv('br1080', it.browser1080 || ''); sv('br720', it.browser720 || '');
-    sv('br480', it.browser480 || ''); sv('br360', it.browser360 || '');
-    sv('dl1080', it.dl1080 || ''); sv('dl720', it.dl720 || '');
-    sv('dl480', it.dl480 || ''); sv('dl360', it.dl360 || '');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function delItem(idx) {
-    if (!confirm('حذف هذا العنصر؟')) return;
-    store[kind].splice(idx, 1);
-    saveLocal();
-    render();
-  }
-
-  function render() {
-    const q = v('q').toLowerCase();
-    const listEl = g('list');
-    listEl.innerHTML = '';
-
-    store[kind].forEach((it, idx) => {
-      const name = it.title || it.name || '';
-      const text = `${name} ${it.org || ''} ${it.channelCategory || ''}`.toLowerCase();
-      if (q && !text.includes(q)) return;
-
-      const row = document.createElement('div');
-      row.className = 'item';
-
-      const info = document.createElement('div');
-      const strong = document.createElement('strong');
-      strong.textContent = name;
-      const meta = document.createElement('div');
-      meta.className = 'small';
-      meta.textContent = `${it.org || '—'} ${it.isLive ? '• LIVE' : ''}`;
-      info.appendChild(strong);
-      info.appendChild(meta);
-
-      const actions = document.createElement('div');
-      actions.style.display = 'flex';
-      actions.style.gap = '6px';
-
-      const bEdit = document.createElement('button');
-      bEdit.className = 'b-gold';
-      bEdit.textContent = 'تعديل';
-      bEdit.onclick = () => editItem(idx);
-
-      const bDel = document.createElement('button');
-      bDel.className = 'b-red';
-      bDel.textContent = 'حذف';
-      bDel.onclick = () => delItem(idx);
-
-      actions.appendChild(bEdit);
-      actions.appendChild(bDel);
-
-      row.appendChild(info);
-      row.appendChild(actions);
-      listEl.appendChild(row);
-    });
-
-    if (!listEl.children.length) {
-      const empty = document.createElement('div');
-      empty.className = 'small';
-      empty.textContent = 'لا توجد عناصر.';
-      listEl.appendChild(empty
+      logMsg(`تم الاسترجاع بنجاح:\n• مصارعة (series.json): ${wr.length} عنصر\n• قنوات (videos.json): ${ch.length}
