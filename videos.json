@@ -1,26 +1,5 @@
 [
   {
-    "id": "channel_1797003146205",
-    "title": "All football",
-    "kind": "channel",
-    "isLive": true,
-    "channelCategory": "كرة القدم",
-    "thumbnailUrl": "",
-    "streamUrl": "‏ ‏http://206.212.242.25/live/hhXjW5P/34695701563/20918.m3u8",
-    "app1080": "‏ ‏http://206.212.242.25/live/hhXjW5P/34695701563/20918.m3u8",
-    "browser1080": "",
-    "app720": "",
-    "browser720": "",
-    "app480": "",
-    "browser480": "",
-    "app360": "",
-    "browser360": "",
-    "dl1080": "",
-    "dl720": "",
-    "dl480": "",
-    "dl360": ""
-  },
-  {
     "id": "item_1796753149260_03so",
     "title": "bein sport 1",
     "category": "قنوات",
