@@ -51,6 +51,7 @@
     .small { font-size: 12px; color: #b5bccd; margin-top: 3px; }
     #log { font-size: 12px; color: #eab308; margin-top: 10px; white-space: pre-line; }
     .hidden { display: none !important; }
+    #thumbPreview { max-width: 120px; border-radius: 8px; margin-top: 6px; display: none; border: 1px solid #eab308; }
   </style>
 </head>
 <body>
@@ -93,18 +94,23 @@
       <div><label>الاسم / العنوان</label><input type="text" id="title" placeholder="WWE Raw" /></div>
       <div id="orgWrap"><label>الاتحاد</label><input type="text" id="org" placeholder="WWE / AEW / UFC" /></div>
       <div id="catWrap" class="hidden"><label>تصنيف القناة</label><input type="text" id="cat" placeholder="كرة القدم / اخبار / ترفيهي" /></div>
-      <div><label>رابط الصورة</label><input type="text" id="thumb" placeholder="https://..." /></div>
+      <div>
+        <label>صورة العرض (رابط أو اختر من الاستوديو)</label>
+        <input type="text" id="thumb" placeholder="https://... أو اختر صورة بالأسفل" oninput="updatePreview()" />
+        <input type="file" id="thumbFile" accept="image/*" style="margin-top:6px;" onchange="handleImageFile(event)" />
+        <img id="thumbPreview" alt="معاينة الصورة" />
+      </div>
       <div id="durWrap"><label>المدة</label><input type="text" id="duration" placeholder="01:30:00" /></div>
       <div id="liveWrap">
-        <label>نوع البث</label>
-        <select id="isLive">
-          <option value="false">مسجل كامل</option>
-          <option value="true">مباشر LIVE</option>
+        <label>حالة العرض</label>
+        <select id="showStatus" onchange="toggleSoonFields()">
+          <option value="recorded">مسجل كامل</option>
+          <option value="live">مباشر LIVE</option>
+          <option value="soon">محتوى قريباً (بدون رابط)</option>
         </select>
       </div>
     </div>
 
-    <!-- قسم روابط المصارعة -->
     <div id="wrestlingFields">
       <h4>روابط المشاهدة والدقات (حدد لكل دقة: في التطبيق أو المتصفح)</h4>
 
@@ -153,7 +159,6 @@
       </div>
     </div>
 
-    <!-- قسم رابط القناة المباشر -->
     <div id="channelFields" class="hidden">
       <h4>رابط بث القناة المباشر (يُفتح في المشغل الداخلي أو Just Player)</h4>
       <div class="grid">
@@ -190,6 +195,31 @@
   const v = id => g(id).value.trim();
   const sv = (id, val) => { g(id).value = val ?? ''; };
   const logMsg = m => { g('log').textContent = m; };
+
+  function updatePreview() {
+    const src = v('thumb');
+    const img = g('thumbPreview');
+    if (src) { img.src = src; img.style.display = 'block'; }
+    else { img.style.display = 'none'; }
+  }
+
+  function handleImageFile(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      sv('thumb', reader.result);
+      updatePreview();
+      logMsg('تم تحميل الصورة من الاستوديو بنجاح (Base64).');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function toggleSoonFields() {
+    if (kind !== 'wrestling') return;
+    const isSoon = v('showStatus') === 'soon';
+    g('wrestlingFields').classList.toggle('hidden', isSoon);
+  }
 
   function getCfg() {
     return {
@@ -348,8 +378,11 @@
     g('formTitle').textContent = kind === 'wrestling' ? 'إضافة / تعديل عرض مصارعة' : 'إضافة / تعديل قناة';
     ['title','org','cat','thumb','duration','wUrl1080','wUrl720','wUrl480','wUrl360','dl1080','dl720','dl480','dl360','channelStreamUrl']
       .forEach(id => sv(id, ''));
+    g('thumbFile').value = '';
+    updatePreview();
     ['wTarget1080','wTarget720','wTarget480','wTarget360'].forEach(id => sv(id, 'app'));
-    sv('isLive', kind === 'channel' ? 'true' : 'false');
+    sv('showStatus', 'recorded');
+    toggleSoonFields();
   }
 
   function saveItem() {
@@ -360,17 +393,23 @@
 
     let item;
     if (kind === 'wrestling') {
-      const q1080 = v('wUrl1080'), t1080 = v('wTarget1080');
-      const q720  = v('wUrl720'),  t720  = v('wTarget720');
-      const q480  = v('wUrl480'),  t480  = v('wTarget480');
-      const q360  = v('wUrl360'),  t360  = v('wTarget360');
+      const status = v('showStatus');
+      const isSoon = status === 'soon';
+      const isLive = status === 'live';
+
+      const q1080 = isSoon ? '' : v('wUrl1080'), t1080 = v('wTarget1080');
+      const q720  = isSoon ? '' : v('wUrl720'),  t720  = v('wTarget720');
+      const q480  = isSoon ? '' : v('wUrl480'),  t480  = v('wTarget480');
+      const q360  = isSoon ? '' : v('wUrl360'),  t360  = v('wTarget360');
 
       item = {
         ...old,
         id: old.id || `wrestling_${Date.now()}`,
         title: t,
         kind: 'wrestling',
-        isLive: v('isLive') === 'true',
+        status: status,
+        isSoon: isSoon,
+        isLive: isLive,
         org: v('org') || 'WWE',
         thumbnailUrl: v('thumb'),
         duration: v('duration'),
@@ -382,10 +421,10 @@
         browser480: t480 === 'browser' ? q480 : '',
         app360: t360 === 'app' ? q360 : '',
         browser360: t360 === 'browser' ? q360 : '',
-        dl1080: v('dl1080'),
-        dl720: v('dl720'),
-        dl480: v('dl480'),
-        dl360: v('dl360')
+        dl1080: isSoon ? '' : v('dl1080'),
+        dl720:  isSoon ? '' : v('dl720'),
+        dl480:  isSoon ? '' : v('dl480'),
+        dl360:  isSoon ? '' : v('dl360')
       };
     } else {
       const streamUrl = v('channelStreamUrl');
@@ -395,6 +434,7 @@
         title: t,
         kind: 'channel',
         isLive: true,
+        isSoon: false,
         channelCategory: v('cat') || 'كرة القدم',
         thumbnailUrl: v('thumb'),
         streamUrl: streamUrl,
@@ -423,11 +463,14 @@
     g('formTitle').textContent = `تعديل: ${it.title || it.name || ''}`;
     sv('title', it.title || it.name || '');
     sv('thumb', it.thumbnailUrl || it.image || '');
+    updatePreview();
 
     if (kind === 'wrestling') {
       sv('org', it.org || '');
       sv('duration', it.duration || '');
-      sv('isLive', it.isLive ? 'true' : 'false');
+      const st = it.isSoon || it.status === 'soon' ? 'soon' : (it.isLive || it.status === 'live' ? 'live' : 'recorded');
+      sv('showStatus', st);
+      toggleSoonFields();
 
       const fillQ = (q, appVal, brVal) => {
         if (brVal) {
@@ -481,12 +524,13 @@
       meta.className = 'small';
 
       if (kind === 'wrestling') {
+        const stateTxt = it.isSoon || it.status === 'soon' ? '• قريباً' : (it.isLive ? '• LIVE' : '• مسجل');
         const badges = ['1080','720','480','360'].map(res => {
           if (it[`browser${res}`]) return `${res}p(متصفح)`;
           if (it[`app${res}`]) return `${res}p(تطبيق)`;
           return '';
         }).filter(Boolean).join(' • ');
-        meta.textContent = `${it.org || 'WWE'} ${it.isLive ? '• LIVE' : ''} ${badges ? '• ' + badges : ''}`;
+        meta.textContent = `${it.org || 'WWE'} ${stateTxt} ${badges ? '• ' + badges : ''}`;
       } else {
         meta.textContent = `${it.channelCategory || 'قناة'} • بث مباشر`;
       }
