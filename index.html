@@ -30,7 +30,7 @@
     .tab.active { outline: 2px solid #eab308; }
     .item { background: #1d2232; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 11px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .small { font-size: 12px; color: #b5bccd; margin-top: 3px; }
-    #log { font-size: 12px; color: #eab308; margin-top: 10px; white-space: pre-line; }
+    #log { font-size: 12px; color: #eab308; margin-top: 10px; white-space: pre-line; line-height: 1.6; }
     .hidden { display: none !important; }
     #thumbPreview, #galleryPreview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .portrait-thumb { width: 84px; height: 148px; object-fit: cover; border-radius: 8px; border: 1px solid #eab308; }
@@ -180,7 +180,6 @@
   const sv = (id, val) => { g(id).value = val ?? ''; };
   const logMsg = m => { g('log').textContent = m; };
 
-  // تعديل الصورة لتكون مستطيلاً طولياً واقفاً فقط (نسبة 9:16) مع إمكانية تحريك موضع القص
   function renderPortraitCrop(dataUrl, offsetPercent, cb) {
     const img = new Image();
     img.onload = () => {
@@ -203,7 +202,7 @@
       canvas.height = targetH;
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
-      cb(canvas.toDataURL('image/jpeg', 0.85));
+      cb(canvas.toDataURL('image/jpeg', 0.82));
     };
     img.src = dataUrl;
   }
@@ -287,12 +286,17 @@
   }
 
   function getCfg() {
-    return { token: v('token'), repo: v('repo') || 'alisonecena-ops/alawitv-data', branch: v('branch') || 'main' };
+    return {
+      token: v('token'),
+      repo: v('repo') || 'alisonecena-ops/alawitv-data',
+      branch: v('branch') || 'main'
+    };
   }
 
   function saveSettingsOnly() {
-    localStorage.setItem(CFG_KEY, JSON.stringify(getCfg()));
-    logMsg('تم حفظ اعدادات التوكن.');
+    const cfg = getCfg();
+    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    logMsg(cfg.token ? 'تم حفظ التوكن وإعدادات المستودع.' : 'تم حفظ المستودع والفرع (حقل التوكن فارغ).');
   }
 
   function loadSettings() {
@@ -304,7 +308,9 @@
     } catch (_) {}
   }
 
-  function saveLocal() { localStorage.setItem(DATA_KEY, JSON.stringify(store)); }
+  function saveLocal() {
+    try { localStorage.setItem(DATA_KEY, JSON.stringify(store)); } catch (_) {}
+  }
 
   function loadLocal() {
     try {
@@ -331,10 +337,25 @@
 
   function extractArray(rawJson) {
     if (Array.isArray(rawJson)) return rawJson;
-    if (rawJson && Array.isArray(rawJson.items)) return rawJson.items;
-    if (rawJson && Array.isArray(rawJson.entries)) return rawJson.entries;
-    if (rawJson && Array.isArray(rawJson.news)) return rawJson.news;
+    if (!rawJson || typeof rawJson !== 'object') return [];
+    const dataObj = rawJson.data && typeof rawJson.data === 'object' ? rawJson.data : rawJson;
+    for (const key of ['items', 'entries', 'notices', 'news', 'wrestling', 'shows', 'channels']) {
+      if (Array.isArray(dataObj[key])) return dataObj[key];
+      if (Array.isArray(rawJson[key])) return rawJson[key];
+    }
     return [];
+  }
+
+  async function ghErrorMessage(res, fileName) {
+    let detail = '';
+    try {
+      const errJson = await res.json();
+      if (errJson && errJson.message) detail = ` (${errJson.message})`;
+    } catch (_) {}
+    if (res.status === 401) return `${fileName} -> 401 التوكن غير صالح أو منتهي الصلاحية${detail}`;
+    if (res.status === 403) return `${fileName} -> 403 مرفوض (تحقق من صلاحيات Contents للتوكن أو حد الطلبات)${detail}`;
+    if (res.status === 404) return `${fileName} -> 404 المستودع أو الفرع أو الملف غير موجود${detail}`;
+    return `${fileName} -> HTTP ${res.status}${detail}`;
   }
 
   async function readRepoFile(cfg, fileName) {
@@ -343,9 +364,10 @@
     const url = `https://api.github.com/repos/${cfg.repo}/contents/${fileName}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
     const res = await fetch(url, { headers, cache: 'no-store' });
     if (res.status === 404) return [];
-    if (!res.ok) throw new Error(`${fileName} -> HTTP ${res.status}`);
+    if (!res.ok) throw new Error(await ghErrorMessage(res, fileName));
     const data = await res.json();
-    return extractArray(JSON.parse(b64Decode(data.content || '')));
+    const decoded = b64Decode(data.content || '');
+    return decoded.trim() ? extractArray(JSON.parse(decoded)) : [];
   }
 
   async function pullAll() {
@@ -370,21 +392,40 @@
   }
 
   async function writeRepoFile(cfg, fileName, list) {
-    const headers = { Accept: 'application/vnd.github+json', Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' };
+    const headers = {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${cfg.token}`,
+      'Content-Type': 'application/json'
+    };
     const getUrl = `https://api.github.com/repos/${cfg.repo}/contents/${fileName}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
     let sha;
     const headRes = await fetch(getUrl, { headers, cache: 'no-store' });
-    if (headRes.ok) sha = (await headRes.json()).sha;
-    const body = { message: `Publish ${fileName}`, content: b64Encode(JSON.stringify(list, null, 2)), branch: cfg.branch };
+    if (headRes.ok) {
+      sha = (await headRes.json()).sha;
+    } else if (headRes.status !== 404) {
+      throw new Error(await ghErrorMessage(headRes, fileName));
+    }
+    const body = {
+      message: `Publish ${fileName}`,
+      content: b64Encode(JSON.stringify(list, null, 2)),
+      branch: cfg.branch
+    };
     if (sha) body.sha = sha;
-    const putRes = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${fileName}`, { method: 'PUT', headers, body: JSON.stringify(body) });
-    if (!putRes.ok) throw new Error(`${fileName} -> HTTP ${putRes.status}`);
+    const putRes = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${fileName}`, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify(body)
+    });
+    if (!putRes.ok) throw new Error(await ghErrorMessage(putRes, fileName));
   }
 
   async function publishAll() {
     const cfg = getCfg();
     localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
-    if (!cfg.token) { logMsg('اكتب GitHub Token اولا حتى يتم النشر.'); return; }
+    if (!cfg.token) {
+      logMsg('اكتب GitHub Token اولا حتى يتم النشر.');
+      return;
+    }
     logMsg('جاري النشر الى GitHub...');
     try {
       await writeRepoFile(cfg, 'series.json', store.wrestling);
@@ -459,13 +500,13 @@
 
       const item = {
         ...old,
-        id: old.id || `wrestling_${Date.now()}`,
+        id: old.id || `wrestling_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         title: t,
         kind: 'wrestling',
         status, isSoon, isLive,
         org: v('org') || 'WWE',
         thumbnailUrl: v('thumb'),
-        duration: v('duration'),
+        durationText: v('duration'),
         app1080: t1080 === 'app' ? q1080 : '', browser1080: t1080 === 'browser' ? q1080 : '',
         app720:  t720  === 'app' ? q720  : '', browser720:  t720  === 'browser' ? q720  : '',
         app480:  t480  === 'app' ? q480  : '', browser480:  t480  === 'browser' ? q480  : '',
@@ -479,7 +520,7 @@
       const streamUrl = v('channelStreamUrl');
       const item = {
         ...old,
-        id: old.id || `channel_${Date.now()}`,
+        id: old.id || `channel_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         title: t,
         kind: 'channel',
         isLive: true, isSoon: false,
@@ -507,7 +548,7 @@
     const idx = parseInt(v('editNewsIdx'), 10);
     const old = idx >= 0 && store.news[idx] ? store.news[idx] : {};
     const newsObj = {
-      id: old.id || `news_${Date.now()}`,
+      id: old.id || `news_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       name: name || 'تنبية',
       subject: subject || '',
       message: message || '',
@@ -532,7 +573,7 @@
 
     if (kind === 'wrestling') {
       sv('org', it.org || '');
-      sv('duration', it.duration || '');
+      sv('duration', it.durationText || it.duration || '');
       const st = it.isSoon || it.status === 'soon' ? 'soon' : (it.isLive || it.status === 'live' ? 'live' : 'recorded');
       sv('showStatus', st);
       toggleSoonFields();
