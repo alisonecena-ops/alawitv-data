@@ -1,1 +1,46 @@
-[]
+[
+  {
+    "id": "channel_1797179868_1",
+    "title": "beIN SPORTS 1",
+    "kind": "channel",
+    "isLive": true,
+    "isSoon": false,
+    "channelCategory": "كرة القدم",
+    "thumbnailUrl": "",
+    "streamUrl": "https://example.com/bein1.m3u8",
+    "app1080": "https://example.com/bein1.m3u8",
+    "browser1080": "",
+    "app720": "",
+    "browser720": "",
+    "app480": "",
+    "browser480": "",
+    "app360": "",
+    "browser360": "",
+    "dl1080": "",
+    "dl720": "",
+    "dl480": "",
+    "dl360": ""
+  },
+  {
+    "id": "channel_1797179868_2",
+    "title": "beIN SPORTS 2",
+    "kind": "channel",
+    "isLive": true,
+    "isSoon": false,
+    "channelCategory": "كرة القدم",
+    "thumbnailUrl": "",
+    "streamUrl": "https://example.com/bein2.m3u8",
+    "app1080": "https://example.com/bein2.m3u8",
+    "browser1080": "",
+    "app720": "",
+    "browser720": "",
+    "app480": "",
+    "browser480": "",
+    "app360": "",
+    "browser360": "",
+    "dl1080": "",
+    "dl720": "",
+    "dl480": "",
+    "dl360": ""
+  }
+]
