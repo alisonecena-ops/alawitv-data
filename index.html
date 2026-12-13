@@ -35,6 +35,7 @@
     #thumbPreview, #galleryPreview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .portrait-thumb { width: 84px; height: 148px; object-fit: cover; border-radius: 8px; border: 1px solid #eab308; }
     .gallery-thumb { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid #2563eb; }
+    .crop-box { background: #1a1f2e; border: 1px solid #eab308; border-radius: 10px; padding: 10px; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -70,9 +71,14 @@
       <div id="orgWrap"><label>الاتحاد</label><input type="text" id="org" placeholder="WWE / AEW / UFC" /></div>
       <div id="catWrap" class="hidden"><label>تصنيف القناة</label><input type="text" id="cat" placeholder="كرة القدم / اخبار / ترفيهي" /></div>
       <div>
-        <label>صورة العرض / القناة (طولية عمودية فقط)</label>
+        <label>صورة العرض / القناة (مستطيل طولي واقف فقط)</label>
         <input type="text" id="thumb" placeholder="https://... أو اختر صورة من الاستوديو" oninput="updatePortraitPreview()" />
         <input type="file" id="thumbFile" accept="image/*" style="margin-top:6px;" onchange="handlePortraitImage(event)" />
+        <div id="cropControls" class="crop-box hidden">
+          <label>تعديل موضع القص الطولي (الازاحة العمودية)</label>
+          <input type="range" id="cropOffsetY" min="0" max="100" value="50" oninput="applyCropOffset()" />
+          <div class="small" id="cropHint">المقاس الناتج: مستطيل واقف (540x960)</div>
+        </div>
         <div id="thumbPreview"></div>
       </div>
       <div id="durWrap"><label>المدة</label><input type="text" id="duration" placeholder="01:30:00" /></div>
@@ -163,30 +169,34 @@
 
 <script>
   const CFG_KEY = 'alawi_gh_simple_cfg';
-  const DATA_KEY = 'alawi_gh_simple_data_v2';
+  const DATA_KEY = 'alawi_gh_simple_data_v3';
   let kind = 'wrestling';
   let store = { wrestling: [], channel: [], news: [] };
   let currentMatchImages = [];
+  let rawPortraitSource = '';
 
   const g = id => document.getElementById(id);
   const v = id => g(id).value.trim();
   const sv = (id, val) => { g(id).value = val ?? ''; };
   const logMsg = m => { g('log').textContent = m; };
 
-  // تحويل اي صورة من الاستوديو الى مستطيل طولي واقف (نسبة 9:16)
-  function cropToPortraitDataUrl(dataUrl, cb) {
+  // تعديل الصورة لتكون مستطيلاً طولياً واقفاً فقط (نسبة 9:16) مع إمكانية تحريك موضع القص
+  function renderPortraitCrop(dataUrl, offsetPercent, cb) {
     const img = new Image();
     img.onload = () => {
       const targetW = 540, targetH = 960;
       const targetRatio = targetW / targetH;
       const srcRatio = img.width / img.height;
       let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      const factor = Math.max(0, Math.min(100, offsetPercent)) / 100;
       if (srcRatio > targetRatio) {
         sw = img.height * targetRatio;
-        sx = (img.width - sw) / 2;
+        sx = (img.width - sw) * 0.5;
+        sy = 0;
       } else {
         sh = img.width / targetRatio;
-        sy = (img.height - sh) / 2;
+        sx = 0;
+        sy = Math.max(0, (img.height - sh) * factor);
       }
       const canvas = document.createElement('canvas');
       canvas.width = targetW;
@@ -196,6 +206,15 @@
       cb(canvas.toDataURL('image/jpeg', 0.85));
     };
     img.src = dataUrl;
+  }
+
+  function applyCropOffset() {
+    if (!rawPortraitSource) return;
+    const pct = parseInt(g('cropOffsetY').value, 10) || 50;
+    renderPortraitCrop(rawPortraitSource, pct, portraitUrl => {
+      sv('thumb', portraitUrl);
+      updatePortraitPreview();
+    });
   }
 
   function updatePortraitPreview() {
@@ -214,18 +233,16 @@
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      cropToPortraitDataUrl(reader.result, portraitUrl => {
+      rawPortraitSource = reader.result;
+      g('cropControls').classList.remove('hidden');
+      sv('cropOffsetY', '50');
+      renderPortraitCrop(rawPortraitSource, 50, portraitUrl => {
         sv('thumb', portraitUrl);
         updatePortraitPreview();
-        logMsg('تم ضبط الصورة بشكل طولي واقف.');
+        logMsg('تم ضبط الصورة بشكل مستطيل طولي واقف.');
       });
     };
     reader.readAsDataURL(file);
-  }
-
-  function syncMatchImagesFromText() {
-    const lines = g('matchPhotosText').value.split('\n').map(s => s.trim()).filter(Boolean);
-    if (lines.length) currentMatchImages = lines;
   }
 
   function updateGalleryPreview() {
@@ -406,6 +423,8 @@
     ['title','org','cat','thumb','duration','wUrl1080','wUrl720','wUrl480','wUrl360','dl1080','dl720','dl480','dl360','channelStreamUrl','matchPhotosText','matchDesc'].forEach(id => sv(id, ''));
     g('thumbFile').value = '';
     g('matchPhotosFile').value = '';
+    g('cropControls').classList.add('hidden');
+    rawPortraitSource = '';
     currentMatchImages = [];
     updatePortraitPreview();
     updateGalleryPreview();
@@ -470,7 +489,6 @@
         browser1080: '', app720: '', browser720: '', app480: '', browser480: '', app360: '', browser360: '',
         dl1080: '', dl720: '', dl480: '', dl360: ''
       };
-      // القنوات الجديدة تنزل في البداية
       if (idx >= 0) store.channel[idx] = item; else store.channel.unshift(item);
     }
 
