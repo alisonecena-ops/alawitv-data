@@ -7,35 +7,20 @@
   <style>
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
     body { margin: 0; background: #0b0d14; color: #fff; padding: 14px; }
-    .box { max-width: 960px; margin: 0 auto; }
-    .card {
-      background: #141721; border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 12px; padding: 14px; margin-bottom: 12px;
-    }
+    .box { max-width: 980px; margin: 0 auto; }
+    .card { background: #141721; border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
     .gold-border { border-color: #eab308; }
     h2, h3, h4 { margin: 0 0 10px; color: #eab308; }
     h4 { margin-top: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-    .q-row {
-      display: grid; grid-template-columns: 72px 1fr 180px; gap: 8px;
-      align-items: center; background: #1a1f2e; padding: 8px 10px;
-      border-radius: 9px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .q-row { display: grid; grid-template-columns: 72px 1fr 180px; gap: 8px; align-items: center; background: #1a1f2e; padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px; }
     @media (max-width: 600px) { .q-row { grid-template-columns: 1fr; } }
-    .q-badge {
-      background: #eab308; color: #000; font-weight: bold;
-      text-align: center; padding: 6px 8px; border-radius: 7px; font-size: 13px;
-    }
+    .q-badge { background: #eab308; color: #000; font-weight: bold; text-align: center; padding: 6px 8px; border-radius: 7px; font-size: 13px; }
     label { display: block; font-size: 12px; color: #b5bccd; margin-bottom: 4px; }
-    input, select {
-      width: 100%; padding: 9px 10px; border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.16); background: #1d2232; color: #fff;
-    }
+    input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16); background: #1d2232; color: #fff; }
+    textarea { min-height: 110px; resize: vertical; }
     .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    button {
-      border: 0; border-radius: 8px; padding: 9px 14px;
-      font-weight: bold; cursor: pointer; font-size: 13px;
-    }
+    button { border: 0; border-radius: 8px; padding: 9px 14px; font-weight: bold; cursor: pointer; font-size: 13px; }
     .b-gold { background: #eab308; color: #000; }
     .b-blue { background: #2563eb; color: #fff; }
     .b-green { background: #22c55e; color: #000; }
@@ -43,35 +28,24 @@
     .b-gray { background: #282e42; color: #fff; }
     .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .tab.active { outline: 2px solid #eab308; }
-    .item {
-      background: #1d2232; border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 10px; padding: 11px; margin-bottom: 8px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-    }
+    .item { background: #1d2232; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 11px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .small { font-size: 12px; color: #b5bccd; margin-top: 3px; }
     #log { font-size: 12px; color: #eab308; margin-top: 10px; white-space: pre-line; }
     .hidden { display: none !important; }
-    #thumbPreview { max-width: 120px; border-radius: 8px; margin-top: 6px; display: none; border: 1px solid #eab308; }
+    #thumbPreview, #galleryPreview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .portrait-thumb { width: 84px; height: 148px; object-fit: cover; border-radius: 8px; border: 1px solid #eab308; }
+    .gallery-thumb { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid #2563eb; }
   </style>
 </head>
 <body>
 <div class="box">
 
   <div class="card gold-border">
-    <h2>إعدادات GitHub (استرجاع ونشر)</h2>
+    <h2>اعدادات GitHub (استرجاع ونشر)</h2>
     <div class="grid">
-      <div>
-        <label>GitHub Token</label>
-        <input type="password" id="token" placeholder="الصق التوكن هنا" />
-      </div>
-      <div>
-        <label>المستودع (Owner/Repo)</label>
-        <input type="text" id="repo" value="alisonecena-ops/alawitv-data" />
-      </div>
-      <div>
-        <label>الفرع (Branch)</label>
-        <input type="text" id="branch" value="main" />
-      </div>
+      <div><label>GitHub Token</label><input type="password" id="token" placeholder="الصق التوكن هنا" /></div>
+      <div><label>المستودع (Owner/Repo)</label><input type="text" id="repo" value="alisonecena-ops/alawitv-data" /></div>
+      <div><label>الفرع (Branch)</label><input type="text" id="branch" value="main" /></div>
     </div>
     <div class="btns">
       <button class="b-blue" onclick="pullAll()">استرجاع كل شيء</button>
@@ -84,10 +58,11 @@
   <div class="tabs">
     <button id="t-wrestling" class="tab b-red active" onclick="setKind('wrestling')">مصارعة (series.json)</button>
     <button id="t-channel" class="tab b-blue" onclick="setKind('channel')">قنوات (videos.json)</button>
+    <button id="t-news" class="tab b-gold" onclick="setKind('news')">ملاحظات تنبية واخبار (notices.json)</button>
   </div>
 
-  <div class="card">
-    <h3 id="formTitle">إضافة / تعديل عرض مصارعة</h3>
+  <div id="mediaCard" class="card">
+    <h3 id="formTitle">اضافة / تعديل عرض مصارعة</h3>
     <input type="hidden" id="editIdx" value="-1" />
 
     <div class="grid">
@@ -95,10 +70,10 @@
       <div id="orgWrap"><label>الاتحاد</label><input type="text" id="org" placeholder="WWE / AEW / UFC" /></div>
       <div id="catWrap" class="hidden"><label>تصنيف القناة</label><input type="text" id="cat" placeholder="كرة القدم / اخبار / ترفيهي" /></div>
       <div>
-        <label>صورة العرض (رابط أو اختر من الاستوديو)</label>
-        <input type="text" id="thumb" placeholder="https://... أو اختر صورة بالأسفل" oninput="updatePreview()" />
-        <input type="file" id="thumbFile" accept="image/*" style="margin-top:6px;" onchange="handleImageFile(event)" />
-        <img id="thumbPreview" alt="معاينة الصورة" />
+        <label>صورة العرض / القناة (طولية عمودية فقط)</label>
+        <input type="text" id="thumb" placeholder="https://... أو اختر صورة من الاستوديو" oninput="updatePortraitPreview()" />
+        <input type="file" id="thumbFile" accept="image/*" style="margin-top:6px;" onchange="handlePortraitImage(event)" />
+        <div id="thumbPreview"></div>
       </div>
       <div id="durWrap"><label>المدة</label><input type="text" id="duration" placeholder="01:30:00" /></div>
       <div id="liveWrap">
@@ -106,49 +81,17 @@
         <select id="showStatus" onchange="toggleSoonFields()">
           <option value="recorded">مسجل كامل</option>
           <option value="live">مباشر LIVE</option>
-          <option value="soon">محتوى قريباً (بدون رابط)</option>
+          <option value="soon">محتوى قريبا (بدون رابط)</option>
         </select>
       </div>
     </div>
 
     <div id="wrestlingFields">
-      <h4>روابط المشاهدة والدقات (حدد لكل دقة: في التطبيق أو المتصفح)</h4>
-
-      <div class="q-row">
-        <div class="q-badge">1080p</div>
-        <input type="text" id="wUrl1080" placeholder="ضع رابط المشاهدة لـ 1080p" />
-        <select id="wTarget1080">
-          <option value="app">مشاهدة في التطبيق</option>
-          <option value="browser">مشاهدة في المتصفح</option>
-        </select>
-      </div>
-
-      <div class="q-row">
-        <div class="q-badge">720p</div>
-        <input type="text" id="wUrl720" placeholder="ضع رابط المشاهدة لـ 720p" />
-        <select id="wTarget720">
-          <option value="app">مشاهدة في التطبيق</option>
-          <option value="browser">مشاهدة في المتصفح</option>
-        </select>
-      </div>
-
-      <div class="q-row">
-        <div class="q-badge">480p</div>
-        <input type="text" id="wUrl480" placeholder="ضع رابط المشاهدة لـ 480p" />
-        <select id="wTarget480">
-          <option value="app">مشاهدة في التطبيق</option>
-          <option value="browser">مشاهدة في المتصفح</option>
-        </select>
-      </div>
-
-      <div class="q-row">
-        <div class="q-badge">360p</div>
-        <input type="text" id="wUrl360" placeholder="ضع رابط المشاهدة لـ 360p" />
-        <select id="wTarget360">
-          <option value="app">مشاهدة في التطبيق</option>
-          <option value="browser">مشاهدة في المتصفح</option>
-        </select>
-      </div>
+      <h4>روابط المشاهدة والدقات</h4>
+      <div class="q-row"><div class="q-badge">1080p</div><input type="text" id="wUrl1080" placeholder="ضع رابط المشاهدة لـ 1080p" /><select id="wTarget1080"><option value="app">مشاهدة في التطبيق</option><option value="browser">مشاهدة في المتصفح</option></select></div>
+      <div class="q-row"><div class="q-badge">720p</div><input type="text" id="wUrl720" placeholder="ضع رابط المشاهدة لـ 720p" /><select id="wTarget720"><option value="app">مشاهدة في التطبيق</option><option value="browser">مشاهدة في المتصفح</option></select></div>
+      <div class="q-row"><div class="q-badge">480p</div><input type="text" id="wUrl480" placeholder="ضع رابط المشاهدة لـ 480p" /><select id="wTarget480"><option value="app">مشاهدة في التطبيق</option><option value="browser">مشاهدة في المتصفح</option></select></div>
+      <div class="q-row"><div class="q-badge">360p</div><input type="text" id="wUrl360" placeholder="ضع رابط المشاهدة لـ 360p" /><select id="wTarget360"><option value="app">مشاهدة في التطبيق</option><option value="browser">مشاهدة في المتصفح</option></select></div>
 
       <h4>روابط التحميل (1DM / نسخ الرابط)</h4>
       <div class="grid">
@@ -157,21 +100,54 @@
         <div><label>تحميل 480p</label><input type="text" id="dl480" placeholder="https://..." /></div>
         <div><label>تحميل 360p</label><input type="text" id="dl360" placeholder="https://..." /></div>
       </div>
+
+      <h4>صور نزالات ووصف النزالات</h4>
+      <div>
+        <label>صور النزالات (اختر عدة صور من الاستوديو او الصق روابط مفصولة بسطر جديد)</label>
+        <input type="file" id="matchPhotosFile" accept="image/*" multiple onchange="handleMatchPhotos(event)" />
+        <textarea id="matchPhotosText" placeholder="روابط صور النزالات (كل رابط بسطر)..." oninput="updateGalleryPreview()" style="margin-top:6px;min-height:70px;"></textarea>
+        <div id="galleryPreview"></div>
+      </div>
+      <div style="margin-top:8px;">
+        <label>وصف النزالات (يظهر اسفل صور النزالات)</label>
+        <textarea id="matchDesc" placeholder="اكتب اي كلام او تفاصيل عن النزالات..."></textarea>
+      </div>
     </div>
 
     <div id="channelFields" class="hidden">
-      <h4>رابط بث القناة المباشر (يُفتح في المشغل الداخلي أو Just Player)</h4>
+      <h4>رابط بث القناة المباشر</h4>
       <div class="grid">
-        <div>
-          <label>رابط القناة (m3u8 / mp4 / stream)</label>
-          <input type="text" id="channelStreamUrl" placeholder="https://.../stream.m3u8" />
-        </div>
+        <div><label>رابط القناة (m3u8 / mp4 / stream)</label><input type="text" id="channelStreamUrl" placeholder="https://.../stream.m3u8" /></div>
       </div>
     </div>
 
     <div class="btns">
       <button class="b-gold" onclick="saveItem()">حفظ في القائمة</button>
       <button class="b-gray" onclick="clearForm()">تفريغ</button>
+    </div>
+  </div>
+
+  <div id="newsCard" class="card hidden">
+    <h3 id="newsFormTitle">اضافة / تعديل خبر او ملاحظة تنبية</h3>
+    <input type="hidden" id="editNewsIdx" value="-1" />
+    <div class="grid">
+      <div><label>اسم الاخبار</label><input type="text" id="newsName" placeholder="اكتب اسم الخبر" /></div>
+      <div><label>شنو موضوع</label><input type="text" id="newsSubject" placeholder="اكتب موضوع الخبر او التنبية" /></div>
+      <div>
+        <label>طريقة الظهور</label>
+        <select id="newsDisplayMode">
+          <option value="inbox">عادي (يظهر داخل ورقة الاخبار للمستخدم)</option>
+          <option value="popup">مهم (يظهر للجميع فور فتح التطبيق مع زر حسنا)</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <label>رسالة الخبر الكبيرة</label>
+      <textarea id="newsMessage" placeholder="اكتب رسالة كبيرة ومفصلة هنا..."></textarea>
+    </div>
+    <div class="btns">
+      <button class="b-gold" onclick="saveNewsItem()">حفظ الخبر / التنبية</button>
+      <button class="b-gray" onclick="clearNewsForm()">تفريغ الخبر</button>
     </div>
   </div>
 
@@ -187,32 +163,104 @@
 
 <script>
   const CFG_KEY = 'alawi_gh_simple_cfg';
-  const DATA_KEY = 'alawi_gh_simple_data';
+  const DATA_KEY = 'alawi_gh_simple_data_v2';
   let kind = 'wrestling';
-  let store = { wrestling: [], channel: [] };
+  let store = { wrestling: [], channel: [], news: [] };
+  let currentMatchImages = [];
 
   const g = id => document.getElementById(id);
   const v = id => g(id).value.trim();
   const sv = (id, val) => { g(id).value = val ?? ''; };
   const logMsg = m => { g('log').textContent = m; };
 
-  function updatePreview() {
-    const src = v('thumb');
-    const img = g('thumbPreview');
-    if (src) { img.src = src; img.style.display = 'block'; }
-    else { img.style.display = 'none'; }
+  // تحويل اي صورة من الاستوديو الى مستطيل طولي واقف (نسبة 9:16)
+  function cropToPortraitDataUrl(dataUrl, cb) {
+    const img = new Image();
+    img.onload = () => {
+      const targetW = 540, targetH = 960;
+      const targetRatio = targetW / targetH;
+      const srcRatio = img.width / img.height;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (srcRatio > targetRatio) {
+        sw = img.height * targetRatio;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / targetRatio;
+        sy = (img.height - sh) / 2;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+      cb(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.src = dataUrl;
   }
 
-  function handleImageFile(e) {
+  function updatePortraitPreview() {
+    const box = g('thumbPreview');
+    box.innerHTML = '';
+    const src = v('thumb');
+    if (!src) return;
+    const im = document.createElement('img');
+    im.src = src;
+    im.className = 'portrait-thumb';
+    box.appendChild(im);
+  }
+
+  function handlePortraitImage(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      sv('thumb', reader.result);
-      updatePreview();
-      logMsg('تم تحميل الصورة من الاستوديو بنجاح (Base64).');
+      cropToPortraitDataUrl(reader.result, portraitUrl => {
+        sv('thumb', portraitUrl);
+        updatePortraitPreview();
+        logMsg('تم ضبط الصورة بشكل طولي واقف.');
+      });
     };
     reader.readAsDataURL(file);
+  }
+
+  function syncMatchImagesFromText() {
+    const lines = g('matchPhotosText').value.split('\n').map(s => s.trim()).filter(Boolean);
+    if (lines.length) currentMatchImages = lines;
+  }
+
+  function updateGalleryPreview() {
+    const box = g('galleryPreview');
+    box.innerHTML = '';
+    const manualLines = g('matchPhotosText').value.split('\n').map(s => s.trim()).filter(Boolean);
+    const list = manualLines.length ? manualLines : currentMatchImages;
+    list.forEach(src => {
+      const im = document.createElement('img');
+      im.src = src;
+      im.className = 'gallery-thumb';
+      box.appendChild(im);
+    });
+  }
+
+  function handleMatchPhotos(e) {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    let done = 0;
+    const loaded = [];
+    files.forEach(f => {
+      const r = new FileReader();
+      r.onload = () => {
+        loaded.push(r.result);
+        done++;
+        if (done === files.length) {
+          currentMatchImages = currentMatchImages.concat(loaded);
+          const urlsOnly = currentMatchImages.filter(x => !x.startsWith('data:'));
+          sv('matchPhotosText', urlsOnly.join('\n'));
+          updateGalleryPreview();
+          logMsg(`تم اضافة ${files.length} صورة نزالات.`);
+        }
+      };
+      r.readAsDataURL(f);
+    });
   }
 
   function toggleSoonFields() {
@@ -222,16 +270,12 @@
   }
 
   function getCfg() {
-    return {
-      token: v('token'),
-      repo: v('repo') || 'alisonecena-ops/alawitv-data',
-      branch: v('branch') || 'main'
-    };
+    return { token: v('token'), repo: v('repo') || 'alisonecena-ops/alawitv-data', branch: v('branch') || 'main' };
   }
 
   function saveSettingsOnly() {
     localStorage.setItem(CFG_KEY, JSON.stringify(getCfg()));
-    logMsg('تم حفظ إعدادات التوكن.');
+    logMsg('تم حفظ اعدادات التوكن.');
   }
 
   function loadSettings() {
@@ -243,15 +287,14 @@
     } catch (_) {}
   }
 
-  function saveLocal() {
-    localStorage.setItem(DATA_KEY, JSON.stringify(store));
-  }
+  function saveLocal() { localStorage.setItem(DATA_KEY, JSON.stringify(store)); }
 
   function loadLocal() {
     try {
       const d = JSON.parse(localStorage.getItem(DATA_KEY) || '{}');
       store.wrestling = Array.isArray(d.wrestling) ? d.wrestling : [];
       store.channel = Array.isArray(d.channel) ? d.channel : [];
+      store.news = Array.isArray(d.news) ? d.news : [];
     } catch (_) {}
   }
 
@@ -273,6 +316,7 @@
     if (Array.isArray(rawJson)) return rawJson;
     if (rawJson && Array.isArray(rawJson.items)) return rawJson.items;
     if (rawJson && Array.isArray(rawJson.entries)) return rawJson.entries;
+    if (rawJson && Array.isArray(rawJson.news)) return rawJson.news;
     return [];
   }
 
@@ -284,8 +328,7 @@
     if (res.status === 404) return [];
     if (!res.ok) throw new Error(`${fileName} -> HTTP ${res.status}`);
     const data = await res.json();
-    const text = b64Decode(data.content || '');
-    return extractArray(JSON.parse(text));
+    return extractArray(JSON.parse(b64Decode(data.content || '')));
   }
 
   async function pullAll() {
@@ -293,64 +336,43 @@
     localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
     logMsg('جاري الاسترجاع من GitHub...');
     try {
-      const [wr, ch] = await Promise.all([
+      const [wr, ch, nw] = await Promise.all([
         readRepoFile(cfg, 'series.json'),
-        readRepoFile(cfg, 'videos.json')
+        readRepoFile(cfg, 'videos.json'),
+        readRepoFile(cfg, 'notices.json')
       ]);
       store.wrestling = wr;
       store.channel = ch;
+      store.news = nw;
       saveLocal();
       render();
-      logMsg(`تم الاسترجاع بنجاح:\n• مصارعة (series.json): ${wr.length} عنصر\n• قنوات (videos.json): ${ch.length} عنصر`);
+      logMsg(`تم الاسترجاع بنجاح:\n• مصارعة: ${wr.length}\n• قنوات: ${ch.length}\n• اخبار وتنبيهات: ${nw.length}`);
     } catch (e) {
       logMsg('فشل الاسترجاع: ' + e.message);
     }
   }
 
   async function writeRepoFile(cfg, fileName, list) {
-    const headers = {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${cfg.token}`,
-      'Content-Type': 'application/json'
-    };
+    const headers = { Accept: 'application/vnd.github+json', Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' };
     const getUrl = `https://api.github.com/repos/${cfg.repo}/contents/${fileName}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
     let sha;
     const headRes = await fetch(getUrl, { headers, cache: 'no-store' });
-    if (headRes.ok) {
-      const headJson = await headRes.json();
-      sha = headJson.sha;
-    }
-
-    const body = {
-      message: `Publish ${fileName}`,
-      content: b64Encode(JSON.stringify(list, null, 2)),
-      branch: cfg.branch
-    };
+    if (headRes.ok) sha = (await headRes.json()).sha;
+    const body = { message: `Publish ${fileName}`, content: b64Encode(JSON.stringify(list, null, 2)), branch: cfg.branch };
     if (sha) body.sha = sha;
-
-    const putUrl = `https://api.github.com/repos/${cfg.repo}/contents/${fileName}`;
-    const putRes = await fetch(putUrl, {
-      method: 'PUT',
-      headers,
-      body: JSON.stringify(body)
-    });
-    if (!putRes.ok) {
-      const errTxt = await putRes.text();
-      throw new Error(`${fileName} -> HTTP ${putRes.status} (${errTxt.slice(0, 120)})`);
-    }
+    const putRes = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${fileName}`, { method: 'PUT', headers, body: JSON.stringify(body) });
+    if (!putRes.ok) throw new Error(`${fileName} -> HTTP ${putRes.status}`);
   }
 
   async function publishAll() {
     const cfg = getCfg();
     localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
-    if (!cfg.token) {
-      logMsg('اكتب GitHub Token أولاً حتى يتم النشر.');
-      return;
-    }
-    logMsg('جاري النشر إلى GitHub...');
+    if (!cfg.token) { logMsg('اكتب GitHub Token اولا حتى يتم النشر.'); return; }
+    logMsg('جاري النشر الى GitHub...');
     try {
       await writeRepoFile(cfg, 'series.json', store.wrestling);
       await writeRepoFile(cfg, 'videos.json', store.channel);
+      await writeRepoFile(cfg, 'notices.json', store.news);
       logMsg('تم النشر بنجاح على GitHub.');
     } catch (e) {
       logMsg('فشل النشر: ' + e.message);
@@ -360,100 +382,125 @@
   function setKind(nextKind) {
     kind = nextKind;
     const isW = kind === 'wrestling';
+    const isC = kind === 'channel';
+    const isN = kind === 'news';
     g('t-wrestling').classList.toggle('active', isW);
-    g('t-channel').classList.toggle('active', !isW);
+    g('t-channel').classList.toggle('active', isC);
+    g('t-news').classList.toggle('active', isN);
+    g('mediaCard').classList.toggle('hidden', isN);
+    g('newsCard').classList.toggle('hidden', !isN);
     g('orgWrap').classList.toggle('hidden', !isW);
     g('durWrap').classList.toggle('hidden', !isW);
     g('liveWrap').classList.toggle('hidden', !isW);
     g('wrestlingFields').classList.toggle('hidden', !isW);
-    g('catWrap').classList.toggle('hidden', isW);
-    g('channelFields').classList.toggle('hidden', isW);
-    g('listTitle').textContent = isW ? 'عروض المصارعة (series.json)' : 'القنوات (videos.json)';
-    clearForm();
+    g('catWrap').classList.toggle('hidden', !isC);
+    g('channelFields').classList.toggle('hidden', !isC);
+    g('listTitle').textContent = isW ? 'عروض المصارعة (series.json)' : (isC ? 'القنوات (videos.json)' : 'الاخبار وملاحظات التنبية (notices.json)');
+    if (isN) clearNewsForm(); else clearForm();
     render();
   }
 
   function clearForm() {
     sv('editIdx', '-1');
-    g('formTitle').textContent = kind === 'wrestling' ? 'إضافة / تعديل عرض مصارعة' : 'إضافة / تعديل قناة';
-    ['title','org','cat','thumb','duration','wUrl1080','wUrl720','wUrl480','wUrl360','dl1080','dl720','dl480','dl360','channelStreamUrl']
-      .forEach(id => sv(id, ''));
+    g('formTitle').textContent = kind === 'wrestling' ? 'اضافة / تعديل عرض مصارعة' : 'اضافة / تعديل قناة';
+    ['title','org','cat','thumb','duration','wUrl1080','wUrl720','wUrl480','wUrl360','dl1080','dl720','dl480','dl360','channelStreamUrl','matchPhotosText','matchDesc'].forEach(id => sv(id, ''));
     g('thumbFile').value = '';
-    updatePreview();
+    g('matchPhotosFile').value = '';
+    currentMatchImages = [];
+    updatePortraitPreview();
+    updateGalleryPreview();
     ['wTarget1080','wTarget720','wTarget480','wTarget360'].forEach(id => sv(id, 'app'));
     sv('showStatus', 'recorded');
     toggleSoonFields();
   }
 
+  function clearNewsForm() {
+    sv('editNewsIdx', '-1');
+    g('newsFormTitle').textContent = 'اضافة / تعديل خبر او ملاحظة تنبية';
+    ['newsName','newsSubject','newsMessage'].forEach(id => sv(id, ''));
+    sv('newsDisplayMode', 'inbox');
+  }
+
   function saveItem() {
     const t = v('title');
-    if (!t) { alert('اكتب الاسم / العنوان أولاً'); return; }
+    if (!t) { alert('اكتب الاسم / العنوان اولا'); return; }
     const idx = parseInt(v('editIdx'), 10);
     const old = idx >= 0 && store[kind][idx] ? store[kind][idx] : {};
 
-    let item;
     if (kind === 'wrestling') {
       const status = v('showStatus');
       const isSoon = status === 'soon';
       const isLive = status === 'live';
-
       const q1080 = isSoon ? '' : v('wUrl1080'), t1080 = v('wTarget1080');
       const q720  = isSoon ? '' : v('wUrl720'),  t720  = v('wTarget720');
       const q480  = isSoon ? '' : v('wUrl480'),  t480  = v('wTarget480');
       const q360  = isSoon ? '' : v('wUrl360'),  t360  = v('wTarget360');
+      const lines = g('matchPhotosText').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const galleryFinal = lines.length ? lines : currentMatchImages;
 
-      item = {
+      const item = {
         ...old,
         id: old.id || `wrestling_${Date.now()}`,
         title: t,
         kind: 'wrestling',
-        status: status,
-        isSoon: isSoon,
-        isLive: isLive,
+        status, isSoon, isLive,
         org: v('org') || 'WWE',
         thumbnailUrl: v('thumb'),
         duration: v('duration'),
-        app1080: t1080 === 'app' ? q1080 : '',
-        browser1080: t1080 === 'browser' ? q1080 : '',
-        app720: t720 === 'app' ? q720 : '',
-        browser720: t720 === 'browser' ? q720 : '',
-        app480: t480 === 'app' ? q480 : '',
-        browser480: t480 === 'browser' ? q480 : '',
-        app360: t360 === 'app' ? q360 : '',
-        browser360: t360 === 'browser' ? q360 : '',
-        dl1080: isSoon ? '' : v('dl1080'),
-        dl720:  isSoon ? '' : v('dl720'),
-        dl480:  isSoon ? '' : v('dl480'),
-        dl360:  isSoon ? '' : v('dl360')
+        app1080: t1080 === 'app' ? q1080 : '', browser1080: t1080 === 'browser' ? q1080 : '',
+        app720:  t720  === 'app' ? q720  : '', browser720:  t720  === 'browser' ? q720  : '',
+        app480:  t480  === 'app' ? q480  : '', browser480:  t480  === 'browser' ? q480  : '',
+        app360:  t360  === 'app' ? q360  : '', browser360:  t360  === 'browser' ? q360  : '',
+        dl1080: isSoon ? '' : v('dl1080'), dl720: isSoon ? '' : v('dl720'), dl480: isSoon ? '' : v('dl480'), dl360: isSoon ? '' : v('dl360'),
+        matchImages: galleryFinal,
+        matchDescription: v('matchDesc')
       };
+      if (idx >= 0) store.wrestling[idx] = item; else store.wrestling.unshift(item);
     } else {
       const streamUrl = v('channelStreamUrl');
-      item = {
+      const item = {
         ...old,
         id: old.id || `channel_${Date.now()}`,
         title: t,
         kind: 'channel',
-        isLive: true,
-        isSoon: false,
+        isLive: true, isSoon: false,
         channelCategory: v('cat') || 'كرة القدم',
         thumbnailUrl: v('thumb'),
-        streamUrl: streamUrl,
-        app1080: streamUrl,
-        browser1080: '',
-        app720: '', browser720: '',
-        app480: '', browser480: '',
-        app360: '', browser360: '',
+        streamUrl, app1080: streamUrl,
+        browser1080: '', app720: '', browser720: '', app480: '', browser480: '', app360: '', browser360: '',
         dl1080: '', dl720: '', dl480: '', dl360: ''
       };
+      // القنوات الجديدة تنزل في البداية
+      if (idx >= 0) store.channel[idx] = item; else store.channel.unshift(item);
     }
-
-    if (idx >= 0) store[kind][idx] = item;
-    else store[kind].unshift(item);
 
     saveLocal();
     clearForm();
     render();
     logMsg('تم الحفظ في القائمة. اضغط "نشر على GitHub" لاعتماد التعديل.');
+  }
+
+  function saveNewsItem() {
+    const name = v('newsName');
+    const subject = v('newsSubject');
+    const message = v('newsMessage');
+    const displayMode = v('newsDisplayMode');
+    if (!name && !subject && !message) { alert('اكتب تفاصيل الخبر او التنبية اولا'); return; }
+    const idx = parseInt(v('editNewsIdx'), 10);
+    const old = idx >= 0 && store.news[idx] ? store.news[idx] : {};
+    const newsObj = {
+      id: old.id || `news_${Date.now()}`,
+      name: name || 'تنبية',
+      subject: subject || '',
+      message: message || '',
+      displayMode: displayMode === 'popup' ? 'popup' : 'inbox',
+      updatedAt: Date.now()
+    };
+    if (idx >= 0) store.news[idx] = newsObj; else store.news.unshift(newsObj);
+    saveLocal();
+    clearNewsForm();
+    render();
+    logMsg('تم حفظ الخبر / التنبية. اضغط "نشر على GitHub" لارساله للمستخدمين.');
   }
 
   function editItem(idx) {
@@ -463,7 +510,7 @@
     g('formTitle').textContent = `تعديل: ${it.title || it.name || ''}`;
     sv('title', it.title || it.name || '');
     sv('thumb', it.thumbnailUrl || it.image || '');
-    updatePreview();
+    updatePortraitPreview();
 
     if (kind === 'wrestling') {
       sv('org', it.org || '');
@@ -471,29 +518,35 @@
       const st = it.isSoon || it.status === 'soon' ? 'soon' : (it.isLive || it.status === 'live' ? 'live' : 'recorded');
       sv('showStatus', st);
       toggleSoonFields();
-
       const fillQ = (q, appVal, brVal) => {
-        if (brVal) {
-          sv(`wUrl${q}`, brVal);
-          sv(`wTarget${q}`, 'browser');
-        } else {
-          sv(`wUrl${q}`, appVal || '');
-          sv(`wTarget${q}`, 'app');
-        }
+        if (brVal) { sv(`wUrl${q}`, brVal); sv(`wTarget${q}`, 'browser'); }
+        else { sv(`wUrl${q}`, appVal || ''); sv(`wTarget${q}`, 'app'); }
       };
       fillQ('1080', it.app1080 || it.url1080 || it.url, it.browser1080);
       fillQ('720',  it.app720  || it.url720,            it.browser720);
       fillQ('480',  it.app480  || it.url480,            it.browser480);
       fillQ('360',  it.app360  || it.url360,            it.browser360);
-
-      sv('dl1080', it.dl1080 || '');
-      sv('dl720',  it.dl720  || '');
-      sv('dl480',  it.dl480  || '');
-      sv('dl360',  it.dl360  || '');
+      sv('dl1080', it.dl1080 || ''); sv('dl720', it.dl720 || ''); sv('dl480', it.dl480 || ''); sv('dl360', it.dl360 || '');
+      currentMatchImages = Array.isArray(it.matchImages) ? it.matchImages.slice() : [];
+      sv('matchPhotosText', currentMatchImages.filter(x => !x.startsWith('data:')).join('\n'));
+      sv('matchDesc', it.matchDescription || '');
+      updateGalleryPreview();
     } else {
       sv('cat', it.channelCategory || it.category || '');
       sv('channelStreamUrl', it.streamUrl || it.app1080 || it.url || '');
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function editNewsItem(idx) {
+    const n = store.news[idx];
+    if (!n) return;
+    sv('editNewsIdx', String(idx));
+    g('newsFormTitle').textContent = `تعديل خبر: ${n.name || ''}`;
+    sv('newsName', n.name || '');
+    sv('newsSubject', n.subject || '');
+    sv('newsMessage', n.message || '');
+    sv('newsDisplayMode', n.displayMode === 'popup' ? 'popup' : 'inbox');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -509,56 +562,55 @@
     const listEl = g('list');
     listEl.innerHTML = '';
 
-    store[kind].forEach((it, idx) => {
-      const name = it.title || it.name || '';
-      const text = `${name} ${it.org || ''} ${it.channelCategory || ''}`.toLowerCase();
-      if (q && !text.includes(q)) return;
-
-      const row = document.createElement('div');
-      row.className = 'item';
-
-      const info = document.createElement('div');
-      const strong = document.createElement('strong');
-      strong.textContent = name;
-      const meta = document.createElement('div');
-      meta.className = 'small';
-
-      if (kind === 'wrestling') {
-        const stateTxt = it.isSoon || it.status === 'soon' ? '• قريباً' : (it.isLive ? '• LIVE' : '• مسجل');
-        const badges = ['1080','720','480','360'].map(res => {
-          if (it[`browser${res}`]) return `${res}p(متصفح)`;
-          if (it[`app${res}`]) return `${res}p(تطبيق)`;
-          return '';
-        }).filter(Boolean).join(' • ');
-        meta.textContent = `${it.org || 'WWE'} ${stateTxt} ${badges ? '• ' + badges : ''}`;
-      } else {
-        meta.textContent = `${it.channelCategory || 'قناة'} • بث مباشر`;
-      }
-
-      info.appendChild(strong);
-      info.appendChild(meta);
-
-      const actions = document.createElement('div');
-      actions.style.display = 'flex';
-      actions.style.gap = '6px';
-
-      const bEdit = document.createElement('button');
-      bEdit.className = 'b-gold';
-      bEdit.textContent = 'تعديل';
-      bEdit.onclick = () => editItem(idx);
-
-      const bDel = document.createElement('button');
-      bDel.className = 'b-red';
-      bDel.textContent = 'حذف';
-      bDel.onclick = () => delItem(idx);
-
-      actions.appendChild(bEdit);
-      actions.appendChild(bDel);
-
-      row.appendChild(info);
-      row.appendChild(actions);
-      listEl.appendChild(row);
-    });
+    if (kind === 'news') {
+      store.news.forEach((n, idx) => {
+        const text = `${n.name || ''} ${n.subject || ''} ${n.message || ''}`.toLowerCase();
+        if (q && !text.includes(q)) return;
+        const row = document.createElement('div');
+        row.className = 'item';
+        const info = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = `${n.name || 'تنبية'} — ${n.displayMode === 'popup' ? 'يظهر فور فتح التطبيق' : 'عادي في ورقة الاخبار'}`;
+        const meta = document.createElement('div');
+        meta.className = 'small';
+        meta.textContent = `${n.subject || ''} | ${(n.message || '').slice(0, 90)}`;
+        info.appendChild(strong); info.appendChild(meta);
+        const actions = document.createElement('div');
+        actions.style.display = 'flex'; actions.style.gap = '6px';
+        const bEdit = document.createElement('button'); bEdit.className = 'b-gold'; bEdit.textContent = 'تعديل'; bEdit.onclick = () => editNewsItem(idx);
+        const bDel = document.createElement('button'); bDel.className = 'b-red'; bDel.textContent = 'حذف'; bDel.onclick = () => delItem(idx);
+        actions.appendChild(bEdit); actions.appendChild(bDel);
+        row.appendChild(info); row.appendChild(actions); listEl.appendChild(row);
+      });
+    } else {
+      store[kind].forEach((it, idx) => {
+        const name = it.title || it.name || '';
+        const text = `${name} ${it.org || ''} ${it.channelCategory || ''}`.toLowerCase();
+        if (q && !text.includes(q)) return;
+        const row = document.createElement('div');
+        row.className = 'item';
+        const info = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = name;
+        const meta = document.createElement('div');
+        meta.className = 'small';
+        if (kind === 'wrestling') {
+          const stateTxt = it.isSoon || it.status === 'soon' ? '• قريبا' : (it.isLive ? '• LIVE' : '• مسجل');
+          const badges = ['1080','720','480','360'].map(res => it[`browser${res}`] ? `${res}p(متصفح)` : (it[`app${res}`] ? `${res}p(تطبيق)` : '')).filter(Boolean).join(' • ');
+          const imgsCount = Array.isArray(it.matchImages) ? it.matchImages.length : 0;
+          meta.textContent = `${it.org || 'WWE'} ${stateTxt} ${badges ? '• ' + badges : ''} • صور نزالات: ${imgsCount}`;
+        } else {
+          meta.textContent = `${it.channelCategory || 'قناة'} • بث مباشر`;
+        }
+        info.appendChild(strong); info.appendChild(meta);
+        const actions = document.createElement('div');
+        actions.style.display = 'flex'; actions.style.gap = '6px';
+        const bEdit = document.createElement('button'); bEdit.className = 'b-gold'; bEdit.textContent = 'تعديل'; bEdit.onclick = () => editItem(idx);
+        const bDel = document.createElement('button'); bDel.className = 'b-red'; bDel.textContent = 'حذف'; bDel.onclick = () => delItem(idx);
+        actions.appendChild(bEdit); actions.appendChild(bDel);
+        row.appendChild(info); row.appendChild(actions); listEl.appendChild(row);
+      });
+    }
 
     if (!listEl.children.length) {
       const empty = document.createElement('div');
