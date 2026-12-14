@@ -73,11 +73,13 @@
     "browser480": "",
     "app360": "",
     "browser360": "",
-    "dl1080": "https://ok6-31.vkuser.net/expires/1797268191321/srcIp/151.244.148.9/pr/10/srcAg/CHROME_ANDROID/ch/-536166974/ms/95.142.206.35/type/5/sig/GLZmGyR9e1U/ct/8/urls/185.180.203.46%3B178.237.23.39/clientType/0/zs/65/id/21039019526905/video/",
-    "dl720": "https://ok6-31.vkuser.net/expires/1797268191321/srcIp/151.244.148.9/pr/10/srcAg/CHROME_ANDROID/ch/-536166974/ms/95.142.206.35/type/3/sig/8TROs5a4wS8/ct/8/urls/185.180.203.46%3B178.237.23.39/clientType/0/zs/65/id/21039019526905/video/",
-    "dl480": "https://ok6-31.vkuser.net/expires/1797268191321/srcIp/151.244.148.9/pr/10/srcAg/CHROME_ANDROID/ch/-536166974/ms/95.142.206.35/type/2/sig/IYBOjIxSaH0/ct/8/urls/185.180.203.46%3B178.237.23.39/clientType/0/zs/65/id/21039019526905/video/",
-    "dl360": "",
+    "dl1080": "https://ok6-31.vkuser.net/expires/1797322954593/srcIp/185.132.248.6/pr/10/srcAg/CHROME_ANDROID/ch/-536166974/ms/95.142.206.35/type/5/sig/qW6hYhVEasY/ct/8/urls/185.180.203.46%3B178.237.23.39/clientType/0/zs/65/id/21039019526905/video/",
+    "dl720": "https://ok6-31.vkuser.net/expires/1797322954593/srcIp/185.132.248.6/pr/10/srcAg/CHROME_ANDROID/ch/-536166974/ms/95.142.206.35/type/3/sig/YUyFY9H_nqU/ct/8/urls/185.180.203.46%3B178.237.23.39/clientType/0/zs/65/id/21039019526905/video/",
+    "dl480": "https://ok6-31.vkuser.net/expires/1797322954593/srcIp/185.132.248.6/pr/10/srcAg/CHROME_ANDROID/ch/-536166974/ms/95.142.206.35/type/2/sig/Vbw-x2Vps7s/ct/8/urls/185.180.203.46%3B178.237.23.39/clientType/0/zs/65/id/21039019526905/video/",
+    "dl360": "https://ok6-31.vkuser.net/expires/1797322954593/srcIp/185.132.248.6/pr/10/srcAg/CHROME_ANDROID/ch/-536166974/ms/95.142.206.35/type/1/sig/OoTWwb8Ffnc/ct/8/urls/185.180.203.46%3B178.237.23.39/clientType/0/zs/65/id/21039019526905/video/",
     "matchImages": [],
-    "matchDescription": ""
+    "matchDescription": "",
+    "channelCategory": "",
+    "year": ""
   }
 ]
