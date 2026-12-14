@@ -46,7 +46,7 @@
   <div class="card gold-border">
     <h2>اعدادات GitHub (استرجاع ونشر)</h2>
     <div class="grid">
-      <div><label>GitHub Token</label><input type="password" id="token" placeholder="الصق التوكن هنا" /></div>
+      <div><label>GitHub Token</label><input type="password" id="token" placeholder="الصق التوكن هنا" onchange="saveSettingsOnly()" /></div>
       <div><label>المستودع (Owner/Repo)</label><input type="text" id="repo" value="alisonecena-ops/alawitv-data" /></div>
       <div><label>الفرع (Branch)</label><input type="text" id="branch" value="main" /></div>
     </div>
@@ -70,7 +70,7 @@
     <input type="hidden" id="editIdx" value="-1" />
 
     <div class="grid">
-      <div><label>الاسم / العنوان</label><input type="text" id="title" placeholder="WWE Wrestlepalooza" /></div>
+      <div><label>الاسم / العنوان</label><input type="text" id="title" placeholder="WWE Raw" /></div>
       <div id="orgWrap"><label>الاتحاد</label><input type="text" id="org" placeholder="WWE / AEW / UFC" /></div>
       <div id="movieMetaWrap" class="hidden">
         <label>النوع</label>
@@ -114,7 +114,7 @@
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap1080" class="studio-pick hidden">
-          <label>ملف استوديو (1080p) — يرسل الرابط لملفات GitHub وينشره للتطبيق:</label>
+          <label>ملف فيديو من الاستوديو (1080p) — يرسل رابطه لملفات GitHub وينشره:</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '1080')" />
           <div class="small" id="studioInfo1080"></div>
         </div>
@@ -128,7 +128,7 @@
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap720" class="studio-pick hidden">
-          <label>ملف استوديو (720p) — يرسل الرابط لملفات GitHub وينشره للتطبيق:</label>
+          <label>ملف فيديو من الاستوديو (720p) — يرسل رابطه لملفات GitHub وينشره:</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '720')" />
           <div class="small" id="studioInfo720"></div>
         </div>
@@ -142,7 +142,7 @@
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap480" class="studio-pick hidden">
-          <label>ملف استوديو (480p) — يرسل الرابط لملفات GitHub وينشره للتطبيق:</label>
+          <label>ملف فيديو من الاستوديو (480p) — يرسل رابطه لملفات GitHub وينشره:</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '480')" />
           <div class="small" id="studioInfo480"></div>
         </div>
@@ -156,7 +156,7 @@
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap360" class="studio-pick hidden">
-          <label>ملف استوديو (360p) — يرسل الرابط لملفات GitHub وينشره للتطبيق:</label>
+          <label>ملف فيديو من الاستوديو (360p) — يرسل رابطه لملفات GitHub وينشره:</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '360')" />
           <div class="small" id="studioInfo360"></div>
         </div>
@@ -269,12 +269,12 @@
     const mb = (file.size / (1024 * 1024)).toFixed(1);
     saveItem(true);
     if (info) {
-      info.textContent = `تم إرسال الرابط (${file.name} • ${mb} MB) إلى ${q}p وحفظه في قائمة GitHub. تنبيه: رابط الاستوديو مؤقت داخل متصفحك فقط ولا يعمل بعد حذف الملف أو على جهاز آخر ما لم يكن رابط https:// مباشر.`;
+      info.textContent = `تم إرسال رابط الملف (${file.name} • ${mb} MB) إلى ${q}p وحفظه في بيانات GitHub.`;
     }
     if (v('token')) {
       await publishAll();
     } else {
-      logMsg(`تم نقل الرابط إلى ${q}p وحفظه في القائمة. أدخل GitHub Token واضغط "نشر على GitHub" لإرساله لملفات المستودع.`);
+      logMsg(`تم نقل الرابط إلى ${q}p وحفظه في القائمة. ضع التوكن واضغط "نشر على GitHub" لاعتماده.`);
     }
   }
 
@@ -462,7 +462,7 @@
     if (cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
     const url = `https://api.github.com/repos/${cfg.repo}/contents/${fileName}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
     const res = await fetch(url, { headers, cache: 'no-store' });
-    if (res.status === 404) return [];
+    if (res.status === 404) return null;
     if (!res.ok) throw new Error(await ghErrorMessage(res, fileName));
     const data = await res.json();
     const decoded = b64Decode(data.content || '');
@@ -480,13 +480,13 @@
         readRepoFile(cfg, 'videos.json'),
         readRepoFile(cfg, 'notices.json')
       ]);
-      store.wrestling = wr;
-      store.movie = mv;
-      store.channel = ch;
-      store.news = nw;
+      if (Array.isArray(wr)) store.wrestling = wr;
+      if (Array.isArray(mv)) store.movie = mv;
+      if (Array.isArray(ch)) store.channel = ch;
+      if (Array.isArray(nw)) store.news = nw;
       saveLocal();
       render();
-      logMsg(`تم الاسترجاع بنجاح:\n• مصارعة: ${wr.length}\n• افلام ومسلسلات: ${mv.length}\n• قنوات: ${ch.length}\n• اخبار وتنبيهات: ${nw.length}`);
+      logMsg(`تم الاسترجاع بنجاح:\n• مصارعة: ${store.wrestling.length}\n• افلام ومسلسلات: ${store.movie.length}\n• قنوات: ${store.channel.length}\n• اخبار وتنبيهات: ${store.news.length}`);
     } catch (e) {
       logMsg('فشل الاسترجاع: ' + e.message);
     }
@@ -692,45 +692,4 @@
   }
 
   function editItem(idx) {
-    const it = store[kind][idx];
-    if (!it) return;
-    sv('editIdx', String(idx));
-    g('formTitle').textContent = `تعديل: ${it.title || it.name || ''}`;
-    sv('title', it.title || it.name || '');
-    sv('thumb', it.thumbnailUrl || it.image || '');
-    updatePortraitPreview();
-
-    if (kind === 'wrestling' || kind === 'movie') {
-      if (kind === 'movie') {
-        sv('movieType', it.org || 'فيلم');
-        sv('cat', it.channelCategory || '');
-        sv('movieYear', it.year || '');
-      } else {
-        sv('org', it.org || '');
-      }
-      sv('duration', it.durationText || it.duration || '');
-      const st = it.isSoon || it.status === 'soon' ? 'soon' : (it.isLive || it.status === 'live' ? 'live' : 'recorded');
-      sv('showStatus', st);
-      toggleSoonFields();
-      const fillQ = (q, appVal, brVal) => {
-        if (brVal) { sv(`wUrl${q}`, brVal); sv(`wTarget${q}`, 'browser'); }
-        else { sv(`wUrl${q}`, appVal || ''); sv(`wTarget${q}`, 'app'); }
-        toggleStudioPick(q);
-      };
-      fillQ('1080', it.app1080 || it.url1080 || it.url, it.browser1080);
-      fillQ('720',  it.app720  || it.url720,            it.browser720);
-      fillQ('480',  it.app480  || it.url480,            it.browser480);
-      fillQ('360',  it.app360  || it.url360,            it.browser360);
-      sv('dl1080', it.dl1080 || ''); sv('dl720', it.dl720 || ''); sv('dl480', it.dl480 || ''); sv('dl360', it.dl360 || '');
-      currentMatchImages = Array.isArray(it.matchImages) ? it.matchImages.slice() : [];
-      sv('matchPhotosText', currentMatchImages.filter(x => !x.startsWith('data:')).join('\n'));
-      sv('matchDesc', it.matchDescription || '');
-      updateGalleryPreview();
-    } else {
-      sv('cat', it.channelCategory || it.category || '');
-      sv('channelStreamUrl', it.streamUrl || it.app1080 || it.url || '');
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function editNewsItem
+    const it = store[kind][idx
