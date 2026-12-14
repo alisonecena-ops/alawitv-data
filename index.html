@@ -108,13 +108,13 @@
 
       <div class="q-row">
         <div class="q-badge">1080p</div>
-        <input type="text" id="wUrl1080" placeholder="ضع رابط المشاهدة لـ 1080p" />
+        <input type="text" id="wUrl1080" placeholder="ضع رابط المشاهدة لـ 1080p" oninput="syncLinkState('1080')" />
         <select id="wTarget1080" onchange="toggleStudioPick('1080')">
           <option value="app">رابط مؤقت (تطبيق)</option>
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap1080" class="studio-pick hidden">
-          <label>ملف فيديو من الاستوديو (1080p) — يرسل رابطه لملفات GitHub وينشره:</label>
+          <label>ملف فيديو من الاستوديو (1080p) — يرسل الرابط لملفات GitHub وينشره:</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '1080')" />
           <div class="small" id="studioInfo1080"></div>
         </div>
@@ -122,13 +122,13 @@
 
       <div class="q-row">
         <div class="q-badge">720p</div>
-        <input type="text" id="wUrl720" placeholder="ضع رابط المشاهدة لـ 720p" />
+        <input type="text" id="wUrl720" placeholder="ضع رابط المشاهدة لـ 720p" oninput="syncLinkState('720')" />
         <select id="wTarget720" onchange="toggleStudioPick('720')">
           <option value="app">رابط مؤقت (تطبيق)</option>
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap720" class="studio-pick hidden">
-          <label>ملف فيديو من الاستوديو (720p) — يرسل رابطه لملفات GitHub وينشره:</label>
+          <label>ملف فيديو من الاستوديو (720p) — يرسل الرابط لملفات GitHub وينشره:</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '720')" />
           <div class="small" id="studioInfo720"></div>
         </div>
@@ -136,13 +136,13 @@
 
       <div class="q-row">
         <div class="q-badge">480p</div>
-        <input type="text" id="wUrl480" placeholder="ضع رابط المشاهدة لـ 480p" />
+        <input type="text" id="wUrl480" placeholder="ضع رابط المشاهدة لـ 480p" oninput="syncLinkState('480')" />
         <select id="wTarget480" onchange="toggleStudioPick('480')">
           <option value="app">رابط مؤقت (تطبيق)</option>
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap480" class="studio-pick hidden">
-          <label>ملف فيديو من الاستوديو (480p) — يرسل رابطه لملفات GitHub وينشره:</label>
+          <label>ملف فيديو من الاستوديو (480p) — يرسل الرابط لملفات GitHub وينشره:</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '480')" />
           <div class="small" id="studioInfo480"></div>
         </div>
@@ -150,13 +150,13 @@
 
       <div class="q-row">
         <div class="q-badge">360p</div>
-        <input type="text" id="wUrl360" placeholder="ضع رابط المشاهدة لـ 360p" />
+        <input type="text" id="wUrl360" placeholder="ضع رابط المشاهدة لـ 360p" oninput="syncLinkState('360')" />
         <select id="wTarget360" onchange="toggleStudioPick('360')">
           <option value="app">رابط مؤقت (تطبيق)</option>
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap360" class="studio-pick hidden">
-          <label>ملف فيديو من الاستوديو (360p) — يرسل رابطه لملفات GitHub وينشره:</label>
+          <label>ملف فيديو من الاستوديو (360p) — يرسل الرابط لملفات GitHub وينشره:</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '360')" />
           <div class="small" id="studioInfo360"></div>
         </div>
@@ -251,6 +251,19 @@
     const mode = v(`wTarget${q}`);
     const wrap = g(`studioWrap${q}`);
     if (wrap) wrap.classList.toggle('hidden', mode !== 'browser');
+    syncLinkState(q);
+  }
+
+  function syncLinkState(q) {
+    const info = g(`studioInfo${q}`);
+    if (!info) return;
+    const val = v(`wUrl${q}`);
+    if (!val) return;
+    if (val.startsWith('blob:')) {
+      info.textContent = `رابط متصفح مؤقت (${val}) — محفوظ في خانة ${q}p، لكنه خاص بجلسة المتصفح الحالية فقط ولا يعمل بعد حذف الملف أو على أجهزة أخرى ما لم يكن رابط https:// مباشر.`;
+    } else if (/^https?:\/\//i.test(val)) {
+      info.textContent = `رابط شبكة (${val}) — يُحفظ داخل ملف GitHub ويشتغل للتطبيق حتى بعد حذف الملف من الاستوديو.`;
+    }
   }
 
   async function handleStudioVideo(e, q) {
@@ -268,13 +281,11 @@
     }
     const mb = (file.size / (1024 * 1024)).toFixed(1);
     saveItem(true);
-    if (info) {
-      info.textContent = `تم إرسال رابط الملف (${file.name} • ${mb} MB) إلى ${q}p وحفظه في بيانات GitHub.`;
-    }
+    syncLinkState(q);
     if (v('token')) {
       await publishAll();
     } else {
-      logMsg(`تم نقل الرابط إلى ${q}p وحفظه في القائمة. ضع التوكن واضغط "نشر على GitHub" لاعتماده.`);
+      logMsg(`تم نقل رابط الملف (${file.name} • ${mb} MB) إلى ${q}p وحفظه في القائمة. أدخل GitHub Token واضغط "نشر على GitHub" لاعتماده.`);
     }
   }
 
@@ -692,4 +703,135 @@
   }
 
   function editItem(idx) {
-    const it = store[kind][idx
+    const it = store[kind][idx];
+    if (!it) return;
+    sv('editIdx', String(idx));
+    g('formTitle').textContent = `تعديل: ${it.title || it.name || ''}`;
+    sv('title', it.title || it.name || '');
+    sv('thumb', it.thumbnailUrl || it.image || '');
+    updatePortraitPreview();
+
+    if (kind === 'wrestling' || kind === 'movie') {
+      if (kind === 'movie') {
+        sv('movieType', it.org || 'فيلم');
+        sv('cat', it.channelCategory || '');
+        sv('movieYear', it.year || '');
+      } else {
+        sv('org', it.org || '');
+      }
+      sv('duration', it.durationText || it.duration || '');
+      const st = it.isSoon || it.status === 'soon' ? 'soon' : (it.isLive || it.status === 'live' ? 'live' : 'recorded');
+      sv('showStatus', st);
+      toggleSoonFields();
+      const fillQ = (q, appVal, brVal) => {
+        if (brVal) { sv(`wUrl${q}`, brVal); sv(`wTarget${q}`, 'browser'); }
+        else { sv(`wUrl${q}`, appVal || ''); sv(`wTarget${q}`, 'app'); }
+        toggleStudioPick(q);
+      };
+      fillQ('1080', it.app1080 || it.url1080 || it.url, it.browser1080);
+      fillQ('720',  it.app720  || it.url720,            it.browser720);
+      fillQ('480',  it.app480  || it.url480,            it.browser480);
+      fillQ('360',  it.app360  || it.url360,            it.browser360);
+      sv('dl1080', it.dl1080 || ''); sv('dl720', it.dl720 || ''); sv('dl480', it.dl480 || ''); sv('dl360', it.dl360 || '');
+      currentMatchImages = Array.isArray(it.matchImages) ? it.matchImages.slice() : [];
+      sv('matchPhotosText', currentMatchImages.filter(x => !x.startsWith('data:')).join('\n'));
+      sv('matchDesc', it.matchDescription || '');
+      updateGalleryPreview();
+    } else {
+      sv('cat', it.channelCategory || it.category || '');
+      sv('channelStreamUrl', it.streamUrl || it.app1080 || it.url || '');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function editNewsItem(idx) {
+    const n = store.news[idx];
+    if (!n) return;
+    sv('editNewsIdx', String(idx));
+    g('newsFormTitle').textContent = `تعديل خبر: ${n.name || ''}`;
+    sv('newsName', n.name || '');
+    sv('newsSubject', n.subject || '');
+    sv('newsMessage', n.message || '');
+    sv('newsDisplayMode', n.displayMode === 'popup' ? 'popup' : 'inbox');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function delItem(idx) {
+    if (!confirm('حذف هذا العنصر؟')) return;
+    store[kind].splice(idx, 1);
+    saveLocal();
+    render();
+  }
+
+  function render() {
+    const q = v('q').toLowerCase();
+    const listEl = g('list');
+    listEl.innerHTML = '';
+
+    if (kind === 'news') {
+      store.news.forEach((n, idx) => {
+        const text = `${n.name || ''} ${n.subject || ''} ${n.message || ''}`.toLowerCase();
+        if (q && !text.includes(q)) return;
+        const row = document.createElement('div');
+        row.className = 'item';
+        const info = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = `${n.name || 'تنبية'} — ${n.displayMode === 'popup' ? 'يظهر فور فتح التطبيق' : 'عادي في ورقة الاخبار'}`;
+        const meta = document.createElement('div');
+        meta.className = 'small';
+        meta.textContent = `${n.subject || ''} | ${(n.message || '').slice(0, 90)}`;
+        info.appendChild(strong); info.appendChild(meta);
+        const actions = document.createElement('div');
+        actions.style.display = 'flex'; actions.style.gap = '6px';
+        const bEdit = document.createElement('button'); bEdit.className = 'b-gold'; bEdit.textContent = 'تعديل'; bEdit.onclick = () => editNewsItem(idx);
+        const bDel = document.createElement('button'); bDel.className = 'b-red'; bDel.textContent = 'حذف'; bDel.onclick = () => delItem(idx);
+        actions.appendChild(bEdit); actions.appendChild(bDel);
+        row.appendChild(info); row.appendChild(actions); listEl.appendChild(row);
+      });
+    } else {
+      store[kind].forEach((it, idx) => {
+        const name = it.title || it.name || '';
+        const text = `${name} ${it.org || ''} ${it.channelCategory || ''}`.toLowerCase();
+        if (q && !text.includes(q)) return;
+        const row = document.createElement('div');
+        row.className = 'item';
+        const info = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = name;
+        const meta = document.createElement('div');
+        meta.className = 'small';
+        if (kind === 'wrestling' || kind === 'movie') {
+          const stateTxt = it.isSoon || it.status === 'soon' ? '• قريبا' : (it.isLive ? '• LIVE' : '• مسجل');
+          const badges = ['1080','720','480','360'].map(res => it[`browser${res}`] ? `${res}p(ثابت)` : (it[`app${res}`] ? `${res}p(مؤقت)` : '')).filter(Boolean).join(' • ');
+          const extra = kind === 'movie' ? `${it.org || 'فيلم'} • ${it.channelCategory || ''} ${it.year || ''}` : `${it.org || 'WWE'} • صور نزالات: ${Array.isArray(it.matchImages) ? it.matchImages.length : 0}`;
+          meta.textContent = `${extra} ${stateTxt} ${badges ? '• ' + badges : ''}`;
+        } else {
+          meta.textContent = `${it.channelCategory || 'قناة'} • بث مباشر`;
+        }
+        info.appendChild(strong); info.appendChild(meta);
+        const actions = document.createElement('div');
+        actions.style.display = 'flex'; actions.style.gap = '6px';
+        const bEdit = document.createElement('button'); bEdit.className = 'b-gold'; bEdit.textContent = 'تعديل'; bEdit.onclick = () => editItem(idx);
+        const bDel = document.createElement('button'); bDel.className = 'b-red'; bDel.textContent = 'حذف'; bDel.onclick = () => delItem(idx);
+        actions.appendChild(bEdit); actions.appendChild(bDel);
+        row.appendChild(info); row.appendChild(actions); listEl.appendChild(row);
+      });
+    }
+
+    if (!listEl.children.length) {
+      const empty = document.createElement('div');
+      empty.className = 'small';
+      empty.textContent = 'لا توجد عناصر.';
+      listEl.appendChild(empty);
+    }
+  }
+
+  loadSettings();
+  loadLocal();
+  setKind('wrestling');
+  if (v('token')) {
+    pullAll();
+  }
+</script>
+</body>
+</html>
