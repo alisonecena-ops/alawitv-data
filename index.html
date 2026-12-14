@@ -16,7 +16,9 @@
     .q-row { display: grid; grid-template-columns: 72px 1fr 195px; gap: 8px; align-items: center; background: #1a1f2e; padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px; }
     @media (max-width: 640px) { .q-row { grid-template-columns: 1fr; } }
     .q-badge { background: #eab308; color: #000; font-weight: bold; text-align: center; padding: 6px 8px; border-radius: 7px; font-size: 13px; }
-    .studio-pick { grid-column: 1 / -1; background: #121624; border: 1px dashed #eab308; border-radius: 8px; padding: 8px; margin-top: 2px; font-size: 12px; color: #eab308; }
+    .studio-pick { grid-column: 1 / -1; background: #121624; border: 1px dashed #eab308; border-radius: 8px; padding: 10px; margin-top: 4px; font-size: 12px; color: #eab308; }
+    .studio-link-bar { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+    .studio-link-bar input { flex: 1; min-width: 200px; }
     label { display: block; font-size: 12px; color: #b5bccd; margin-bottom: 4px; }
     input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16); background: #1d2232; color: #fff; }
     textarea { min-height: 110px; resize: vertical; }
@@ -114,9 +116,15 @@
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap1080" class="studio-pick hidden">
-          <label>اختيار مقطع من الاستوديو (للملفات الثابتة — ارفع الفيديو على استضافة ثم الصق رابطه الثابت):</label>
+          <label>اختر مقطع من الاستوديو لدقة 1080p ثم ضع رابطه ليُثبّت مباشرة في الخانة:</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '1080')" />
           <div class="small" id="studioInfo1080"></div>
+          <div class="studio-link-bar">
+            <input type="text" id="studioLink1080" placeholder="الصق أو اكتب رابط الفيديو لـ 1080p هنا..." />
+            <button type="button" class="b-blue" onclick="pasteFromClipboard('1080')">لصق</button>
+            <button type="button" class="b-gold" onclick="applyStudioLink('1080', false)">تثبيت بالمشاهدة</button>
+            <button type="button" class="b-green" onclick="applyStudioLink('1080', true)">مشاهدة + تحميل</button>
+          </div>
         </div>
       </div>
 
@@ -128,9 +136,15 @@
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap720" class="studio-pick hidden">
-          <label>اختيار مقطع من الاستوديو لـ 720p:</label>
+          <label>اختر مقطع من الاستوديو لدقة 720p ثم ضع رابطه ليُثبّت مباشرة في الخانة:</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '720')" />
           <div class="small" id="studioInfo720"></div>
+          <div class="studio-link-bar">
+            <input type="text" id="studioLink720" placeholder="الصق أو اكتب رابط الفيديو لـ 720p هنا..." />
+            <button type="button" class="b-blue" onclick="pasteFromClipboard('720')">لصق</button>
+            <button type="button" class="b-gold" onclick="applyStudioLink('720', false)">تثبيت بالمشاهدة</button>
+            <button type="button" class="b-green" onclick="applyStudioLink('720', true)">مشاهدة + تحميل</button>
+          </div>
         </div>
       </div>
 
@@ -142,9 +156,15 @@
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap480" class="studio-pick hidden">
-          <label>اختيار مقطع من الاستوديو لـ 480p:</label>
+          <label>اختر مقطع من الاستوديو لدقة 480p ثم ضع رابطه ليُثبّت مباشرة في الخانة:</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '480')" />
           <div class="small" id="studioInfo480"></div>
+          <div class="studio-link-bar">
+            <input type="text" id="studioLink480" placeholder="الصق أو اكتب رابط الفيديو لـ 480p هنا..." />
+            <button type="button" class="b-blue" onclick="pasteFromClipboard('480')">لصق</button>
+            <button type="button" class="b-gold" onclick="applyStudioLink('480', false)">تثبيت بالمشاهدة</button>
+            <button type="button" class="b-green" onclick="applyStudioLink('480', true)">مشاهدة + تحميل</button>
+          </div>
         </div>
       </div>
 
@@ -156,9 +176,15 @@
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap360" class="studio-pick hidden">
-          <label>اختيار مقطع من الاستوديو لـ 360p:</label>
+          <label>اختر مقطع من الاستوديو لدقة 360p ثم ضع رابطه ليُثبّت مباشرة في الخانة:</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '360')" />
           <div class="small" id="studioInfo360"></div>
+          <div class="studio-link-bar">
+            <input type="text" id="studioLink360" placeholder="الصق أو اكتب رابط الفيديو لـ 360p هنا..." />
+            <button type="button" class="b-blue" onclick="pasteFromClipboard('360')">لصق</button>
+            <button type="button" class="b-gold" onclick="applyStudioLink('360', false)">تثبيت بالمشاهدة</button>
+            <button type="button" class="b-green" onclick="applyStudioLink('360', true)">مشاهدة + تحميل</button>
+          </div>
         </div>
       </div>
 
@@ -258,9 +284,40 @@
     if (!file) { if (info) info.textContent = ''; return; }
     const mb = (file.size / (1024 * 1024)).toFixed(1);
     if (info) {
-      info.textContent = `تم اختيار: ${file.name} (${mb} MB). ملاحظة: ارفع هذا المقطع على رابط ثابت ثم الصقه في خانة ${q}p أعلاه حتى يعمل بالتطبيق بعد مسحه من الاستوديو.`;
+      info.textContent = `تم اختيار: ${file.name} (${mb} MB). الصق رابط الفيديو بالأسفل واضغط "تثبيت بالمشاهدة".`;
     }
+    const linkInput = g(`studioLink${q}`);
+    if (linkInput) linkInput.focus();
     logMsg(`تم اختيار فيديو من الاستوديو لدقة ${q}p: ${file.name} (${mb} MB).`);
+  }
+
+  async function pasteFromClipboard(q) {
+    try {
+      const txt = (await navigator.clipboard.readText()).trim();
+      if (txt) {
+        sv(`studioLink${q}`, txt);
+        logMsg(`تم لصق الرابط في خانة ${q}p.`);
+      } else {
+        logMsg('الحافظة فارغة — الصق الرابط يدوياً في الخانة.');
+      }
+    } catch (_) {
+      logMsg('اضغط مطولاً داخل خانة الرابط واختر لصق.');
+    }
+  }
+
+  function applyStudioLink(q, alsoDownload) {
+    const url = v(`studioLink${q}`);
+    if (!url) {
+      alert(`اكتب أو الصق رابط الفيديو لدقة ${q}p أولاً`);
+      return;
+    }
+    sv(`wUrl${q}`, url);
+    sv(`wTarget${q}`, 'browser');
+    toggleStudioPick(q);
+    if (alsoDownload) {
+      sv(`dl${q}`, url);
+    }
+    logMsg(`تم تثبيت رابط ${q}p في خانة المشاهدة${alsoDownload ? ' والتحميل' : ''}. اضغط "حفظ في القائمة".`);
   }
 
   function renderPortraitCrop(dataUrl, offsetPercent, cb) {
@@ -557,7 +614,7 @@
   function clearForm() {
     sv('editIdx', '-1');
     g('formTitle').textContent = kind === 'wrestling' ? 'اضافة / تعديل عرض مصارعة' : (kind === 'movie' ? 'اضافة / تعديل فيلم او مسلسل' : 'اضافة / تعديل قناة');
-    ['title','org','cat','movieYear','thumb','duration','wUrl1080','wUrl720','wUrl480','wUrl360','dl1080','dl720','dl480','dl360','channelStreamUrl','matchPhotosText','matchDesc'].forEach(id => sv(id, ''));
+    ['title','org','cat','movieYear','thumb','duration','wUrl1080','wUrl720','wUrl480','wUrl360','studioLink1080','studioLink720','studioLink480','studioLink360','dl1080','dl720','dl480','dl360','channelStreamUrl','matchPhotosText','matchDesc'].forEach(id => sv(id, ''));
     sv('movieType', 'فيلم');
     g('thumbFile').value = '';
     g('matchPhotosFile').value = '';
@@ -593,10 +650,10 @@
       const status = v('showStatus');
       const isSoon = status === 'soon';
       const isLive = status === 'live';
-      const q1080 = isSoon ? '' : v('wUrl1080'), t1080 = v('wTarget1080');
-      const q720  = isSoon ? '' : v('wUrl720'),  t720  = v('wTarget720');
-      const q480  = isSoon ? '' : v('wUrl480'),  t480  = v('wTarget480');
-      const q360  = isSoon ? '' : v('wUrl360'),  t360  = v('wTarget360');
+      const q1080 = isSoon ? (old.app1080 || old.browser1080 || '') : (v('wUrl1080') || v('studioLink1080')), t1080 = v('wTarget1080');
+      const q720  = isSoon ? (old.app720  || old.browser720  || '') : (v('wUrl720')  || v('studioLink720')),  t720  = v('wTarget720');
+      const q480  = isSoon ? (old.app480  || old.browser480  || '') : (v('wUrl480')  || v('studioLink480')),  t480  = v('wTarget480');
+      const q360  = isSoon ? (old.app360  || old.browser360  || '') : (v('wUrl360')  || v('studioLink360')),  t360  = v('wTarget360');
       const lines = g('matchPhotosText').value.split('\n').map(s => s.trim()).filter(Boolean);
       const galleryFinal = lines.length ? lines : currentMatchImages;
 
@@ -615,7 +672,10 @@
         app720:  t720  === 'app' ? q720  : '', browser720:  t720  === 'browser' ? q720  : '',
         app480:  t480  === 'app' ? q480  : '', browser480:  t480  === 'browser' ? q480  : '',
         app360:  t360  === 'app' ? q360  : '', browser360:  t360  === 'browser' ? q360  : '',
-        dl1080: isSoon ? '' : v('dl1080'), dl720: isSoon ? '' : v('dl720'), dl480: isSoon ? '' : v('dl480'), dl360: isSoon ? '' : v('dl360'),
+        dl1080: isSoon ? (old.dl1080 || '') : v('dl1080'),
+        dl720:  isSoon ? (old.dl720  || '') : v('dl720'),
+        dl480:  isSoon ? (old.dl480  || '') : v('dl480'),
+        dl360:  isSoon ? (old.dl360  || '') : v('dl360'),
         matchImages: kind === 'wrestling' ? galleryFinal : [],
         matchDescription: v('matchDesc')
       };
@@ -688,8 +748,8 @@
       sv('showStatus', st);
       toggleSoonFields();
       const fillQ = (q, appVal, brVal) => {
-        if (brVal) { sv(`wUrl${q}`, brVal); sv(`wTarget${q}`, 'browser'); }
-        else { sv(`wUrl${q}`, appVal || ''); sv(`wTarget${q}`, 'app'); }
+        if (brVal) { sv(`wUrl${q}`, brVal); sv(`studioLink${q}`, brVal); sv(`wTarget${q}`, 'browser'); }
+        else { sv(`wUrl${q}`, appVal || ''); sv(`studioLink${q}`, appVal || ''); sv(`wTarget${q}`, 'app'); }
         toggleStudioPick(q);
       };
       fillQ('1080', it.app1080 || it.url1080 || it.url, it.browser1080);
