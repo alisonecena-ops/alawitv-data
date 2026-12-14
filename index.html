@@ -84,7 +84,21 @@
           <option value="مسلسل">مسلسل</option>
         </select>
       </div>
-      <div id="catWrap" class="hidden"><label>التصنيف</label><input type="text" id="cat" placeholder="أكشن / دراما / كرة القدم / اخبار" /></div>
+      <div id="catWrap" class="hidden">
+        <label id="catLabel">التصنيف</label>
+        <input type="text" id="cat" placeholder="أكشن / دراما" />
+        <select id="channelRegionSelect" class="hidden" style="margin-top:6px;">
+          <option value="كرة القدم">كرة القدم</option>
+          <option value="عالمي">عالمي</option>
+          <option value="عربي">عربي</option>
+          <option value="امريكا">امريكا</option>
+          <option value="بريطانيا">بريطانيا</option>
+          <option value="فرنسا">فرنسا</option>
+          <option value="تركيا">تركيا</option>
+          <option value="المانيا">المانيا</option>
+          <option value="اسبانيا">اسبانيا</option>
+        </select>
+      </div>
       <div id="yearWrap" class="hidden"><label>السنة</label><input type="text" id="movieYear" placeholder="2026" /></div>
       <div>
         <label>صورة العرض / الفيلم / القناة (مستطيل طولي واقف فقط)</label>
@@ -281,9 +295,15 @@
 
   function detectCat(title, group) {
     const t = `${title || ''} ${group || ''}`.toLowerCase();
+    if (['اسبان', 'spain', 'la liga'].some(k => t.includes(k))) return 'اسبانيا';
+    if (['المان', 'germany', 'bundesliga'].some(k => t.includes(k))) return 'المانيا';
+    if (['ترك', 'turkey', 'trt'].some(k => t.includes(k))) return 'تركيا';
+    if (['فرنس', 'france', 'tf1', 'm6'].some(k => t.includes(k))) return 'فرنسا';
+    if (['بريطان', 'uk', 'bbc', 'sky', 'itv'].some(k => t.includes(k))) return 'بريطانيا';
+    if (['امريك', 'usa', 'cnn', 'abc', 'cbs'].some(k => t.includes(k))) return 'امريكا';
     if (['sport', 'bein', 'football', 'soccer', 'كرة', 'رياض', 'kooora', 'ssc', 'alkass', 'ufc', 'wwe'].some(k => t.includes(k))) return 'كرة القدم';
-    if (['news', 'خبر', 'اخبار', 'أخبار', 'bbc', 'cnn', 'aljazeera', 'الجزيرة', 'العربية', 'الحدث', 'sky'].some(k => t.includes(k))) return 'اخبار';
-    return 'ترفيهي';
+    if (['عرب', 'arab', 'mbc', 'rotana', 'الجزيرة', 'العربية'].some(k => t.includes(k))) return 'عربي';
+    return 'عالمي';
   }
 
   function parseM3uList(m3uText) {
@@ -783,6 +803,9 @@
     g('movieMetaWrap').classList.toggle('hidden', !isM);
     g('yearWrap').classList.toggle('hidden', !isM);
     g('catWrap').classList.toggle('hidden', !(isC || isM));
+    g('catLabel').textContent = isC ? 'النوع / الدولة (عربي، عالمي، كرة القدم، دول)' : 'التصنيف';
+    g('cat').classList.toggle('hidden', isC);
+    g('channelRegionSelect').classList.toggle('hidden', !isC);
     g('durWrap').classList.toggle('hidden', !(isW || isM));
     g('liveWrap').classList.toggle('hidden', !(isW || isM));
     g('wrestlingFields').classList.toggle('hidden', !(isW || isM));
@@ -806,6 +829,7 @@
     g('formTitle').textContent = kind === 'wrestling' ? 'اضافة / تعديل عرض مصارعة' : (kind === 'movie' ? 'اضافة / تعديل فيلم او مسلسل' : 'اضافة / تعديل قناة');
     ['title','org','cat','movieYear','thumb','duration','wUrl1080','wUrl720','wUrl480','wUrl360','dl1080','dl720','dl480','dl360','channelStreamUrl','matchPhotosText','matchDesc'].forEach(id => sv(id, ''));
     sv('movieType', 'فيلم');
+    sv('channelRegionSelect', 'كرة القدم');
     if (g('thumbFile')) g('thumbFile').value = '';
     if (g('matchPhotosFile')) g('matchPhotosFile').value = '';
     if (g('cropControls')) g('cropControls').classList.add('hidden');
@@ -874,13 +898,15 @@
       }
     } else {
       const streamUrl = v('channelStreamUrl');
+      const chosenRegion = v('channelRegionSelect') || 'كرة القدم';
       const item = {
         ...old,
         id: old.id || `channel_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         title: t,
         kind: 'channel',
         isLive: true, isSoon: false,
-        channelCategory: v('cat') || 'كرة القدم',
+        org: chosenRegion,
+        channelCategory: chosenRegion,
         thumbnailUrl: v('thumb'),
         streamUrl, app1080: streamUrl,
         browser1080: '', app720: '', browser720: '', app480: '', browser480: '', app360: '', browser360: '',
@@ -889,8 +915,8 @@
       if (idx >= 0) {
         store.channel[idx] = item;
       } else {
-        store.channel.unshift(item);
-        if (keepForm) sv('editIdx', '0');
+        store.channel.push(item);
+        if (keepForm) sv('editIdx', String(store.channel.length - 1));
       }
     }
 
@@ -959,7 +985,7 @@
       sv('matchDesc', it.matchDescription || '');
       updateGalleryPreview();
     } else {
-      sv('cat', it.channelCategory || it.category || '');
+      sv('channelRegionSelect', it.channelCategory || it.category || 'كرة القدم');
       sv('channelStreamUrl', it.streamUrl || it.app1080 || it.url || '');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
