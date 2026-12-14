@@ -32,8 +32,6 @@
     .tab.active { outline: 2px solid #eab308; }
     .item { background: #1d2232; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 11px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .small { font-size: 12px; color: #b5bccd; margin-top: 3px; }
-    .chk-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: #eab308; }
-    .chk-row input { width: auto; }
     #log { font-size: 12px; color: #eab308; margin-top: 10px; white-space: pre-line; line-height: 1.6; }
     .hidden { display: none !important; }
     #thumbPreview, #galleryPreview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -46,21 +44,16 @@
 <div class="box">
 
   <div class="card gold-border">
-    <h2>اعدادات GitHub والرفع التلقائي (استرجاع ونشر)</h2>
+    <h2>اعدادات GitHub (استرجاع ونشر)</h2>
     <div class="grid">
       <div><label>GitHub Token</label><input type="password" id="token" placeholder="الصق التوكن هنا" /></div>
       <div><label>المستودع (Owner/Repo)</label><input type="text" id="repo" value="alisonecena-ops/alawitv-data" /></div>
       <div><label>الفرع (Branch)</label><input type="text" id="branch" value="main" /></div>
-      <div><label>رابط سيرفر الرفع التلقائي (اختياري)</label><input type="text" id="uploadEndpoint" placeholder="https://.../upload" /></div>
     </div>
-    <label class="chk-row">
-      <input type="checkbox" id="autoPublishOnSelect" />
-      <span>نشر تلقائي إلى GitHub بعد اختيار الملف وتوليد رابطه (ليكون جاهزاً للتطبيق قبل حذفه من الاستوديو)</span>
-    </label>
     <div class="btns">
       <button class="b-blue" onclick="pullAll()">استرجاع كل شيء</button>
       <button class="b-green" onclick="publishAll()">نشر على GitHub</button>
-      <button class="b-gray" onclick="saveSettingsOnly()">حفظ الإعدادات</button>
+      <button class="b-gray" onclick="saveSettingsOnly()">حفظ التوكن فقط</button>
     </div>
     <div id="log"></div>
   </div>
@@ -77,7 +70,7 @@
     <input type="hidden" id="editIdx" value="-1" />
 
     <div class="grid">
-      <div><label>الاسم / العنوان</label><input type="text" id="title" placeholder="WWE Raw" /></div>
+      <div><label>الاسم / العنوان</label><input type="text" id="title" placeholder="WWE Wrestlepalooza" /></div>
       <div id="orgWrap"><label>الاتحاد</label><input type="text" id="org" placeholder="WWE / AEW / UFC" /></div>
       <div id="movieMetaWrap" class="hidden">
         <label>النوع</label>
@@ -121,7 +114,7 @@
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap1080" class="studio-pick hidden">
-          <label>ملف استوديو (1080p) — يولّد رابط ويرسله مباشرة إلى خانة رابط المصارعة:</label>
+          <label>ملف استوديو (1080p) — يرسل الرابط لملفات GitHub وينشره للتطبيق:</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '1080')" />
           <div class="small" id="studioInfo1080"></div>
         </div>
@@ -135,7 +128,7 @@
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap720" class="studio-pick hidden">
-          <label>ملف استوديو (720p) — يولّد رابط ويرسله مباشرة إلى خانة رابط المصارعة:</label>
+          <label>ملف استوديو (720p) — يرسل الرابط لملفات GitHub وينشره للتطبيق:</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '720')" />
           <div class="small" id="studioInfo720"></div>
         </div>
@@ -149,7 +142,7 @@
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap480" class="studio-pick hidden">
-          <label>ملف استوديو (480p) — يولّد رابط ويرسله مباشرة إلى خانة رابط المصارعة:</label>
+          <label>ملف استوديو (480p) — يرسل الرابط لملفات GitHub وينشره للتطبيق:</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '480')" />
           <div class="small" id="studioInfo480"></div>
         </div>
@@ -163,7 +156,7 @@
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap360" class="studio-pick hidden">
-          <label>ملف استوديو (360p) — يولّد رابط ويرسله مباشرة إلى خانة رابط المصارعة:</label>
+          <label>ملف استوديو (360p) — يرسل الرابط لملفات GitHub وينشره للتطبيق:</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '360')" />
           <div class="small" id="studioInfo360"></div>
         </div>
@@ -260,59 +253,29 @@
     if (wrap) wrap.classList.toggle('hidden', mode !== 'browser');
   }
 
-  async function uploadFileToEndpoint(endpoint, file) {
-    const fd = new FormData();
-    fd.append('file', file);
-    const res = await fetch(endpoint, { method: 'POST', body: fd });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const ct = res.headers.get('content-type') || '';
-    if (ct.includes('application/json')) {
-      const j = await res.json();
-      const found = j.url || j.link || j.fileUrl || j.downloadUrl || (j.data && (j.data.url || j.data.link));
-      if (!found) throw new Error('لم يُرجع السيرفر رابطاً');
-      return String(found).trim();
-    }
-    const txt = (await res.text()).trim();
-    if (!txt.startsWith('http')) throw new Error('الرابط المُرجع غير صالح');
-    return txt;
-  }
-
   async function handleStudioVideo(e, q) {
     const file = e.target.files && e.target.files[0];
     const info = g(`studioInfo${q}`);
     if (!file) { if (info) info.textContent = ''; return; }
-    const mb = (file.size / (1024 * 1024)).toFixed(1);
-    const endpoint = v('uploadEndpoint');
-
-    if (endpoint) {
-      if (info) info.textContent = `جاري رفع (${file.name} • ${mb} MB) وتوليد الرابط...`;
-      logMsg(`جاري رفع ملف ${q}p إلى سيرفر الرفع...`);
-      try {
-        const remoteUrl = await uploadFileToEndpoint(endpoint, file);
-        sv(`wUrl${q}`, remoteUrl);
-        if (info) {
-          info.textContent = `تم رفع الملف وإرسال رابطه (${remoteUrl}) إلى خانة ${q}p. يمكنك الآن حذف الملف من الاستوديو بعد الحفظ/النشر.`;
-        }
-        logMsg(`تم توليد الرابط وإرساله إلى خانة ${q}p.`);
-        if (g('autoPublishOnSelect').checked && v('title')) {
-          saveItem(true);
-          await publishAll();
-        }
-        return;
-      } catch (err) {
-        if (info) info.textContent = `تعذر الرفع التلقائي (${err.message}). تم إنشاء رابط مؤقت للمعاينة فقط.`;
-        logMsg(`تعذر الرفع التلقائي: ${err.message}`);
-      }
-    }
-
     if (studioObjectUrls[q]) URL.revokeObjectURL(studioObjectUrls[q]);
     const generatedUrl = URL.createObjectURL(file);
     studioObjectUrls[q] = generatedUrl;
     sv(`wUrl${q}`, generatedUrl);
-    if (info) {
-      info.textContent = `تم إرسال رابط الملف (${file.name} • ${mb} MB) إلى خانة رابط ${q}p. تنبيه: هذا الرابط محلي في متصفحك فقط ولا يشتغل على أجهزة أخرى بعد حذف الملف من الاستوديو إلا إذا وضعت رابط سيرفر رفع أو رابط https:// دائم.`;
+    sv(`wTarget${q}`, 'browser');
+    toggleStudioPick(q);
+    if (!v('title')) {
+      sv('title', file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' '));
     }
-    logMsg(`تم إرسال رابط الفيديو من الاستوديو إلى خانة ${q}p (${file.name}).`);
+    const mb = (file.size / (1024 * 1024)).toFixed(1);
+    saveItem(true);
+    if (info) {
+      info.textContent = `تم إرسال الرابط (${file.name} • ${mb} MB) إلى ${q}p وحفظه في قائمة GitHub. تنبيه: رابط الاستوديو مؤقت داخل متصفحك فقط ولا يعمل بعد حذف الملف أو على جهاز آخر ما لم يكن رابط https:// مباشر.`;
+    }
+    if (v('token')) {
+      await publishAll();
+    } else {
+      logMsg(`تم نقل الرابط إلى ${q}p وحفظه في القائمة. أدخل GitHub Token واضغط "نشر على GitHub" لإرساله لملفات المستودع.`);
+    }
   }
 
   function renderPortraitCrop(dataUrl, offsetPercent, cb) {
@@ -424,16 +387,14 @@
     return {
       token: v('token'),
       repo: v('repo') || 'alisonecena-ops/alawitv-data',
-      branch: v('branch') || 'main',
-      uploadEndpoint: v('uploadEndpoint'),
-      autoPublishOnSelect: !!g('autoPublishOnSelect').checked
+      branch: v('branch') || 'main'
     };
   }
 
   function saveSettingsOnly() {
     const cfg = getCfg();
     localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
-    logMsg(cfg.token ? 'تم حفظ التوكن والإعدادات.' : 'تم حفظ الإعدادات (حقل التوكن فارغ).');
+    logMsg(cfg.token ? 'تم حفظ التوكن وإعدادات المستودع.' : 'تم حفظ المستودع والفرع (حقل التوكن فارغ).');
   }
 
   function loadSettings() {
@@ -442,8 +403,6 @@
       if (c.token) sv('token', c.token);
       if (c.repo) sv('repo', c.repo);
       if (c.branch) sv('branch', c.branch);
-      if (c.uploadEndpoint) sv('uploadEndpoint', c.uploadEndpoint);
-      if (typeof c.autoPublishOnSelect === 'boolean') g('autoPublishOnSelect').checked = c.autoPublishOnSelect;
     } catch (_) {}
   }
 
@@ -693,4 +652,85 @@
         thumbnailUrl: v('thumb'),
         streamUrl, app1080: streamUrl,
         browser1080: '', app720: '', browser720: '', app480: '', browser480: '', app360: '', browser360: '',
-        dl1080: '', dl720: '', dl480
+        dl1080: '', dl720: '', dl480: '', dl360: ''
+      };
+      if (idx >= 0) {
+        store.channel[idx] = item;
+      } else {
+        store.channel.unshift(item);
+        if (keepForm) sv('editIdx', '0');
+      }
+    }
+
+    saveLocal();
+    if (!keepForm) clearForm();
+    render();
+    logMsg('تم الحفظ في القائمة. اضغط "نشر على GitHub" لاعتماد التعديل.');
+  }
+
+  function saveNewsItem() {
+    const name = v('newsName');
+    const subject = v('newsSubject');
+    const message = v('newsMessage');
+    const displayMode = v('newsDisplayMode');
+    if (!name && !subject && !message) { alert('اكتب تفاصيل الخبر او التنبية اولا'); return; }
+    const idx = parseInt(v('editNewsIdx'), 10);
+    const old = idx >= 0 && store.news[idx] ? store.news[idx] : {};
+    const newsObj = {
+      id: old.id || `news_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      name: name || 'تنبية',
+      subject: subject || '',
+      message: message || '',
+      displayMode: displayMode === 'popup' ? 'popup' : 'inbox',
+      updatedAt: Date.now()
+    };
+    if (idx >= 0) store.news[idx] = newsObj; else store.news.unshift(newsObj);
+    saveLocal();
+    clearNewsForm();
+    render();
+    logMsg('تم حفظ الخبر / التنبية. اضغط "نشر على GitHub" لارساله للمستخدمين.');
+  }
+
+  function editItem(idx) {
+    const it = store[kind][idx];
+    if (!it) return;
+    sv('editIdx', String(idx));
+    g('formTitle').textContent = `تعديل: ${it.title || it.name || ''}`;
+    sv('title', it.title || it.name || '');
+    sv('thumb', it.thumbnailUrl || it.image || '');
+    updatePortraitPreview();
+
+    if (kind === 'wrestling' || kind === 'movie') {
+      if (kind === 'movie') {
+        sv('movieType', it.org || 'فيلم');
+        sv('cat', it.channelCategory || '');
+        sv('movieYear', it.year || '');
+      } else {
+        sv('org', it.org || '');
+      }
+      sv('duration', it.durationText || it.duration || '');
+      const st = it.isSoon || it.status === 'soon' ? 'soon' : (it.isLive || it.status === 'live' ? 'live' : 'recorded');
+      sv('showStatus', st);
+      toggleSoonFields();
+      const fillQ = (q, appVal, brVal) => {
+        if (brVal) { sv(`wUrl${q}`, brVal); sv(`wTarget${q}`, 'browser'); }
+        else { sv(`wUrl${q}`, appVal || ''); sv(`wTarget${q}`, 'app'); }
+        toggleStudioPick(q);
+      };
+      fillQ('1080', it.app1080 || it.url1080 || it.url, it.browser1080);
+      fillQ('720',  it.app720  || it.url720,            it.browser720);
+      fillQ('480',  it.app480  || it.url480,            it.browser480);
+      fillQ('360',  it.app360  || it.url360,            it.browser360);
+      sv('dl1080', it.dl1080 || ''); sv('dl720', it.dl720 || ''); sv('dl480', it.dl480 || ''); sv('dl360', it.dl360 || '');
+      currentMatchImages = Array.isArray(it.matchImages) ? it.matchImages.slice() : [];
+      sv('matchPhotosText', currentMatchImages.filter(x => !x.startsWith('data:')).join('\n'));
+      sv('matchDesc', it.matchDescription || '');
+      updateGalleryPreview();
+    } else {
+      sv('cat', it.channelCategory || it.category || '');
+      sv('channelStreamUrl', it.streamUrl || it.app1080 || it.url || '');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function editNewsItem
