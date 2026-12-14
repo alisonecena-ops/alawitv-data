@@ -33,7 +33,7 @@
     .tab.active { outline: 2px solid #eab308; }
     .item { background: #1d2232; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 11px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .item-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
-    .small { font-size: 12px; color: #b5bccd; margin-top: 3px; }
+    .small { font-size: 12px; color: #b5bccd; margin-top: 3px; word-break: break-word; }
     #log { font-size: 12px; color: #eab308; margin-top: 10px; white-space: pre-line; line-height: 1.6; }
     .hidden { display: none !important; }
     #thumbPreview, #galleryPreview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -50,24 +50,24 @@
   <div class="card gold-border">
     <h2>اعدادات GitHub (استرجاع ونشر)</h2>
     <div class="grid">
-      <div><label>GitHub Token</label><input type="password" id="token" placeholder="الصق التوكن هنا" onchange="saveSettingsOnly()" /></div>
+      <div><label>GitHub Token</label><input type="password" id="token" placeholder="الصق التوكن هنا" oninput="saveSettingsOnly()" onchange="saveSettingsOnly()" /></div>
       <div><label>المستودع (Owner/Repo)</label><input type="text" id="repo" value="alisonecena-ops/alawitv-data" /></div>
       <div><label>الفرع (Branch)</label><input type="text" id="branch" value="main" /></div>
     </div>
     <div class="btns">
-      <button class="b-blue" onclick="pullAll()">استرجاع كل شيء</button>
-      <button class="b-green" onclick="publishAll()">نشر على GitHub</button>
-      <button class="b-gray" onclick="saveSettingsOnly()">حفظ الإعدادات فقط</button>
+      <button type="button" class="b-blue" onclick="pullAll()">استرجاع كل شيء</button>
+      <button type="button" class="b-green" onclick="publishAll()">نشر على GitHub</button>
+      <button type="button" class="b-gray" onclick="saveSettingsOnly()">حفظ الإعدادات فقط</button>
     </div>
     <div id="log"></div>
   </div>
 
   <div class="tabs">
-    <button id="t-wrestling" class="tab b-red active" onclick="setKind('wrestling')">مصارعة (series.json)</button>
-    <button id="t-movie" class="tab b-purple" onclick="setKind('movie')">افلام ومسلسلات (movies.json)</button>
-    <button id="t-channel" class="tab b-blue" onclick="setKind('channel')">قنوات (videos.json)</button>
-    <button id="t-news" class="tab b-gold" onclick="setKind('news')">ملاحظات تنبية واخبار (notices.json)</button>
-    <button id="t-reports" class="tab b-green" onclick="setKind('reports')">بلاغات الروابط</button>
+    <button type="button" id="t-wrestling" class="tab b-red active" onclick="setKind('wrestling')">مصارعة (series.json)</button>
+    <button type="button" id="t-movie" class="tab b-purple" onclick="setKind('movie')">افلام ومسلسلات (movies.json)</button>
+    <button type="button" id="t-channel" class="tab b-blue" onclick="setKind('channel')">قنوات (videos.json)</button>
+    <button type="button" id="t-news" class="tab b-gold" onclick="setKind('news')">ملاحظات تنبية واخبار (notices.json)</button>
+    <button type="button" id="t-reports" class="tab b-green" onclick="setKind('reports')">بلاغات الروابط</button>
   </div>
 
   <div id="mediaCard" class="card">
@@ -198,7 +198,7 @@
       </div>
 
       <div class="m3u-box">
-        <h4>ملف M3U (يُحفظ كرابط فقط هنا ويُدمج في التطبيق عند النشر اليدوي)</h4>
+        <h4>ملف M3U (يُحفظ كرابط فقط في التعديلات مع عدد القنوات، ويُدمج عند النشر اليدوي)</h4>
         <div class="grid">
           <div><label>اسم القائمة (اختياري)</label><input type="text" id="m3uName" placeholder="قنوات عربية / رياضية" /></div>
           <div><label>رابط ملف M3U</label><input type="text" id="m3uUrlInput" placeholder="https://.../playlist.m3u" /></div>
@@ -207,14 +207,14 @@
           <button type="button" class="b-purple" onclick="addM3uSource()">حفظ رابط M3U في التعديلات</button>
           <button type="button" class="b-gray" onclick="clearM3uForm()">تفريغ حقل M3U</button>
         </div>
-        <div class="small" style="margin-top:8px;">ملاحظة: يتم حفظ رابط M3U فقط وعدد القنوات بداخله في التعديلات دون تفريغ القنوات داخل اللوحة. وعند ضغط «نشر على GitHub» تُنشر القنوات إلى التطبيق.</div>
+        <div class="small" style="margin-top:8px;">ملاحظة: لا تُعرض قنوات M3U داخل التعديلات لكي لا تكثر العناصر وتثقل اللوحة؛ يظهر الرابط وعدد القنوات بداخله فقط، وعند الضغط على «نشر على GitHub» تُنشر القنوات إلى التطبيق.</div>
         <div id="m3uSourcesList" style="margin-top:10px;"></div>
       </div>
     </div>
 
     <div class="btns">
-      <button class="b-gold" onclick="saveItem()">حفظ في القائمة</button>
-      <button class="b-gray" onclick="clearForm()">تفريغ</button>
+      <button type="button" class="b-gold" onclick="saveItem()">حفظ في القائمة</button>
+      <button type="button" class="b-gray" onclick="clearForm()">تفريغ</button>
     </div>
   </div>
 
@@ -237,8 +237,8 @@
       <textarea id="newsMessage" placeholder="اكتب رسالة كبيرة ومفصلة هنا..."></textarea>
     </div>
     <div class="btns">
-      <button class="b-gold" onclick="saveNewsItem()">حفظ الخبر / التنبية</button>
-      <button class="b-gray" onclick="clearNewsForm()">تفريغ الخبر</button>
+      <button type="button" class="b-gold" onclick="saveNewsItem()">حفظ الخبر / التنبية</button>
+      <button type="button" class="b-gray" onclick="clearNewsForm()">تفريغ الخبر</button>
     </div>
   </div>
 
@@ -253,7 +253,7 @@
         <input type="checkbox" id="selectAllBox" onchange="toggleSelectAll(this.checked)" />
         <span>تحديد الكل</span>
       </label>
-      <button class="b-red" onclick="deleteSelectedItems()">حذف المحدد</button>
+      <button type="button" class="b-red" onclick="deleteSelectedItems()">حذف المحدد</button>
       <span id="selectedCount" class="small" style="margin:0;">المحدد: 0</span>
     </div>
 
@@ -276,9 +276,9 @@
   const studioObjectUrls = {};
 
   const g = id => document.getElementById(id);
-  const v = id => g(id).value.trim();
-  const sv = (id, val) => { g(id).value = val ?? ''; };
-  const logMsg = m => { g('log').textContent = m; };
+  const v = id => (g(id) ? g(id).value.trim() : '');
+  const sv = (id, val) => { if (g(id)) g(id).value = val ?? ''; };
+  const logMsg = m => { if (g('log')) g('log').textContent = m; };
 
   function detectChannelCategory(title, group) {
     const text = `${title || ''} ${group || ''}`.toLowerCase();
@@ -336,11 +336,18 @@
   }
 
   async function fetchM3uCountAndChannels(url) {
-    const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const text = await res.text();
-    const channels = parseM3uChannels(text, 'm3u');
-    return { count: channels.length, channels };
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store', signal: controller.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      const channels = parseM3uChannels(text, 'm3u');
+      return { count: channels.length, channels };
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   function clearM3uForm() {
@@ -354,17 +361,17 @@
       alert('ضع رابط M3U صحيح يبدأ بـ http أو https');
       return;
     }
-    const name = v('m3uName') || `قائمة M3U (${(store.m3uSources || []).length + 1})`;
+    store.m3uSources = Array.isArray(store.m3uSources) ? store.m3uSources : [];
+    const name = v('m3uName') || `قائمة M3U (${store.m3uSources.length + 1})`;
     logMsg('جاري فحص رابط M3U وحساب عدد القنوات...');
     let channelCount = 0;
     try {
       const info = await fetchM3uCountAndChannels(url);
       channelCount = info.count;
     } catch (e) {
-      logMsg(`تنبيه: تعذر قراءة العدد مباشرة الآن (${e.message})، سيتم حفظ الرابط وحساب القنوات عند النشر.`);
+      logMsg(`تنبيه: تعذر قراءة العدد مباشرة الآن (${e.message})، وتم حفظ الرابط في التعديلات ليُحسب ويُنشر عند النشر.`);
     }
 
-    store.m3uSources = Array.isArray(store.m3uSources) ? store.m3uSources : [];
     const existingIdx = store.m3uSources.findIndex(x => x.url === url);
     const entry = {
       id: existingIdx >= 0 ? store.m3uSources[existingIdx].id : `m3u_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
@@ -379,7 +386,7 @@
     saveLocal();
     clearM3uForm();
     renderM3uSourcesList();
-    logMsg(`تم حفظ رابط M3U فقط في التعديلات (${channelCount} قناة) — لن تظهر القنوات إلا عند النشر على GitHub.`);
+    logMsg(`تم حفظ رابط M3U في التعديلات (${channelCount} قناة) — ولن تظهر القنوات داخل التعديلات إلا عند النشر على GitHub.`);
   }
 
   function removeM3uSource(idx) {
@@ -508,6 +515,7 @@
 
   function updatePortraitPreview() {
     const box = g('thumbPreview');
+    if (!box) return;
     box.innerHTML = '';
     const src = v('thumb');
     if (!src) return;
@@ -536,6 +544,7 @@
 
   function updateGalleryPreview() {
     const box = g('galleryPreview');
+    if (!box) return;
     box.innerHTML = '';
     const manualLines = g('matchPhotosText').value.split('\n').map(s => s.trim()).filter(Boolean);
     const list = manualLines.length ? manualLines : currentMatchImages;
@@ -585,7 +594,7 @@
 
   function saveSettingsOnly() {
     const cfg = getCfg();
-    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
     logMsg('تم حفظ الإعدادات.');
   }
 
@@ -665,7 +674,7 @@
 
   async function pullAll() {
     const cfg = getCfg();
-    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
     logMsg('جاري الاسترجاع من GitHub...');
     try {
       const [wr, mv, ch, nw] = await Promise.all([
@@ -727,7 +736,6 @@
     for (const src of pending) {
       try {
         const info = await fetchM3uCountAndChannels(src.url);
-        src.channelCount = info.count;
         for (const ch of info.channels) {
           const u = String(ch.streamUrl || '').trim();
           if (u && !seenUrls.has(u)) {
@@ -750,7 +758,7 @@
 
   async function publishAll() {
     const cfg = getCfg();
-    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
     if (!cfg.token) {
       logMsg('اكتب GitHub Token اولا حتى يتم النشر.');
       return;
@@ -782,6 +790,8 @@
   function setKind(nextKind) {
     kind = nextKind;
     selectedIndices.clear();
+    if (g('selectAllBox')) g('selectAllBox').checked = false;
+
     const isW = kind === 'wrestling';
     const isM = kind === 'movie';
     const isC = kind === 'channel';
@@ -824,9 +834,9 @@
     g('formTitle').textContent = kind === 'wrestling' ? 'اضافة / تعديل عرض مصارعة' : (kind === 'movie' ? 'اضافة / تعديل فيلم او مسلسل' : 'اضافة / تعديل قناة');
     ['title','org','cat','movieYear','thumb','duration','wUrl1080','wUrl720','wUrl480','wUrl360','dl1080','dl720','dl480','dl360','channelStreamUrl','matchPhotosText','matchDesc'].forEach(id => sv(id, ''));
     sv('movieType', 'فيلم');
-    g('thumbFile').value = '';
-    g('matchPhotosFile').value = '';
-    g('cropControls').classList.add('hidden');
+    if (g('thumbFile')) g('thumbFile').value = '';
+    if (g('matchPhotosFile')) g('matchPhotosFile').value = '';
+    if (g('cropControls')) g('cropControls').classList.add('hidden');
     rawPortraitSource = '';
     currentMatchImages = [];
     updatePortraitPreview();
@@ -902,4 +912,80 @@
         thumbnailUrl: v('thumb'),
         streamUrl, app1080: streamUrl,
         browser1080: '', app720: '', browser720: '', app480: '', browser480: '', app360: '', browser360: '',
-        dl1080: '', dl720: '', dl480
+        dl1080: '', dl720: '', dl480: '', dl360: ''
+      };
+      if (idx >= 0) {
+        store.channel[idx] = item;
+      } else {
+        store.channel.unshift(item);
+        if (keepForm) sv('editIdx', '0');
+      }
+    }
+
+    saveLocal();
+    if (!keepForm) clearForm();
+    render();
+    logMsg('تم الحفظ في القائمة. اضغط "نشر على GitHub" لاعتماد التعديل.');
+  }
+
+  function saveNewsItem() {
+    const name = v('newsName');
+    const subject = v('newsSubject');
+    const message = v('newsMessage');
+    const displayMode = v('newsDisplayMode');
+    if (!name && !subject && !message) { alert('اكتب تفاصيل الخبر او التنبية اولا'); return; }
+    const idx = parseInt(v('editNewsIdx'), 10);
+    const old = idx >= 0 && store.news[idx] ? store.news[idx] : {};
+    const newsObj = {
+      id: old.id || `news_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      name: name || 'تنبية',
+      subject: subject || '',
+      message: message || '',
+      displayMode: displayMode === 'popup' ? 'popup' : 'inbox',
+      updatedAt: Date.now()
+    };
+    if (idx >= 0) store.news[idx] = newsObj; else store.news.unshift(newsObj);
+    saveLocal();
+    clearNewsForm();
+    render();
+    logMsg('تم حفظ الخبر / التنبية. اضغط "نشر على GitHub" لارساله للمستخدمين.');
+  }
+
+  function editItem(idx) {
+    const it = store[kind][idx];
+    if (!it) return;
+    sv('editIdx', String(idx));
+    g('formTitle').textContent = `تعديل: ${it.title || it.name || ''}`;
+    sv('title', it.title || it.name || '');
+    sv('thumb', it.thumbnailUrl || it.image || '');
+    updatePortraitPreview();
+
+    if (kind === 'wrestling' || kind === 'movie') {
+      if (kind === 'movie') {
+        sv('movieType', it.org || 'فيلم');
+        sv('cat', it.channelCategory || '');
+        sv('movieYear', it.year || '');
+      } else {
+        sv('org', it.org || '');
+      }
+      sv('duration', it.durationText || it.duration || '');
+      const st = it.isSoon || it.status === 'soon' ? 'soon' : (it.isLive || it.status === 'live' ? 'live' : 'recorded');
+      sv('showStatus', st);
+      toggleSoonFields();
+      const fillQ = (q, appVal, brVal) => {
+        if (brVal) { sv(`wUrl${q}`, brVal); sv(`wTarget${q}`, 'browser'); }
+        else { sv(`wUrl${q}`, appVal || ''); sv(`wTarget${q}`, 'app'); }
+        toggleStudioPick(q);
+      };
+      fillQ('1080', it.app1080 || it.url1080 || it.url, it.browser1080);
+      fillQ('720',  it.app720  || it.url720,            it.browser720);
+      fillQ('480',  it.app480  || it.url480,            it.browser480);
+      fillQ('360',  it.app360  || it.url360,            it.browser360);
+      sv('dl1080', it.dl1080 || ''); sv('dl720', it.dl720 || ''); sv('dl480', it.dl480 || ''); sv('dl360', it.dl360 || '');
+      currentMatchImages = Array.isArray(it.matchImages) ? it.matchImages.slice() : [];
+      sv('matchPhotosText', currentMatchImages.filter(x => !x.startsWith('data:')).join('\n'));
+      sv('matchDesc', it.matchDescription || '');
+      updateGalleryPreview();
+    } else {
+      sv('cat', it.channelCategory || it.category || '');
+      sv('channelStream
