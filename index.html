@@ -47,13 +47,11 @@
 <div class="box">
 
   <div class="card gold-border">
-    <h2>اعدادات GitHub وتيليجرام (استرجاع ونشر)</h2>
+    <h2>اعدادات GitHub (استرجاع ونشر)</h2>
     <div class="grid">
       <div><label>GitHub Token</label><input type="password" id="token" placeholder="الصق التوكن هنا" onchange="saveSettingsOnly()" /></div>
       <div><label>المستودع (Owner/Repo)</label><input type="text" id="repo" value="alisonecena-ops/alawitv-data" /></div>
       <div><label>الفرع (Branch)</label><input type="text" id="branch" value="main" /></div>
-      <div><label>Telegram Bot Token</label><input type="password" id="botToken" value="9045755471:AAGHtkYpb7OtCAvkXb-MX1BN4vRYcaQTyTo" onchange="saveSettingsOnly()" /></div>
-      <div><label>Telegram Chat ID</label><input type="text" id="botChatId" placeholder="رقم Chat ID الخاص بك" onchange="saveSettingsOnly()" /></div>
     </div>
     <div class="btns">
       <button class="b-blue" onclick="pullAll()">استرجاع كل شيء</button>
@@ -418,9 +416,7 @@
     return {
       token: v('token'),
       repo: v('repo') || 'alisonecena-ops/alawitv-data',
-      branch: v('branch') || 'main',
-      botToken: v('botToken') || '9045755471:AAGHtkYpb7OtCAvkXb-MX1BN4vRYcaQTyTo',
-      botChatId: v('botChatId')
+      branch: v('branch') || 'main'
     };
   }
 
@@ -436,8 +432,6 @@
       if (c.token) sv('token', c.token);
       if (c.repo) sv('repo', c.repo);
       if (c.branch) sv('branch', c.branch);
-      if (c.botToken) sv('botToken', c.botToken);
-      if (c.botChatId) sv('botChatId', c.botChatId);
     } catch (_) {}
   }
 
@@ -575,67 +569,13 @@
     }
   }
 
-  async function fetchTelegramReports() {
-    const cfg = getCfg();
-    if (!cfg.botToken) return;
-    try {
-      const res = await fetch(`https://api.telegram.org/bot${cfg.botToken}/getUpdates?t=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
-      const arr = Array.isArray(data.result) ? data.result : [];
-      arr.forEach(upd => {
-        const msg = upd.message || (upd.callback_query && upd.callback_query.message);
-        const chatId = msg && msg.chat && msg.chat.id;
-        if (chatId && !v('botChatId')) {
-          sv('botChatId', String(chatId));
-          saveSettingsOnly();
-        }
-        const txt = (msg && msg.text) || '';
-        if (txt.includes('العرض:') || txt.includes('مشكلة روابط في العرض:')) {
-          const lines = txt.split('\n').map(l => l.trim()).filter(Boolean);
-          const kindLine = (lines.find(l => l.startsWith('بلاغ عن:')) || '').replace('بلاغ عن:', '').trim();
-          const showTitle = (lines.find(l => l.startsWith('العرض:') || l.startsWith('مشكلة روابط في العرض:')) || '').replace(/^(العرض:|مشكلة روابط في العرض:)/, '').trim();
-          const issueLines = lines.filter(l => l.startsWith('مشاكل التشغيل:') || l.startsWith('مشاكل التحميل:') || l.startsWith('الروابط اللي ما تشتغل:')).map(l => l.replace(/^(مشاكل التشغيل:|مشاكل التحميل:|الروابط اللي ما تشتغل:)/, '').trim());
-          const reqIdLine = (lines.find(l => l.startsWith('رقم الطلب:')) || '').replace('رقم الطلب:', '').trim();
-          const id = reqIdLine || `TG_${upd.update_id}`;
-          if (!store.reports.some(r => r.id === id)) {
-            store.reports.unshift({
-              id,
-              reportKind: kindLine || 'روابط',
-              showTitle: showTitle || 'عرض غير محدد',
-              issues: issueLines.join(' • ') || 'روابط غير شغالة',
-              status: 'بانتظار المراجعة'
-            });
-          }
-        }
-        if (upd.callback_query && upd.callback_query.data) {
-          const cbData = upd.callback_query.data;
-          if (cbData.startsWith('approve_')) {
-            const targetId = cbData.replace('approve_', '');
-            store.reports = store.reports.map(r => r.id === targetId ? { ...r, status: MSG_APPROVED } : r);
-          } else if (cbData.startsWith('reject_')) {
-            const targetId = cbData.replace('reject_', '');
-            store.reports = store.reports.map(r => r.id === targetId ? { ...r, status: MSG_REJECTED } : r);
-          }
-        }
-      });
-      saveLocal();
-      if (kind === 'reports') render();
-    } catch (_) {}
-  }
-
-  async function decideReport(idx, approved) {
+  function decideReport(idx, approved) {
     const rep = store.reports[idx];
     if (!rep) return;
-    const cfg = getCfg();
     rep.status = approved ? MSG_APPROVED : MSG_REJECTED;
     saveLocal();
     render();
     logMsg(`${rep.showTitle}: ${rep.status}`);
-    if (cfg.botToken && cfg.botChatId) {
-      const msg = `${rep.showTitle} (${rep.id})\n${rep.status}`;
-      fetch(`https://api.telegram.org/bot${cfg.botToken}/sendMessage?chat_id=${encodeURIComponent(cfg.botChatId)}&text=${encodeURIComponent(msg)}`).catch(() => {});
-    }
   }
 
   function setKind(nextKind) {
@@ -674,7 +614,6 @@
       : 'بلاغات الروابط الواردة';
 
     if (isN) clearNewsForm(); else if (!isR) clearForm();
-    if (isR) fetchTelegramReports();
     render();
   }
 
