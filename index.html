@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة تحكم alawiTV</title>
+  <title>لوحة تحكم tigerTV🐯</title>
   <style>
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
     body { margin: 0; background: #0b0d14; color: #fff; padding: 14px; }
@@ -41,14 +41,14 @@
     .gallery-thumb { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid #2563eb; }
     .crop-box { background: #1a1f2e; border: 1px solid #eab308; border-radius: 10px; padding: 10px; margin-top: 8px; }
     .bulk-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; background: #1a1f2e; padding: 8px 10px; border-radius: 9px; }
-    .m3u-box { background: #1a1f2e; border: 1px solid rgba(234, 179, 8, 0.45); border-radius: 10px; padding: 12px; margin-top: 14px; }
+    .soon-box { background: #23141c; border: 1px solid #e50914; border-radius: 10px; padding: 12px; margin-top: 10px; }
   </style>
 </head>
 <body>
 <div class="box">
 
   <div class="card gold-border">
-    <h2>اعدادات GitHub (استرجاع ونشر)</h2>
+    <h2>tigerTV🐯 — اعدادات GitHub (استرجاع ونشر)</h2>
     <div class="grid">
       <div><label>GitHub Token</label><input type="password" id="token" placeholder="الصق التوكن هنا" onchange="saveSettingsOnly()" /></div>
       <div><label>المستودع (Owner/Repo)</label><input type="text" id="repo" value="alisonecena-ops/alawitv-data" /></div>
@@ -117,9 +117,24 @@
         <select id="showStatus" onchange="toggleSoonFields()">
           <option value="recorded">مسجل كامل</option>
           <option value="live">مباشر LIVE</option>
-          <option value="soon">محتوى قريبا (بدون رابط)</option>
+          <option value="soon">محتوى قريبا (بدون رابط + وقت العرض)</option>
         </select>
       </div>
+    </div>
+
+    <div id="soonScheduleBox" class="soon-box hidden">
+      <h4>⏰ إعداد وقت العرض لـ "قريباً"</h4>
+      <div class="grid">
+        <div>
+          <label>وقت العرض (مثال: 04:00 للفجر أو 2026-12-15 04:00)</label>
+          <input type="text" id="startTimeInput" placeholder="04:00" />
+        </div>
+        <div>
+          <label>اختيار سريع للتاريخ والوقت</label>
+          <input type="datetime-local" id="startTimePicker" onchange="syncPickerToStartTime()" />
+        </div>
+      </div>
+      <div class="small">عند فتح العرض داخل tigerTV🐯 سيظهر الاسم والكاردات وعلامة الساعة + قريباً، مع "موعد العرض" وعدّاد أحمر ينقص بالثواني للوقت المحدد بدقة.</div>
     </div>
 
     <div id="wrestlingFields">
@@ -133,7 +148,7 @@
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap1080" class="studio-pick hidden">
-          <label>ملف فيديو من الاستوديو (1080p) — يرسل الرابط لملفات GitHub وينشره:</label>
+          <label>ملف فيديو من الاستوديو (1080p):</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '1080')" />
           <div class="small" id="studioInfo1080"></div>
         </div>
@@ -147,7 +162,7 @@
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap720" class="studio-pick hidden">
-          <label>ملف فيديو من الاستوديو (720p) — يرسل الرابط لملفات GitHub وينشره:</label>
+          <label>ملف فيديو من الاستوديو (720p):</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '720')" />
           <div class="small" id="studioInfo720"></div>
         </div>
@@ -161,7 +176,7 @@
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap480" class="studio-pick hidden">
-          <label>ملف فيديو من الاستوديو (480p) — يرسل الرابط لملفات GitHub وينشره:</label>
+          <label>ملف فيديو من الاستوديو (480p):</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '480')" />
           <div class="small" id="studioInfo480"></div>
         </div>
@@ -175,7 +190,7 @@
           <option value="browser">رابط ثابت (متصفح/استوديو)</option>
         </select>
         <div id="studioWrap360" class="studio-pick hidden">
-          <label>ملف فيديو من الاستوديو (360p) — يرسل الرابط لملفات GitHub وينشره:</label>
+          <label>ملف فيديو من الاستوديو (360p):</label>
           <input type="file" accept="video/*" onchange="handleStudioVideo(event, '360')" />
           <div class="small" id="studioInfo360"></div>
         </div>
@@ -188,7 +203,9 @@
         <div><label>تحميل 480p</label><input type="text" id="dl480" placeholder="https://..." /></div>
         <div><label>تحميل 360p</label><input type="text" id="dl360" placeholder="https://..." /></div>
       </div>
+    </div>
 
+    <div id="detailsFields">
       <div id="gallerySection">
         <h4>صور نزالات ووصف النزالات</h4>
         <div>
@@ -206,22 +223,9 @@
     </div>
 
     <div id="channelFields" class="hidden">
-      <h4>رابط بث القناة المباشر</h4>
+      <h4>رابط بث القناة المباشر (يُحفظ في videos.json)</h4>
       <div class="grid">
-        <div><label>رابط القناة (m3u8 / mp4 / stream)</label><input type="text" id="channelStreamUrl" placeholder="https://.../stream.m3u8" /></div>
-      </div>
-
-      <div class="m3u-box">
-        <h4>ملف M3U (يُحفظ كرابط فقط في التعديلات مع عدد القنوات، ويُدمج في التطبيق عند النشر)</h4>
-        <div class="grid">
-          <div><label>اسم القائمة (اختياري)</label><input type="text" id="m3uName" placeholder="قنوات عربية / رياضية" /></div>
-          <div><label>رابط ملف M3U</label><input type="text" id="m3uUrl" placeholder="https://.../playlist.m3u" /></div>
-        </div>
-        <div class="btns">
-          <button type="button" class="b-purple" onclick="saveM3uToEdits()">حفظ M3U في التعديلات</button>
-          <button type="button" class="b-gray" onclick="clearM3uBox()">تفريغ</button>
-        </div>
-        <div id="m3uEditsList" style="margin-top:10px;"></div>
+        <div><label>رابط القناة المباشر</label><input type="text" id="channelStreamUrl" placeholder="https://.../stream.m3u8" /></div>
       </div>
     </div>
 
@@ -276,13 +280,13 @@
 </div>
 
 <script>
-  const CFG_KEY = 'alawi_gh_simple_cfg';
-  const DATA_KEY = 'alawi_gh_simple_data_v4';
+  const CFG_KEY = 'tigertv_gh_simple_cfg';
+  const DATA_KEY = 'tigertv_gh_simple_data_v5';
   const MSG_APPROVED = 'تم مراجعة طلبك وإضافة روابط جديدة';
   const MSG_REJECTED = 'نأسف ❌ لم يتم تأكيد الطلب';
 
   let kind = 'wrestling';
-  let store = { wrestling: [], movie: [], channel: [], news: [], reports: [], m3uEdits: [] };
+  let store = { wrestling: [], movie: [], channel: [], news: [], reports: [] };
   let selectedIndices = new Set();
   let currentMatchImages = [];
   let rawPortraitSource = '';
@@ -293,146 +297,11 @@
   const sv = (id, val) => { if (g(id)) g(id).value = val ?? ''; };
   const logMsg = m => { if (g('log')) g('log').textContent = m; };
 
-  function detectCat(title, group) {
-    const t = `${title || ''} ${group || ''}`.toLowerCase();
-    if (['اسبان', 'spain', 'la liga'].some(k => t.includes(k))) return 'اسبانيا';
-    if (['المان', 'germany', 'bundesliga'].some(k => t.includes(k))) return 'المانيا';
-    if (['ترك', 'turkey', 'trt'].some(k => t.includes(k))) return 'تركيا';
-    if (['فرنس', 'france', 'tf1', 'm6'].some(k => t.includes(k))) return 'فرنسا';
-    if (['بريطان', 'uk', 'bbc', 'sky', 'itv'].some(k => t.includes(k))) return 'بريطانيا';
-    if (['امريك', 'usa', 'cnn', 'abc', 'cbs'].some(k => t.includes(k))) return 'امريكا';
-    if (['sport', 'bein', 'football', 'soccer', 'كرة', 'رياض', 'kooora', 'ssc', 'alkass', 'ufc', 'wwe'].some(k => t.includes(k))) return 'كرة القدم';
-    if (['عرب', 'arab', 'mbc', 'rotana', 'الجزيرة', 'العربية'].some(k => t.includes(k))) return 'عربي';
-    return 'عالمي';
-  }
-
-  function parseM3uList(m3uText) {
-    const out = [];
-    let meta = null;
-    for (const raw of String(m3uText || '').split(/\r?\n/)) {
-      const line = raw.trim();
-      if (!line) continue;
-      if (line.startsWith('#EXTINF:')) {
-        const logoM = line.match(/tvg-logo="([^"]*)"/i);
-        const groupM = line.match(/group-title="([^"]*)"/i);
-        const comma = line.indexOf(',');
-        const title = comma >= 0 ? line.slice(comma + 1).trim() : 'قناة M3U';
-        const logo = logoM ? logoM[1].trim() : '';
-        const group = groupM ? groupM[1].trim() : '';
-        const cat = detectCat(title, group);
-        meta = { title: title || 'قناة M3U', logo, cat };
-      } else if (!line.startsWith('#') && meta) {
-        if (/^https?:\/\//i.test(line)) {
-          const slug = meta.title.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase();
-          const idx = out.length + 1;
-          out.push({
-            id: `m3u_${slug ? slug.slice(0, 18) : 'ch'}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
-            title: meta.title,
-            kind: 'channel',
-            isLive: true,
-            isSoon: false,
-            org: meta.cat,
-            channelCategory: meta.cat,
-            thumbnailUrl: meta.logo,
-            streamUrl: line,
-            app1080: line,
-            url1080: line,
-            browser1080: '', app720: '', browser720: '', app480: '', browser480: '', app360: '', browser360: '',
-            dl1080: '', dl720: '', dl480: '', dl360: ''
-          });
-        }
-        meta = null;
-      }
+  function syncPickerToStartTime() {
+    const pickerVal = v('startTimePicker');
+    if (pickerVal) {
+      sv('startTimeInput', pickerVal.replace('T', ' '));
     }
-    return out;
-  }
-
-  async function fetchM3uData(url) {
-    const sep = url.includes('?') ? '&' : '?';
-    const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const txt = await res.text();
-    const channels = parseM3uList(txt);
-    return { count: channels.length, channels };
-  }
-
-  function clearM3uBox() {
-    sv('m3uName', '');
-    sv('m3uUrl', '');
-  }
-
-  async function saveM3uToEdits() {
-    const url = v('m3uUrl');
-    if (!url || !/^https?:\/\//i.test(url)) {
-      alert('ادخل رابط M3U صحيح');
-      return;
-    }
-    store.m3uEdits = Array.isArray(store.m3uEdits) ? store.m3uEdits : [];
-    const name = v('m3uName') || `ملف M3U (${store.m3uEdits.length + 1})`;
-    let count = 0;
-    try {
-      const info = await fetchM3uData(url);
-      count = info.count;
-    } catch (_) {
-      count = 0;
-    }
-    const existIdx = store.m3uEdits.findIndex(x => x.url === url);
-    const rec = {
-      id: existIdx >= 0 ? store.m3uEdits[existIdx].id : `m3u_src_${Date.now()}`,
-      name,
-      url,
-      count
-    };
-    if (existIdx >= 0) store.m3uEdits[existIdx] = rec;
-    else store.m3uEdits.unshift(rec);
-    saveLocal();
-    clearM3uBox();
-    renderM3uEdits();
-    logMsg(`تم حفظ رابط M3U في التعديلات (${count} قناة) — لن ينشر للتطبيق إلا عند ضغط "نشر على GitHub".`);
-  }
-
-  function delM3uEdit(idx) {
-    store.m3uEdits.splice(idx, 1);
-    saveLocal();
-    renderM3uEdits();
-  }
-
-  function renderM3uEdits() {
-    const box = g('m3uEditsList');
-    if (!box) return;
-    box.innerHTML = '';
-    const arr = Array.isArray(store.m3uEdits) ? store.m3uEdits : [];
-    if (!arr.length) {
-      const d = document.createElement('div');
-      d.className = 'small';
-      d.textContent = 'لا يوجد رابط M3U محفوظ في التعديلات.';
-      box.appendChild(d);
-      return;
-    }
-    arr.forEach((item, idx) => {
-      const row = document.createElement('div');
-      row.className = 'item';
-      row.style.background = '#141721';
-
-      const info = document.createElement('div');
-      const st = document.createElement('strong');
-      st.textContent = `${item.name} — عدد القنوات: ${item.count ?? 0}`;
-      const sm = document.createElement('div');
-      sm.className = 'small';
-      sm.textContent = item.url;
-      info.appendChild(st);
-      info.appendChild(sm);
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'b-red';
-      btn.textContent = 'حذف';
-      btn.onclick = () => delM3uEdit(idx);
-
-      row.appendChild(info);
-      row.appendChild(btn);
-      box.appendChild(row);
-    });
   }
 
   function toggleStudioPick(q) {
@@ -448,9 +317,9 @@
     const val = v(`wUrl${q}`);
     if (!val) return;
     if (val.startsWith('blob:')) {
-      info.textContent = `رابط متصفح مؤقت (${val}) — محفوظ في خانة ${q}p، لكنه خاص بجلسة المتصفح الحالية فقط ولا يعمل بعد حذف الملف أو على أجهزة أخرى ما لم يكن رابط https:// مباشر.`;
+      info.textContent = `رابط متصفح مؤقت (${val}) — محفوظ في خانة ${q}p.`;
     } else if (/^https?:\/\//i.test(val)) {
-      info.textContent = `رابط شبكة (${val}) — يُحفظ داخل ملف GitHub ويشتغل للتطبيق حتى بعد حذف الملف من الاستوديو.`;
+      info.textContent = `رابط شبكة (${val}) — يُحفظ داخل ملف GitHub.`;
     }
   }
 
@@ -473,7 +342,7 @@
     if (v('token')) {
       await publishAll();
     } else {
-      logMsg(`تم نقل رابط الملف (${file.name} • ${mb} MB) إلى ${q}p وحفظه في القائمة. أدخل GitHub Token واضغط "نشر على GitHub" لاعتماده.`);
+      logMsg(`تم نقل رابط الملف (${file.name} • ${mb} MB) إلى ${q}p وحفظه في القائمة.`);
     }
   }
 
@@ -581,7 +450,9 @@
   function toggleSoonFields() {
     if (kind !== 'wrestling' && kind !== 'movie') return;
     const isSoon = v('showStatus') === 'soon';
+    g('soonScheduleBox').classList.toggle('hidden', !isSoon);
     g('wrestlingFields').classList.toggle('hidden', isSoon);
+    if (g('detailsFields')) g('detailsFields').classList.remove('hidden');
   }
 
   function getCfg() {
@@ -619,7 +490,6 @@
       store.channel = Array.isArray(d.channel) ? d.channel : [];
       store.news = Array.isArray(d.news) ? d.news : [];
       store.reports = Array.isArray(d.reports) ? d.reports : [];
-      store.m3uEdits = Array.isArray(d.m3uEdits) ? d.m3uEdits : [];
     } catch (_) {}
   }
 
@@ -655,7 +525,7 @@
       if (errJson && errJson.message) detail = ` (${errJson.message})`;
     } catch (_) {}
     if (res.status === 401) return `${fileName} -> 401 التوكن غير صالح أو منتهي الصلاحية${detail}`;
-    if (res.status === 403) return `${fileName} -> 403 مرفوض (تحقق من صلاحيات Contents للتوكن أو حد الطلبات)${detail}`;
+    if (res.status === 403) return `${fileName} -> 403 مرفوض${detail}`;
     if (res.status === 404) return `${fileName} -> 404 المستودع أو الفرع أو الملف غير موجود${detail}`;
     return `${fileName} -> HTTP ${res.status}${detail}`;
   }
@@ -710,7 +580,7 @@
       throw new Error(await ghErrorMessage(headRes, fileName));
     }
     const body = {
-      message: `Publish ${fileName}`,
+      message: `Publish ${fileName} for tigerTV`,
       content: b64Encode(JSON.stringify(list, null, 2)),
       branch: cfg.branch
     };
@@ -723,34 +593,6 @@
     if (!putRes.ok) throw new Error(await ghErrorMessage(putRes, fileName));
   }
 
-  async function mergeM3uBeforePublish() {
-    const list = Array.isArray(store.m3uEdits) ? store.m3uEdits.slice() : [];
-    if (!list.length) return 0;
-    const existingUrls = new Set(
-      (store.channel || []).map(c => String(c.streamUrl || c.url || c.app1080 || '').trim()).filter(Boolean)
-    );
-    let added = 0;
-    const toAdd = [];
-    for (const src of list) {
-      try {
-        const info = await fetchM3uData(src.url);
-        for (const ch of info.channels) {
-          const u = String(ch.streamUrl || '').trim();
-          if (u && !existingUrls.has(u)) {
-            existingUrls.add(u);
-            toAdd.push(ch);
-            added++;
-          }
-        }
-      } catch (_) {}
-    }
-    if (toAdd.length) {
-      store.channel = store.channel.concat(toAdd);
-    }
-    saveLocal();
-    return added;
-  }
-
   async function publishAll() {
     const cfg = getCfg();
     try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
@@ -760,13 +602,12 @@
     }
     logMsg('جاري النشر الى GitHub...');
     try {
-      const m3uAdded = await mergeM3uBeforePublish();
       await writeRepoFile(cfg, 'series.json', store.wrestling);
       await writeRepoFile(cfg, 'movies.json', store.movie);
       await writeRepoFile(cfg, 'videos.json', store.channel);
       await writeRepoFile(cfg, 'notices.json', store.news);
       render();
-      logMsg(`تم النشر بنجاح على GitHub (بما فيه الافلام والمسلسلات)${m3uAdded ? ` وتم نشر ${m3uAdded} قناة من M3U للتطبيق` : ''}.`);
+      logMsg('تم النشر بنجاح على GitHub لتطبيق tigerTV🐯.');
     } catch (e) {
       logMsg('فشل النشر: ' + e.message);
     }
@@ -809,6 +650,7 @@
     g('durWrap').classList.toggle('hidden', !(isW || isM));
     g('liveWrap').classList.toggle('hidden', !(isW || isM));
     g('wrestlingFields').classList.toggle('hidden', !(isW || isM));
+    if (g('detailsFields')) g('detailsFields').classList.toggle('hidden', !(isW || isM));
     g('gallerySection').classList.toggle('hidden', !isW);
     g('channelFields').classList.toggle('hidden', !isC);
 
@@ -819,7 +661,6 @@
       : isN ? 'الاخبار وملاحظات التنبية (notices.json)'
       : 'بلاغات الروابط الواردة';
 
-    if (isC) renderM3uEdits();
     if (isN) clearNewsForm(); else if (!isR) clearForm();
     render();
   }
@@ -827,7 +668,7 @@
   function clearForm() {
     sv('editIdx', '-1');
     g('formTitle').textContent = kind === 'wrestling' ? 'اضافة / تعديل عرض مصارعة' : (kind === 'movie' ? 'اضافة / تعديل فيلم او مسلسل' : 'اضافة / تعديل قناة');
-    ['title','org','cat','movieYear','thumb','duration','wUrl1080','wUrl720','wUrl480','wUrl360','dl1080','dl720','dl480','dl360','channelStreamUrl','matchPhotosText','matchDesc'].forEach(id => sv(id, ''));
+    ['title','org','cat','movieYear','thumb','duration','startTimeInput','startTimePicker','wUrl1080','wUrl720','wUrl480','wUrl360','dl1080','dl720','dl480','dl360','channelStreamUrl','matchPhotosText','matchDesc'].forEach(id => sv(id, ''));
     sv('movieType', 'فيلم');
     sv('channelRegionSelect', 'كرة القدم');
     if (g('thumbFile')) g('thumbFile').value = '';
@@ -864,6 +705,7 @@
       const status = v('showStatus');
       const isSoon = status === 'soon';
       const isLive = status === 'live';
+      const startTime = isSoon ? v('startTimeInput') : '';
       const q1080 = isSoon ? '' : v('wUrl1080'), t1080 = v('wTarget1080');
       const q720  = isSoon ? '' : v('wUrl720'),  t720  = v('wTarget720');
       const q480  = isSoon ? '' : v('wUrl480'),  t480  = v('wTarget480');
@@ -877,6 +719,7 @@
         title: t,
         kind: kind,
         status, isSoon, isLive,
+        startTime,
         org: kind === 'movie' ? (v('movieType') || 'فيلم') : (v('org') || 'WWE'),
         channelCategory: kind === 'movie' ? (v('cat') || 'أكشن') : (old.channelCategory || ''),
         year: kind === 'movie' ? v('movieYear') : '',
@@ -969,6 +812,7 @@
       sv('duration', it.durationText || it.duration || '');
       const st = it.isSoon || it.status === 'soon' ? 'soon' : (it.isLive || it.status === 'live' ? 'live' : 'recorded');
       sv('showStatus', st);
+      sv('startTimeInput', it.startTime || '');
       toggleSoonFields();
       const fillQ = (q, appVal, brVal) => {
         if (brVal) { sv(`wUrl${q}`, brVal); sv(`wTarget${q}`, 'browser'); }
@@ -1122,7 +966,7 @@
         const meta = document.createElement('div');
         meta.className = 'small';
         if (kind === 'wrestling' || kind === 'movie') {
-          const stateTxt = it.isSoon || it.status === 'soon' ? '• قريبا' : (it.isLive ? '• LIVE' : '• مسجل');
+          const stateTxt = it.isSoon || it.status === 'soon' ? `• قريبا (${it.startTime || 'بدون وقت'})` : (it.isLive ? '• LIVE' : '• مسجل');
           const badges = ['1080','720','480','360'].map(res => it[`browser${res}`] ? `${res}p(ثابت)` : (it[`app${res}`] ? `${res}p(مؤقت)` : '')).filter(Boolean).join(' • ');
           const extra = kind === 'movie' ? `${it.org || 'فيلم'} • ${it.channelCategory || ''} ${it.year || ''}` : `${it.org || 'WWE'} • صور نزالات: ${Array.isArray(it.matchImages) ? it.matchImages.length : 0}`;
           meta.textContent = `${extra} ${stateTxt} ${badges ? '• ' + badges : ''}`;
