@@ -50,7 +50,7 @@
   <div class="card gold-border">
     <h2>اعدادات GitHub (استرجاع ونشر)</h2>
     <div class="grid">
-      <div><label>GitHub Token</label><input type="password" id="token" placeholder="الصق التوكن هنا" oninput="saveSettingsOnly()" onchange="saveSettingsOnly()" /></div>
+      <div><label>GitHub Token</label><input type="password" id="token" placeholder="الصق التوكن هنا" onchange="saveSettingsOnly()" /></div>
       <div><label>المستودع (Owner/Repo)</label><input type="text" id="repo" value="alisonecena-ops/alawitv-data" /></div>
       <div><label>الفرع (Branch)</label><input type="text" id="branch" value="main" /></div>
     </div>
@@ -198,17 +198,16 @@
       </div>
 
       <div class="m3u-box">
-        <h4>ملف M3U (يُحفظ كرابط فقط في التعديلات مع عدد القنوات، ويُدمج عند النشر اليدوي)</h4>
+        <h4>ملف M3U (يُحفظ كرابط فقط في التعديلات مع عدد القنوات، ويُدمج في التطبيق عند النشر)</h4>
         <div class="grid">
           <div><label>اسم القائمة (اختياري)</label><input type="text" id="m3uName" placeholder="قنوات عربية / رياضية" /></div>
-          <div><label>رابط ملف M3U</label><input type="text" id="m3uUrlInput" placeholder="https://.../playlist.m3u" /></div>
+          <div><label>رابط ملف M3U</label><input type="text" id="m3uUrl" placeholder="https://.../playlist.m3u" /></div>
         </div>
         <div class="btns">
-          <button type="button" class="b-purple" onclick="addM3uSource()">حفظ رابط M3U في التعديلات</button>
-          <button type="button" class="b-gray" onclick="clearM3uForm()">تفريغ حقل M3U</button>
+          <button type="button" class="b-purple" onclick="saveM3uToEdits()">حفظ M3U في التعديلات</button>
+          <button type="button" class="b-gray" onclick="clearM3uBox()">تفريغ</button>
         </div>
-        <div class="small" style="margin-top:8px;">ملاحظة: لا تُعرض قنوات M3U داخل التعديلات لكي لا تكثر العناصر وتثقل اللوحة؛ يظهر الرابط وعدد القنوات بداخله فقط، وعند الضغط على «نشر على GitHub» تُنشر القنوات إلى التطبيق.</div>
-        <div id="m3uSourcesList" style="margin-top:10px;"></div>
+        <div id="m3uEditsList" style="margin-top:10px;"></div>
       </div>
     </div>
 
@@ -269,7 +268,7 @@
   const MSG_REJECTED = 'نأسف ❌ لم يتم تأكيد الطلب';
 
   let kind = 'wrestling';
-  let store = { wrestling: [], movie: [], channel: [], news: [], reports: [], m3uSources: [] };
+  let store = { wrestling: [], movie: [], channel: [], news: [], reports: [], m3uEdits: [] };
   let selectedIndices = new Set();
   let currentMatchImages = [];
   let rawPortraitSource = '';
@@ -280,41 +279,34 @@
   const sv = (id, val) => { if (g(id)) g(id).value = val ?? ''; };
   const logMsg = m => { if (g('log')) g('log').textContent = m; };
 
-  function detectChannelCategory(title, group) {
-    const text = `${title || ''} ${group || ''}`.toLowerCase();
-    if (['sport', 'bein', 'football', 'soccer', 'كرة', 'رياض', 'kooora', 'ssc', 'alkass', 'ufc', 'wwe'].some(k => text.includes(k))) {
-      return 'كرة القدم';
-    }
-    if (['news', 'خبر', 'اخبار', 'أخبار', 'bbc', 'cnn', 'aljazeera', 'الجزيرة', 'العربية', 'الحدث', 'sky'].some(k => text.includes(k))) {
-      return 'اخبار';
-    }
+  function detectCat(title, group) {
+    const t = `${title || ''} ${group || ''}`.toLowerCase();
+    if (['sport', 'bein', 'football', 'soccer', 'كرة', 'رياض', 'kooora', 'ssc', 'alkass', 'ufc', 'wwe'].some(k => t.includes(k))) return 'كرة القدم';
+    if (['news', 'خبر', 'اخبار', 'أخبار', 'bbc', 'cnn', 'aljazeera', 'الجزيرة', 'العربية', 'الحدث', 'sky'].some(k => t.includes(k))) return 'اخبار';
     return 'ترفيهي';
   }
 
-  function parseM3uChannels(m3uText, sourceTag = 'm3u') {
-    const channels = [];
+  function parseM3uList(m3uText) {
+    const out = [];
     let meta = null;
-    const lines = String(m3uText || '').split(/\r?\n/);
-
-    for (const rawLine of lines) {
-      const line = rawLine.trim();
+    for (const raw of String(m3uText || '').split(/\r?\n/)) {
+      const line = raw.trim();
       if (!line) continue;
-
       if (line.startsWith('#EXTINF:')) {
-        const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
-        const groupMatch = line.match(/group-title="([^"]*)"/i);
-        const commaIdx = line.indexOf(',');
-        const title = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : 'قناة M3U';
-        const logo = logoMatch ? logoMatch[1].trim() : '';
-        const group = groupMatch ? groupMatch[1].trim() : '';
-        const cat = detectChannelCategory(title, group);
+        const logoM = line.match(/tvg-logo="([^"]*)"/i);
+        const groupM = line.match(/group-title="([^"]*)"/i);
+        const comma = line.indexOf(',');
+        const title = comma >= 0 ? line.slice(comma + 1).trim() : 'قناة M3U';
+        const logo = logoM ? logoM[1].trim() : '';
+        const group = groupM ? groupM[1].trim() : '';
+        const cat = detectCat(title, group);
         meta = { title: title || 'قناة M3U', logo, cat };
       } else if (!line.startsWith('#') && meta) {
         if (/^https?:\/\//i.test(line)) {
           const slug = meta.title.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase();
-          const idx = channels.length + 1;
-          channels.push({
-            id: `${sourceTag}_${slug ? slug.slice(0, 18) : 'ch'}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+          const idx = out.length + 1;
+          out.push({
+            id: `m3u_${slug ? slug.slice(0, 18) : 'ch'}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
             title: meta.title,
             kind: 'channel',
             isLive: true,
@@ -332,106 +324,94 @@
         meta = null;
       }
     }
-    return channels;
+    return out;
   }
 
-  async function fetchM3uCountAndChannels(url) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
-    try {
-      const sep = url.includes('?') ? '&' : '?';
-      const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store', signal: controller.signal });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const text = await res.text();
-      const channels = parseM3uChannels(text, 'm3u');
-      return { count: channels.length, channels };
-    } finally {
-      clearTimeout(timer);
-    }
+  async function fetchM3uData(url) {
+    const sep = url.includes('?') ? '&' : '?';
+    const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const txt = await res.text();
+    const channels = parseM3uList(txt);
+    return { count: channels.length, channels };
   }
 
-  function clearM3uForm() {
+  function clearM3uBox() {
     sv('m3uName', '');
-    sv('m3uUrlInput', '');
+    sv('m3uUrl', '');
   }
 
-  async function addM3uSource() {
-    const url = v('m3uUrlInput');
+  async function saveM3uToEdits() {
+    const url = v('m3uUrl');
     if (!url || !/^https?:\/\//i.test(url)) {
-      alert('ضع رابط M3U صحيح يبدأ بـ http أو https');
+      alert('ادخل رابط M3U صحيح');
       return;
     }
-    store.m3uSources = Array.isArray(store.m3uSources) ? store.m3uSources : [];
-    const name = v('m3uName') || `قائمة M3U (${store.m3uSources.length + 1})`;
-    logMsg('جاري فحص رابط M3U وحساب عدد القنوات...');
-    let channelCount = 0;
+    store.m3uEdits = Array.isArray(store.m3uEdits) ? store.m3uEdits : [];
+    const name = v('m3uName') || `ملف M3U (${store.m3uEdits.length + 1})`;
+    let count = 0;
     try {
-      const info = await fetchM3uCountAndChannels(url);
-      channelCount = info.count;
-    } catch (e) {
-      logMsg(`تنبيه: تعذر قراءة العدد مباشرة الآن (${e.message})، وتم حفظ الرابط في التعديلات ليُحسب ويُنشر عند النشر.`);
+      const info = await fetchM3uData(url);
+      count = info.count;
+    } catch (_) {
+      count = 0;
     }
-
-    const existingIdx = store.m3uSources.findIndex(x => x.url === url);
-    const entry = {
-      id: existingIdx >= 0 ? store.m3uSources[existingIdx].id : `m3u_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+    const existIdx = store.m3uEdits.findIndex(x => x.url === url);
+    const rec = {
+      id: existIdx >= 0 ? store.m3uEdits[existIdx].id : `m3u_src_${Date.now()}`,
       name,
       url,
-      channelCount,
-      updatedAt: Date.now()
+      count
     };
-    if (existingIdx >= 0) store.m3uSources[existingIdx] = entry;
-    else store.m3uSources.unshift(entry);
-
+    if (existIdx >= 0) store.m3uEdits[existIdx] = rec;
+    else store.m3uEdits.unshift(rec);
     saveLocal();
-    clearM3uForm();
-    renderM3uSourcesList();
-    logMsg(`تم حفظ رابط M3U في التعديلات (${channelCount} قناة) — ولن تظهر القنوات داخل التعديلات إلا عند النشر على GitHub.`);
+    clearM3uBox();
+    renderM3uEdits();
+    logMsg(`تم حفظ رابط M3U في التعديلات (${count} قناة) — لن ينشر للتطبيق إلا عند ضغط "نشر على GitHub".`);
   }
 
-  function removeM3uSource(idx) {
-    if (!confirm('حذف رابط M3U من التعديلات؟')) return;
-    store.m3uSources.splice(idx, 1);
+  function delM3uEdit(idx) {
+    store.m3uEdits.splice(idx, 1);
     saveLocal();
-    renderM3uSourcesList();
+    renderM3uEdits();
   }
 
-  function renderM3uSourcesList() {
-    const wrap = g('m3uSourcesList');
-    if (!wrap) return;
-    wrap.innerHTML = '';
-    const list = Array.isArray(store.m3uSources) ? store.m3uSources : [];
-    if (!list.length) {
-      const empty = document.createElement('div');
-      empty.className = 'small';
-      empty.textContent = 'لا توجد روابط M3U محفوظة حالياً في التعديلات.';
-      wrap.appendChild(empty);
+  function renderM3uEdits() {
+    const box = g('m3uEditsList');
+    if (!box) return;
+    box.innerHTML = '';
+    const arr = Array.isArray(store.m3uEdits) ? store.m3uEdits : [];
+    if (!arr.length) {
+      const d = document.createElement('div');
+      d.className = 'small';
+      d.textContent = 'لا يوجد رابط M3U محفوظ في التعديلات.';
+      box.appendChild(d);
       return;
     }
-
-    list.forEach((src, idx) => {
+    arr.forEach((item, idx) => {
       const row = document.createElement('div');
       row.className = 'item';
       row.style.background = '#141721';
 
       const info = document.createElement('div');
-      const strong = document.createElement('strong');
-      strong.textContent = `${src.name} — عدد القنوات: ${src.channelCount ?? 0}`;
-      const sub = document.createElement('div');
-      sub.className = 'small';
-      sub.textContent = `رابط M3U: ${src.url}`;
-      info.appendChild(strong);
-      info.appendChild(sub);
+      const st = document.createElement('strong');
+      st.textContent = `${item.name} — عدد القنوات: ${item.count ?? 0}`;
+      const sm = document.createElement('div');
+      sm.className = 'small';
+      sm.textContent = item.url;
+      info.appendChild(st);
+      info.appendChild(sm);
 
-      const bDel = document.createElement('button');
-      bDel.type = 'button';
-      bDel.className = 'b-red';
-      bDel.textContent = 'حذف';
-      bDel.onclick = () => removeM3uSource(idx);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'b-red';
+      btn.textContent = 'حذف';
+      btn.onclick = () => delM3uEdit(idx);
 
       row.appendChild(info);
-      row.appendChild(bDel);
-      wrap.appendChild(row);
+      row.appendChild(btn);
+      box.appendChild(row);
     });
   }
 
@@ -619,7 +599,7 @@
       store.channel = Array.isArray(d.channel) ? d.channel : [];
       store.news = Array.isArray(d.news) ? d.news : [];
       store.reports = Array.isArray(d.reports) ? d.reports : [];
-      store.m3uSources = Array.isArray(d.m3uSources) ? d.m3uSources : [];
+      store.m3uEdits = Array.isArray(d.m3uEdits) ? d.m3uEdits : [];
     } catch (_) {}
   }
 
@@ -723,37 +703,32 @@
     if (!putRes.ok) throw new Error(await ghErrorMessage(putRes, fileName));
   }
 
-  async function applyPendingM3uOnPublish() {
-    const pending = Array.isArray(store.m3uSources) ? store.m3uSources.slice() : [];
-    if (!pending.length) return 0;
-
-    let addedCount = 0;
-    const seenUrls = new Set(
-      (store.channel || []).map(ch => String(ch.streamUrl || ch.url || ch.app1080 || '').trim()).filter(Boolean)
+  async function mergeM3uBeforePublish() {
+    const list = Array.isArray(store.m3uEdits) ? store.m3uEdits.slice() : [];
+    if (!list.length) return 0;
+    const existingUrls = new Set(
+      (store.channel || []).map(c => String(c.streamUrl || c.url || c.app1080 || '').trim()).filter(Boolean)
     );
-    const extractedAll = [];
-
-    for (const src of pending) {
+    let added = 0;
+    const toAdd = [];
+    for (const src of list) {
       try {
-        const info = await fetchM3uCountAndChannels(src.url);
+        const info = await fetchM3uData(src.url);
         for (const ch of info.channels) {
           const u = String(ch.streamUrl || '').trim();
-          if (u && !seenUrls.has(u)) {
-            seenUrls.add(u);
-            extractedAll.push(ch);
-            addedCount++;
+          if (u && !existingUrls.has(u)) {
+            existingUrls.add(u);
+            toAdd.push(ch);
+            added++;
           }
         }
       } catch (_) {}
     }
-
-    if (extractedAll.length) {
-      store.channel = store.channel.concat(extractedAll);
+    if (toAdd.length) {
+      store.channel = store.channel.concat(toAdd);
     }
-    store.m3uSources = [];
     saveLocal();
-    renderM3uSourcesList();
-    return addedCount;
+    return added;
   }
 
   async function publishAll() {
@@ -763,16 +738,15 @@
       logMsg('اكتب GitHub Token اولا حتى يتم النشر.');
       return;
     }
-    logMsg('جاري تجهيز البيانات ونشرها على GitHub...');
+    logMsg('جاري النشر الى GitHub...');
     try {
-      const addedM3uChannels = await applyPendingM3uOnPublish();
+      const m3uAdded = await mergeM3uBeforePublish();
       await writeRepoFile(cfg, 'series.json', store.wrestling);
       await writeRepoFile(cfg, 'movies.json', store.movie);
       await writeRepoFile(cfg, 'videos.json', store.channel);
       await writeRepoFile(cfg, 'notices.json', store.news);
       render();
-      const extraMsg = addedM3uChannels > 0 ? ` (وتم نشر ${addedM3uChannels} قناة جديدة من ملفات M3U إلى التطبيق)` : '';
-      logMsg(`تم النشر بنجاح على GitHub${extraMsg}.`);
+      logMsg(`تم النشر بنجاح على GitHub (بما فيه الافلام والمسلسلات)${m3uAdded ? ` وتم نشر ${m3uAdded} قناة من M3U للتطبيق` : ''}.`);
     } catch (e) {
       logMsg('فشل النشر: ' + e.message);
     }
@@ -790,8 +764,6 @@
   function setKind(nextKind) {
     kind = nextKind;
     selectedIndices.clear();
-    if (g('selectAllBox')) g('selectAllBox').checked = false;
-
     const isW = kind === 'wrestling';
     const isM = kind === 'movie';
     const isC = kind === 'channel';
@@ -820,11 +792,11 @@
     g('descLabel').textContent = isM ? 'قصة ووصف الفيلم / المسلسل' : 'وصف النزالات (يظهر اسفل صور النزالات)';
     g('listTitle').textContent = isW ? 'عروض المصارعة (series.json)'
       : isM ? 'الافلام والمسلسلات (movies.json)'
-      : isC ? 'القنوات اليدوية (videos.json)'
+      : isC ? 'القنوات (videos.json)'
       : isN ? 'الاخبار وملاحظات التنبية (notices.json)'
       : 'بلاغات الروابط الواردة';
 
-    if (isC) renderM3uSourcesList();
+    if (isC) renderM3uEdits();
     if (isN) clearNewsForm(); else if (!isR) clearForm();
     render();
   }
@@ -988,4 +960,175 @@
       updateGalleryPreview();
     } else {
       sv('cat', it.channelCategory || it.category || '');
-      sv('channelStream
+      sv('channelStreamUrl', it.streamUrl || it.app1080 || it.url || '');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function editNewsItem(idx) {
+    const n = store.news[idx];
+    if (!n) return;
+    sv('editNewsIdx', String(idx));
+    g('newsFormTitle').textContent = `تعديل خبر: ${n.name || ''}`;
+    sv('newsName', n.name || '');
+    sv('newsSubject', n.subject || '');
+    sv('newsMessage', n.message || '');
+    sv('newsDisplayMode', n.displayMode === 'popup' ? 'popup' : 'inbox');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function delItem(idx) {
+    if (!confirm('حذف هذا العنصر؟')) return;
+    store[kind].splice(idx, 1);
+    selectedIndices.delete(idx);
+    saveLocal();
+    render();
+  }
+
+  function toggleSelectItem(idx, checked) {
+    if (checked) selectedIndices.add(idx); else selectedIndices.delete(idx);
+    updateSelectedCount();
+  }
+
+  function toggleSelectAll(checked) {
+    selectedIndices.clear();
+    if (checked) {
+      (store[kind] || []).forEach((_, idx) => selectedIndices.add(idx));
+    }
+    render();
+  }
+
+  function updateSelectedCount() {
+    const el = g('selectedCount');
+    if (el) el.textContent = `المحدد: ${selectedIndices.size}`;
+  }
+
+  function deleteSelectedItems() {
+    if (!selectedIndices.size) { alert('حدد عنصراً واحداً على الأقل أولاً'); return; }
+    if (!confirm(`حذف ${selectedIndices.size} عنصر محدد؟`)) return;
+    const sortedDesc = Array.from(selectedIndices).sort((a, b) => b - a);
+    sortedDesc.forEach(idx => {
+      if (idx >= 0 && idx < store[kind].length) store[kind].splice(idx, 1);
+    });
+    selectedIndices.clear();
+    if (g('selectAllBox')) g('selectAllBox').checked = false;
+    saveLocal();
+    render();
+    logMsg('تم حذف العناصر المحددة. اضغط "نشر على GitHub" لاعتماد الحذف.');
+  }
+
+  function render() {
+    const q = v('q').toLowerCase();
+    const listEl = g('list');
+    listEl.innerHTML = '';
+    updateSelectedCount();
+
+    if (kind === 'reports') {
+      store.reports.forEach((r, idx) => {
+        const text = `${r.showTitle || ''} ${r.reportKind || ''} ${r.issues || ''} ${r.status || ''}`.toLowerCase();
+        if (q && !text.includes(q)) return;
+        const row = document.createElement('div');
+        row.className = 'item';
+        const info = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = `${r.showTitle} (${r.reportKind || 'روابط'}) — ${r.status}`;
+        const meta = document.createElement('div');
+        meta.className = 'small';
+        meta.textContent = `الروابط: ${r.issues} • هل راجعت الطلب؟ • رقم: ${r.id}`;
+        info.appendChild(strong); info.appendChild(meta);
+
+        const actions = document.createElement('div');
+        actions.style.display = 'flex'; actions.style.gap = '6px';
+        const bYes = document.createElement('button'); bYes.type = 'button'; bYes.className = 'b-green'; bYes.textContent = 'نعم'; bYes.onclick = () => decideReport(idx, true);
+        const bNo = document.createElement('button'); bNo.type = 'button'; bNo.className = 'b-red'; bNo.textContent = 'لا'; bNo.onclick = () => decideReport(idx, false);
+        const bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'b-gray'; bDel.textContent = 'حذف'; bDel.onclick = () => delItem(idx);
+        actions.appendChild(bYes); actions.appendChild(bNo); actions.appendChild(bDel);
+        row.appendChild(info); row.appendChild(actions); listEl.appendChild(row);
+      });
+    } else if (kind === 'news') {
+      store.news.forEach((n, idx) => {
+        const text = `${n.name || ''} ${n.subject || ''} ${n.message || ''}`.toLowerCase();
+        if (q && !text.includes(q)) return;
+        const row = document.createElement('div');
+        row.className = 'item';
+
+        const left = document.createElement('div');
+        left.className = 'item-left';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = selectedIndices.has(idx);
+        cb.onchange = e => toggleSelectItem(idx, e.target.checked);
+
+        const info = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = `${n.name || 'تنبية'} — ${n.displayMode === 'popup' ? 'يظهر فور فتح التطبيق' : 'عادي في ورقة الاخبار'}`;
+        const meta = document.createElement('div');
+        meta.className = 'small';
+        meta.textContent = `${n.subject || ''} | ${(n.message || '').slice(0, 90)}`;
+        info.appendChild(strong); info.appendChild(meta);
+        left.appendChild(cb); left.appendChild(info);
+
+        const actions = document.createElement('div');
+        actions.style.display = 'flex'; actions.style.gap = '6px';
+        const bEdit = document.createElement('button'); bEdit.type = 'button'; bEdit.className = 'b-gold'; bEdit.textContent = 'تعديل'; bEdit.onclick = () => editNewsItem(idx);
+        const bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'b-red'; bDel.textContent = 'حذف'; bDel.onclick = () => delItem(idx);
+        actions.appendChild(bEdit); actions.appendChild(bDel);
+        row.appendChild(left); row.appendChild(actions); listEl.appendChild(row);
+      });
+    } else {
+      store[kind].forEach((it, idx) => {
+        const name = it.title || it.name || '';
+        const text = `${name} ${it.org || ''} ${it.channelCategory || ''}`.toLowerCase();
+        if (q && !text.includes(q)) return;
+        const row = document.createElement('div');
+        row.className = 'item';
+
+        const left = document.createElement('div');
+        left.className = 'item-left';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = selectedIndices.has(idx);
+        cb.onchange = e => toggleSelectItem(idx, e.target.checked);
+
+        const info = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = name;
+        const meta = document.createElement('div');
+        meta.className = 'small';
+        if (kind === 'wrestling' || kind === 'movie') {
+          const stateTxt = it.isSoon || it.status === 'soon' ? '• قريبا' : (it.isLive ? '• LIVE' : '• مسجل');
+          const badges = ['1080','720','480','360'].map(res => it[`browser${res}`] ? `${res}p(ثابت)` : (it[`app${res}`] ? `${res}p(مؤقت)` : '')).filter(Boolean).join(' • ');
+          const extra = kind === 'movie' ? `${it.org || 'فيلم'} • ${it.channelCategory || ''} ${it.year || ''}` : `${it.org || 'WWE'} • صور نزالات: ${Array.isArray(it.matchImages) ? it.matchImages.length : 0}`;
+          meta.textContent = `${extra} ${stateTxt} ${badges ? '• ' + badges : ''}`;
+        } else {
+          meta.textContent = `${it.channelCategory || 'قناة'} • بث مباشر`;
+        }
+        info.appendChild(strong); info.appendChild(meta);
+        left.appendChild(cb); left.appendChild(info);
+
+        const actions = document.createElement('div');
+        actions.style.display = 'flex'; actions.style.gap = '6px';
+        const bEdit = document.createElement('button'); bEdit.type = 'button'; bEdit.className = 'b-gold'; bEdit.textContent = 'تعديل'; bEdit.onclick = () => editItem(idx);
+        const bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'b-red'; bDel.textContent = 'حذف'; bDel.onclick = () => delItem(idx);
+        actions.appendChild(bEdit); actions.appendChild(bDel);
+        row.appendChild(left); row.appendChild(actions); listEl.appendChild(row);
+      });
+    }
+
+    if (!listEl.children.length) {
+      const empty = document.createElement('div');
+      empty.className = 'small';
+      empty.textContent = 'لا توجد عناصر.';
+      listEl.appendChild(empty);
+    }
+  }
+
+  loadSettings();
+  loadLocal();
+  setKind('wrestling');
+  if (v('token')) {
+    pullAll();
+  }
+</script>
+</body>
+</html>
