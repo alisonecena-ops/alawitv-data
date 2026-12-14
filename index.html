@@ -252,6 +252,9 @@
 <script>
   const CFG_KEY = 'alawi_gh_simple_cfg';
   const DATA_KEY = 'alawi_gh_simple_data_v4';
+  const MSG_APPROVED = 'تم مراجعة طلبك وإضافة روابط جديدة';
+  const MSG_REJECTED = 'نأسف ❌ لم يتم تأكيد الطلب';
+
   let kind = 'wrestling';
   let store = { wrestling: [], movie: [], channel: [], news: [], reports: [] };
   let selectedIndices = new Set();
@@ -588,17 +591,19 @@
           saveSettingsOnly();
         }
         const txt = (msg && msg.text) || '';
-        if (txt.includes('مشكلة روابط في العرض:')) {
-          const lines = txt.split('\n');
-          const showTitle = (lines[0] || '').replace('مشكلة روابط في العرض:', '').trim();
-          const issues = (lines[1] || '').replace('الروابط اللي ما تشتغل:', '').trim();
-          const reqIdLine = (lines[2] || '').replace('رقم الطلب:', '').trim();
+        if (txt.includes('العرض:') || txt.includes('مشكلة روابط في العرض:')) {
+          const lines = txt.split('\n').map(l => l.trim()).filter(Boolean);
+          const kindLine = (lines.find(l => l.startsWith('بلاغ عن:')) || '').replace('بلاغ عن:', '').trim();
+          const showTitle = (lines.find(l => l.startsWith('العرض:') || l.startsWith('مشكلة روابط في العرض:')) || '').replace(/^(العرض:|مشكلة روابط في العرض:)/, '').trim();
+          const issueLines = lines.filter(l => l.startsWith('مشاكل التشغيل:') || l.startsWith('مشاكل التحميل:') || l.startsWith('الروابط اللي ما تشتغل:')).map(l => l.replace(/^(مشاكل التشغيل:|مشاكل التحميل:|الروابط اللي ما تشتغل:)/, '').trim());
+          const reqIdLine = (lines.find(l => l.startsWith('رقم الطلب:')) || '').replace('رقم الطلب:', '').trim();
           const id = reqIdLine || `TG_${upd.update_id}`;
           if (!store.reports.some(r => r.id === id)) {
             store.reports.unshift({
               id,
+              reportKind: kindLine || 'روابط',
               showTitle: showTitle || 'عرض غير محدد',
-              issues: issues || 'روابط غير شغالة',
+              issues: issueLines.join(' • ') || 'روابط غير شغالة',
               status: 'بانتظار المراجعة'
             });
           }
@@ -607,10 +612,10 @@
           const cbData = upd.callback_query.data;
           if (cbData.startsWith('approve_')) {
             const targetId = cbData.replace('approve_', '');
-            store.reports = store.reports.map(r => r.id === targetId ? { ...r, status: 'تم مراجعة طلبك وتم رجوع روابط تشغيل مستمر' } : r);
+            store.reports = store.reports.map(r => r.id === targetId ? { ...r, status: MSG_APPROVED } : r);
           } else if (cbData.startsWith('reject_')) {
             const targetId = cbData.replace('reject_', '');
-            store.reports = store.reports.map(r => r.id === targetId ? { ...r, status: 'لم يتم التأكيد' } : r);
+            store.reports = store.reports.map(r => r.id === targetId ? { ...r, status: MSG_REJECTED } : r);
           }
         }
       });
@@ -623,13 +628,12 @@
     const rep = store.reports[idx];
     if (!rep) return;
     const cfg = getCfg();
-    rep.status = approved ? 'تم مراجعة طلبك وتم رجوع روابط تشغيل مستمر' : 'تم الرفض';
+    rep.status = approved ? MSG_APPROVED : MSG_REJECTED;
     saveLocal();
     render();
+    logMsg(`${rep.showTitle}: ${rep.status}`);
     if (cfg.botToken && cfg.botChatId) {
-      const msg = approved
-        ? `تم تأكيد الطلب (${rep.id}) للعرض: ${rep.showTitle}\nالحالة: تم مراجعة طلبك وتم رجوع روابط تشغيل مستمر`
-        : `تم رفض الطلب (${rep.id}) للعرض: ${rep.showTitle}`;
+      const msg = `${rep.showTitle} (${rep.id})\n${rep.status}`;
       fetch(`https://api.telegram.org/bot${cfg.botToken}/sendMessage?chat_id=${encodeURIComponent(cfg.botChatId)}&text=${encodeURIComponent(msg)}`).catch(() => {});
     }
   }
@@ -898,21 +902,21 @@
 
     if (kind === 'reports') {
       store.reports.forEach((r, idx) => {
-        const text = `${r.showTitle || ''} ${r.issues || ''} ${r.status || ''}`.toLowerCase();
+        const text = `${r.showTitle || ''} ${r.reportKind || ''} ${r.issues || ''} ${r.status || ''}`.toLowerCase();
         if (q && !text.includes(q)) return;
         const row = document.createElement('div');
         row.className = 'item';
         const info = document.createElement('div');
         const strong = document.createElement('strong');
-        strong.textContent = `${r.showTitle} — ${r.status}`;
+        strong.textContent = `${r.showTitle} (${r.reportKind || 'روابط'}) — ${r.status}`;
         const meta = document.createElement('div');
         meta.className = 'small';
-        meta.textContent = `الروابط: ${r.issues} • رقم: ${r.id}`;
+        meta.textContent = `الروابط: ${r.issues} • هل راجعت الطلب؟ • رقم: ${r.id}`;
         info.appendChild(strong); info.appendChild(meta);
 
         const actions = document.createElement('div');
         actions.style.display = 'flex'; actions.style.gap = '6px';
-        const bYes = document.createElement('button'); bYes.className = 'b-green'; bYes.textContent = 'تم'; bYes.onclick = () => decideReport(idx, true);
+        const bYes = document.createElement('button'); bYes.className = 'b-green'; bYes.textContent = 'نعم'; bYes.onclick = () => decideReport(idx, true);
         const bNo = document.createElement('button'); bNo.className = 'b-red'; bNo.textContent = 'لا'; bNo.onclick = () => decideReport(idx, false);
         const bDel = document.createElement('button'); bDel.className = 'b-gray'; bDel.textContent = 'حذف'; bDel.onclick = () => delItem(idx);
         actions.appendChild(bYes); actions.appendChild(bNo); actions.appendChild(bDel);
