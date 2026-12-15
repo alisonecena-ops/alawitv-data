@@ -65,7 +65,6 @@
 
   <div class="tabs">
     <button type="button" id="t-wrestling" class="tab b-red active" onclick="setKind('wrestling')">مصارعة (series.json)</button>
-    <button type="button" id="t-movie" class="tab b-purple" onclick="setKind('movie')">افلام ومسلسلات (movies.json)</button>
     <button type="button" id="t-channel" class="tab b-blue" onclick="setKind('channel')">قنوات (videos.json)</button>
     <button type="button" id="t-news" class="tab b-gold" onclick="setKind('news')">ملاحظات تنبية واخبار (notices.json)</button>
     <button type="button" id="t-reports" class="tab b-green" onclick="setKind('reports')">بلاغات الروابط</button>
@@ -78,33 +77,20 @@
     <div class="grid">
       <div><label>الاسم / العنوان</label><input type="text" id="title" placeholder="WWE Raw" /></div>
       <div id="orgWrap"><label>الاتحاد</label><input type="text" id="org" placeholder="WWE / AEW / UFC" /></div>
-      <div id="movieMetaWrap" class="hidden">
-        <label>النوع</label>
-        <select id="movieType">
-          <option value="فيلم">فيلم</option>
-          <option value="مسلسل">مسلسل</option>
-          <option value="تايجر">تايجر</option>
-        </select>
-      </div>
       <div id="catWrap" class="hidden">
-        <label id="catLabel">التصنيف</label>
-        <input type="text" id="cat" placeholder="أكشن / دراما / تايجر" />
-        <select id="channelRegionSelect" class="hidden" style="margin-top:6px;">
+        <label id="catLabel">الدولة / القسم</label>
+        <select id="channelRegionSelect">
           <option value="كرة القدم">كرة القدم</option>
-          <option value="عالمي">عالمي</option>
-          <option value="عربي">عربي</option>
           <option value="امريكا">امريكا</option>
-          <option value="بريطانيا">بريطانيا</option>
           <option value="فرنسا">فرنسا</option>
           <option value="تركيا">تركيا</option>
           <option value="المانيا">المانيا</option>
           <option value="اسبانيا">اسبانيا</option>
         </select>
       </div>
-      <div id="yearWrap" class="hidden"><label>السنة</label><input type="text" id="movieYear" placeholder="2026" /></div>
       <div id="timeWrap">
-        <label id="timeLabel">وقت العرض / التوقيت</label>
-        <input type="text" id="showTime" placeholder="مثال: 09:00 PM أو 2026-12-15 21:00" />
+        <label id="timeLabel">تاريخ / وقت العرض</label>
+        <input type="text" id="showTime" placeholder="مثال: 2026-12-15 21:00 أو 09:00 PM" />
       </div>
       <div id="tigerWrap">
         <label>قسم / وسم تايجر (Tiger)</label>
@@ -114,7 +100,7 @@
         </select>
       </div>
       <div>
-        <label>صورة العرض / الفيلم / القناة (مستطيل طولي واقف فقط)</label>
+        <label>صورة العرض / القناة (مستطيل طولي واقف فقط)</label>
         <input type="text" id="thumb" placeholder="https://... أو اختر صورة من الاستوديو" oninput="updatePortraitPreview()" />
         <input type="file" id="thumbFile" accept="image/*" style="margin-top:6px;" onchange="handlePortraitImage(event)" />
         <div id="cropControls" class="crop-box hidden">
@@ -227,7 +213,7 @@
       <div class="m3u-box">
         <h4>ملف M3U (يُحفظ كرابط فقط في التعديلات مع عدد القنوات، ويُدمج في التطبيق عند النشر)</h4>
         <div class="grid">
-          <div><label>اسم القائمة (اختياري)</label><input type="text" id="m3uName" placeholder="قنوات عربية / رياضية" /></div>
+          <div><label>اسم القائمة (اختياري)</label><input type="text" id="m3uName" placeholder="قنوات رياضية / دول" /></div>
           <div><label>رابط ملف M3U</label><input type="text" id="m3uUrl" placeholder="https://.../playlist.m3u" /></div>
         </div>
         <div class="btns">
@@ -275,8 +261,6 @@
         <select id="filterBox" onchange="render()" style="max-width:190px;">
           <option value="all">كل العناصر</option>
           <option value="tiger">تايجر فقط</option>
-          <option value="film">أفلام فقط</option>
-          <option value="series">مسلسلات فقط</option>
         </select>
         <input type="text" id="q" placeholder="بحث..." oninput="render()" style="max-width:220px;" />
       </div>
@@ -288,7 +272,6 @@
         <span>تحديد الكل</span>
       </label>
       <button type="button" class="b-red" onclick="deleteSelectedItems()">حذف المحدد</button>
-      <button type="button" class="b-purple" id="btnDelAllMovies" class-hidden onclick="deleteAllBySubType('all')">حذف كل الأفلام والمسلسلات</button>
       <span id="selectedCount" class="small" style="margin:0;">المحدد: 0</span>
     </div>
 
@@ -299,12 +282,14 @@
 
 <script>
   const CFG_KEY = 'alawi_gh_simple_cfg';
-  const DATA_KEY = 'alawi_gh_simple_data_v4';
+  const DATA_KEY = 'alawi_gh_simple_data_v5';
+  const LEGACY_DATA_KEYS = ['alawi_gh_simple_data_v4', 'alawi_gh_simple_data_v3', 'alawi_gh_simple_data_v2', 'alawi_gh_simple_data'];
   const MSG_APPROVED = 'تم مراجعة طلبك وإضافة روابط جديدة';
   const MSG_REJECTED = 'نأسف ❌ لم يتم تأكيد الطلب';
+  const ALLOWED_CATS = ['كرة القدم', 'امريكا', 'فرنسا', 'تركيا', 'المانيا', 'اسبانيا'];
 
   let kind = 'wrestling';
-  let store = { wrestling: [], movie: [], channel: [], news: [], reports: [], m3uEdits: [] };
+  let store = { wrestling: [], channel: [], news: [], reports: [], m3uEdits: [] };
   let selectedIndices = new Set();
   let currentMatchImages = [];
   let rawPortraitSource = '';
@@ -321,11 +306,8 @@
     if (['المان', 'germany', 'bundesliga'].some(k => t.includes(k))) return 'المانيا';
     if (['ترك', 'turkey', 'trt'].some(k => t.includes(k))) return 'تركيا';
     if (['فرنس', 'france', 'tf1', 'm6'].some(k => t.includes(k))) return 'فرنسا';
-    if (['بريطان', 'uk', 'bbc', 'sky', 'itv'].some(k => t.includes(k))) return 'بريطانيا';
     if (['امريك', 'usa', 'cnn', 'abc', 'cbs'].some(k => t.includes(k))) return 'امريكا';
-    if (['sport', 'bein', 'football', 'soccer', 'كرة', 'رياض', 'kooora', 'ssc', 'alkass', 'ufc', 'wwe'].some(k => t.includes(k))) return 'كرة القدم';
-    if (['عرب', 'arab', 'mbc', 'rotana', 'الجزيرة', 'العربية'].some(k => t.includes(k))) return 'عربي';
-    return 'عالمي';
+    return 'كرة القدم';
   }
 
   function parseM3uList(m3uText) {
@@ -601,7 +583,7 @@
   }
 
   function toggleSoonFields() {
-    if (kind !== 'wrestling' && kind !== 'movie') return;
+    if (kind !== 'wrestling') return;
     const isSoon = v('showStatus') === 'soon';
     g('wrestlingFields').classList.toggle('hidden', isSoon);
   }
@@ -634,15 +616,23 @@
   }
 
   function loadLocal() {
-    try {
-      const d = JSON.parse(localStorage.getItem(DATA_KEY) || '{}');
-      store.wrestling = Array.isArray(d.wrestling) ? d.wrestling : [];
-      store.movie = Array.isArray(d.movie) ? d.movie : [];
-      store.channel = Array.isArray(d.channel) ? d.channel : [];
-      store.news = Array.isArray(d.news) ? d.news : [];
-      store.reports = Array.isArray(d.reports) ? d.reports : [];
-      store.m3uEdits = Array.isArray(d.m3uEdits) ? d.m3uEdits : [];
-    } catch (_) {}
+    let rawObj = null;
+    for (const key of [DATA_KEY, ...LEGACY_DATA_KEYS]) {
+      try {
+        const txt = localStorage.getItem(key);
+        if (txt) {
+          rawObj = JSON.parse(txt);
+          break;
+        }
+      } catch (_) {}
+    }
+    if (!rawObj) return;
+    store.wrestling = Array.isArray(rawObj.wrestling) ? rawObj.wrestling : [];
+    store.channel = Array.isArray(rawObj.channel) ? rawObj.channel : [];
+    store.news = Array.isArray(rawObj.news) ? rawObj.news : [];
+    store.reports = Array.isArray(rawObj.reports) ? rawObj.reports : [];
+    store.m3uEdits = Array.isArray(rawObj.m3uEdits) ? rawObj.m3uEdits : [];
+    saveLocal();
   }
 
   function b64Encode(str) {
@@ -663,7 +653,7 @@
     if (Array.isArray(rawJson)) return rawJson;
     if (!rawJson || typeof rawJson !== 'object') return [];
     const dataObj = rawJson.data && typeof rawJson.data === 'object' ? rawJson.data : rawJson;
-    for (const key of ['items', 'entries', 'notices', 'news', 'wrestling', 'shows', 'movies', 'channels']) {
+    for (const key of ['items', 'entries', 'notices', 'news', 'wrestling', 'shows', 'channels']) {
       if (Array.isArray(dataObj[key])) return dataObj[key];
       if (Array.isArray(rawJson[key])) return rawJson[key];
     }
@@ -699,19 +689,17 @@
     try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
     logMsg('جاري الاسترجاع من GitHub...');
     try {
-      const [wr, mv, ch, nw] = await Promise.all([
+      const [wr, ch, nw] = await Promise.all([
         readRepoFile(cfg, 'series.json'),
-        readRepoFile(cfg, 'movies.json'),
         readRepoFile(cfg, 'videos.json'),
         readRepoFile(cfg, 'notices.json')
       ]);
       if (Array.isArray(wr)) store.wrestling = wr;
-      if (Array.isArray(mv)) store.movie = mv;
       if (Array.isArray(ch)) store.channel = ch;
       if (Array.isArray(nw)) store.news = nw;
       saveLocal();
       render();
-      logMsg(`تم الاسترجاع بنجاح:\n• مصارعة: ${store.wrestling.length}\n• افلام ومسلسلات: ${store.movie.length}\n• قنوات: ${store.channel.length}\n• اخبار وتنبيهات: ${store.news.length}`);
+      logMsg(`تم الاسترجاع بنجاح:\n• مصارعة: ${store.wrestling.length}\n• قنوات: ${store.channel.length}\n• اخبار وتنبيهات: ${store.news.length}`);
     } catch (e) {
       logMsg('فشل الاسترجاع: ' + e.message);
     }
@@ -780,15 +768,32 @@
       logMsg('اكتب GitHub Token اولا حتى يتم النشر.');
       return;
     }
+
+    // حماية ضد المسح المفاجئ: إذا كانت المصارعة أو القنوات فارغة محلياً وفي GitHub يوجد محتوى، نطلب تأكيداً صريحاً
+    try {
+      const [remoteWr, remoteCh] = await Promise.all([
+        readRepoFile(cfg, 'series.json'),
+        readRepoFile(cfg, 'videos.json')
+      ]);
+      const wrWiped = Array.isArray(remoteWr) && remoteWr.length > 0 && store.wrestling.length === 0;
+      const chWiped = Array.isArray(remoteCh) && remoteCh.length > 0 && store.channel.length === 0 && (!store.m3uEdits || store.m3uEdits.length === 0);
+      if (wrWiped || chWiped) {
+        const ok = confirm('تنبيه: القائمة الحالية فارغة بينما يوجد محتوى محفوظ في GitHub. هل أنت متأكد أنك تريد استبداله بقائمة فارغة؟');
+        if (!ok) {
+          logMsg('تم إلغاء النشر لحماية المحتوى الموجود في GitHub. اضغط "استرجاع كل شيء" أولاً.');
+          return;
+        }
+      }
+    } catch (_) {}
+
     logMsg('جاري النشر الى GitHub...');
     try {
       const m3uAdded = await mergeM3uBeforePublish();
       await writeRepoFile(cfg, 'series.json', store.wrestling);
-      await writeRepoFile(cfg, 'movies.json', store.movie);
       await writeRepoFile(cfg, 'videos.json', store.channel);
       await writeRepoFile(cfg, 'notices.json', store.news);
       render();
-      logMsg(`تم النشر بنجاح على GitHub (بما فيه الافلام والمسلسلات)${m3uAdded ? ` وتم نشر ${m3uAdded} قناة من M3U للتطبيق` : ''}.`);
+      logMsg(`تم النشر بنجاح على GitHub (series.json و videos.json و notices.json)${m3uAdded ? ` وتم نشر ${m3uAdded} قناة من M3U للتطبيق` : ''}.`);
     } catch (e) {
       logMsg('فشل النشر: ' + e.message);
     }
@@ -807,13 +812,11 @@
     kind = nextKind;
     selectedIndices.clear();
     const isW = kind === 'wrestling';
-    const isM = kind === 'movie';
     const isC = kind === 'channel';
     const isN = kind === 'news';
     const isR = kind === 'reports';
 
     g('t-wrestling').classList.toggle('active', isW);
-    g('t-movie').classList.toggle('active', isM);
     g('t-channel').classList.toggle('active', isC);
     g('t-news').classList.toggle('active', isN);
     g('t-reports').classList.toggle('active', isR);
@@ -822,28 +825,18 @@
     g('newsCard').classList.toggle('hidden', !isN);
 
     g('orgWrap').classList.toggle('hidden', !isW);
-    g('movieMetaWrap').classList.toggle('hidden', !isM);
-    g('yearWrap').classList.toggle('hidden', !isM);
-    g('catWrap').classList.toggle('hidden', !(isC || isM));
-    g('catLabel').textContent = isC ? 'النوع / الدولة (عربي، عالمي، كرة القدم، دول)' : 'التصنيف';
-    g('cat').classList.toggle('hidden', isC);
-    g('channelRegionSelect').classList.toggle('hidden', !isC);
+    g('catWrap').classList.toggle('hidden', !isC);
     g('timeWrap').classList.toggle('hidden', isC);
-    g('timeLabel').textContent = isW ? 'وقت عرض المصارعة' : 'وقت العرض / التوقيت';
-    g('tigerWrap').classList.toggle('hidden', !(isW || isM));
-    g('durWrap').classList.toggle('hidden', !(isW || isM));
-    g('liveWrap').classList.toggle('hidden', !(isW || isM));
-    g('wrestlingFields').classList.toggle('hidden', !(isW || isM));
+    g('timeLabel').textContent = 'تاريخ / وقت عرض المصارعة';
+    g('tigerWrap').classList.toggle('hidden', !isW);
+    g('durWrap').classList.toggle('hidden', !isW);
+    g('liveWrap').classList.toggle('hidden', !isW);
+    g('wrestlingFields').classList.toggle('hidden', !isW);
     g('gallerySection').classList.toggle('hidden', !isW);
     g('channelFields').classList.toggle('hidden', !isC);
 
-    if (g('btnDelAllMovies')) {
-      g('btnDelAllMovies').classList.toggle('hidden', !isM);
-    }
-
-    g('descLabel').textContent = isM ? 'قصة ووصف الفيلم / المسلسل' : 'وصف النزالات (يظهر اسفل صور النزالات)';
+    g('descLabel').textContent = 'وصف النزالات (يظهر اسفل صور النزالات)';
     g('listTitle').textContent = isW ? 'عروض المصارعة (series.json)'
-      : isM ? 'الافلام والمسلسلات (movies.json)'
       : isC ? 'القنوات (videos.json)'
       : isN ? 'الاخبار وملاحظات التنبية (notices.json)'
       : 'بلاغات الروابط الواردة';
@@ -855,9 +848,8 @@
 
   function clearForm() {
     sv('editIdx', '-1');
-    g('formTitle').textContent = kind === 'wrestling' ? 'اضافة / تعديل عرض مصارعة' : (kind === 'movie' ? 'اضافة / تعديل فيلم او مسلسل' : 'اضافة / تعديل قناة');
-    ['title','org','cat','movieYear','showTime','thumb','duration','wUrl1080','wUrl720','wUrl480','wUrl360','dl1080','dl720','dl480','dl360','channelStreamUrl','matchPhotosText','matchDesc'].forEach(id => sv(id, ''));
-    sv('movieType', 'فيلم');
+    g('formTitle').textContent = kind === 'wrestling' ? 'اضافة / تعديل عرض مصارعة' : 'اضافة / تعديل قناة';
+    ['title','org','showTime','thumb','duration','wUrl1080','wUrl720','wUrl480','wUrl360','dl1080','dl720','dl480','dl360','channelStreamUrl','matchPhotosText','matchDesc'].forEach(id => sv(id, ''));
     sv('isTiger', 'no');
     sv('channelRegionSelect', 'كرة القدم');
     if (g('thumbFile')) g('thumbFile').value = '';
@@ -890,7 +882,7 @@
     const idx = parseInt(v('editIdx'), 10);
     const old = idx >= 0 && store[kind][idx] ? store[kind][idx] : {};
 
-    if (kind === 'wrestling' || kind === 'movie') {
+    if (kind === 'wrestling') {
       const status = v('showStatus');
       const isSoon = status === 'soon';
       const isLive = status === 'live';
@@ -900,20 +892,19 @@
       const q360  = isSoon ? '' : v('wUrl360'),  t360  = v('wTarget360');
       const lines = g('matchPhotosText').value.split('\n').map(s => s.trim()).filter(Boolean);
       const galleryFinal = lines.length ? lines : currentMatchImages;
-      const isTigerFlag = v('isTiger') === 'yes' || v('movieType') === 'تايجر' || /تايجر|tiger/i.test(v('cat'));
+      const isTigerFlag = v('isTiger') === 'yes';
 
       const item = {
         ...old,
-        id: old.id || `${kind}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        id: old.id || `wrestling_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         title: t,
-        kind: kind,
+        kind: 'wrestling',
         status, isSoon, isLive,
         isTiger: isTigerFlag,
         showTime: v('showTime'),
         time: v('showTime'),
-        org: kind === 'movie' ? (v('movieType') || 'فيلم') : (v('org') || 'WWE'),
-        channelCategory: kind === 'movie' ? (v('cat') || (isTigerFlag ? 'تايجر' : 'أكشن')) : (old.channelCategory || ''),
-        year: kind === 'movie' ? v('movieYear') : '',
+        org: v('org') || 'WWE',
+        channelCategory: old.channelCategory || '',
         thumbnailUrl: v('thumb'),
         durationText: v('duration'),
         app1080: t1080 === 'app' ? q1080 : '', browser1080: t1080 === 'browser' ? q1080 : '',
@@ -921,18 +912,18 @@
         app480:  t480  === 'app' ? q480  : '', browser480:  t480  === 'browser' ? q480  : '',
         app360:  t360  === 'app' ? q360  : '', browser360:  t360  === 'browser' ? q360  : '',
         dl1080: isSoon ? '' : v('dl1080'), dl720: isSoon ? '' : v('dl720'), dl480: isSoon ? '' : v('dl480'), dl360: isSoon ? '' : v('dl360'),
-        matchImages: kind === 'wrestling' ? galleryFinal : [],
+        matchImages: galleryFinal,
         matchDescription: v('matchDesc')
       };
       if (idx >= 0) {
-        store[kind][idx] = item;
+        store.wrestling[idx] = item;
       } else {
-        store[kind].unshift(item);
+        store.wrestling.unshift(item);
         if (keepForm) sv('editIdx', '0');
       }
     } else {
       const streamUrl = v('channelStreamUrl');
-      const chosenRegion = v('channelRegionSelect') || 'كرة القدم';
+      const chosenRegion = ALLOWED_CATS.includes(v('channelRegionSelect')) ? v('channelRegionSelect') : 'كرة القدم';
       const item = {
         ...old,
         id: old.id || `channel_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -994,14 +985,8 @@
     sv('thumb', it.thumbnailUrl || it.image || '');
     updatePortraitPreview();
 
-    if (kind === 'wrestling' || kind === 'movie') {
-      if (kind === 'movie') {
-        sv('movieType', it.org || 'فيلم');
-        sv('cat', it.channelCategory || '');
-        sv('movieYear', it.year || '');
-      } else {
-        sv('org', it.org || '');
-      }
+    if (kind === 'wrestling') {
+      sv('org', it.org || '');
       sv('duration', it.durationText || it.duration || '');
       const st = it.isSoon || it.status === 'soon' ? 'soon' : (it.isLive || it.status === 'live' ? 'live' : 'recorded');
       sv('showStatus', st);
@@ -1021,7 +1006,8 @@
       sv('matchDesc', it.matchDescription || '');
       updateGalleryPreview();
     } else {
-      sv('channelRegionSelect', it.channelCategory || it.category || 'كرة القدم');
+      const catVal = ALLOWED_CATS.includes(it.channelCategory || it.category) ? (it.channelCategory || it.category) : 'كرة القدم';
+      sv('channelRegionSelect', catVal);
       sv('channelStreamUrl', it.streamUrl || it.app1080 || it.url || '');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1046,30 +1032,6 @@
     saveLocal();
     render();
     logMsg('تم الحذف من القائمة. اضغط "نشر على GitHub" لاعتماد الحذف في الملفات.');
-  }
-
-  function deleteAllBySubType() {
-    if (kind !== 'movie') return;
-    const f = v('filterBox');
-    let label = 'كل الأفلام والمسلسلات';
-    if (f === 'film') label = 'كل الأفلام';
-    else if (f === 'series') label = 'كل المسلسلات';
-    else if (f === 'tiger') label = 'كل عناصر تايجر';
-
-    if (!confirm(`هل أنت متأكد من حذف (${label})؟`)) return;
-    if (f === 'all') {
-      store.movie = [];
-    } else if (f === 'film') {
-      store.movie = store.movie.filter(x => x.org !== 'فيلم');
-    } else if (f === 'series') {
-      store.movie = store.movie.filter(x => x.org !== 'مسلسل');
-    } else if (f === 'tiger') {
-      store.movie = store.movie.filter(x => !(x.isTiger || x.org === 'تايجر'));
-    }
-    selectedIndices.clear();
-    saveLocal();
-    render();
-    logMsg(`تم حذف (${label}). اضغط "نشر على GitHub" لاعتماد التغيير.`);
   }
 
   function toggleSelectItem(idx, checked) {
@@ -1166,10 +1128,8 @@
     } else {
       store[kind].forEach((it, idx) => {
         const name = it.title || it.name || '';
-        const isTigerItem = Boolean(it.isTiger || it.org === 'تايجر' || /تايجر|tiger/i.test(it.channelCategory || ''));
+        const isTigerItem = Boolean(it.isTiger);
         if (flt === 'tiger' && !isTigerItem) return;
-        if (flt === 'film' && it.org !== 'فيلم') return;
-        if (flt === 'series' && it.org !== 'مسلسل') return;
 
         const text = `${name} ${it.org || ''} ${it.channelCategory || ''} ${it.showTime || ''} ${isTigerItem ? 'تايجر tiger' : ''}`.toLowerCase();
         if (q && !text.includes(q)) return;
@@ -1195,14 +1155,13 @@
 
         const meta = document.createElement('div');
         meta.className = 'small';
-        if (kind === 'wrestling' || kind === 'movie') {
-          const timeTxt = (it.showTime || it.time) ? `• الوقت: ${it.showTime || it.time}` : '';
+        if (kind === 'wrestling') {
+          const timeTxt = (it.showTime || it.time) ? `• التاريخ/الوقت: ${it.showTime || it.time}` : '';
           const stateTxt = it.isSoon || it.status === 'soon' ? '• قريبا' : (it.isLive ? '• LIVE' : '• مسجل');
           const badges = ['1080','720','480','360'].map(res => it[`browser${res}`] ? `${res}p(ثابت)` : (it[`app${res}`] ? `${res}p(مؤقت)` : '')).filter(Boolean).join(' • ');
-          const extra = kind === 'movie' ? `${it.org || 'فيلم'} • ${it.channelCategory || ''} ${it.year || ''}` : `${it.org || 'WWE'} • صور نزالات: ${Array.isArray(it.matchImages) ? it.matchImages.length : 0}`;
-          meta.textContent = `${extra} ${timeTxt} ${stateTxt} ${badges ? '• ' + badges : ''}`;
+          meta.textContent = `${it.org || 'WWE'} • صور نزالات: ${Array.isArray(it.matchImages) ? it.matchImages.length : 0} ${timeTxt} ${stateTxt} ${badges ? '• ' + badges : ''}`;
         } else {
-          meta.textContent = `${it.channelCategory || 'قناة'} • بث مباشر`;
+          meta.textContent = `${it.channelCategory || 'كرة القدم'} • بث مباشر`;
         }
         info.appendChild(strong); info.appendChild(meta);
         left.appendChild(cb); left.appendChild(info);
