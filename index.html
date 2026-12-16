@@ -167,6 +167,9 @@
 (function () {
   const CFG_KEY = 'tigertv_cfg_v1';
   const DATA_KEY = 'tigertv_data_v1';
+  const WATCH_REPO = 'alisonecena-ops/tigertv-watch';
+  const WATCH_BRANCH = 'main';
+  const WATCH_PATH = 'channels.json';
   const QUALS = ['1080', '720', '480', '360'];
   let kind = 'wrestling';
   let store = { wrestling: [], channel: [], news: [] };
@@ -447,6 +450,90 @@
 
   const fromB64 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s+/g, '')), c => c.charCodeAt(0)));
 
+  function extractQualitiesFromStoreItem(it, fallbackType = 'hls') {
+    const list = [];
+    if (Array.isArray(it.qualities) && it.qualities.length) {
+      it.qualities.forEach(q => {
+        if (q && q.url) list.push({ label: q.label || 'تلقائي', type: q.type || fallbackType, url: q.url });
+      });
+    }
+    QUALS.forEach(q => {
+      const u = it['app' + q] || it['browser' + q] || it['url' + q] || (q === '1080' ? it.url : '');
+      if (u && !list.some(x => x.url === u)) {
+        list.push({ label: q + 'p', type: it['browser' + q] ? 'iframe' : fallbackType, url: u });
+      }
+    });
+    if (it.streamUrl && !list.some(x => x.url === it.streamUrl)) {
+      list.unshift({ label: 'تلقائي', type: fallbackType, url: it.streamUrl });
+    }
+    return list;
+  }
+
+  function mapToWatchPayload() {
+    const wrestling = (store.wrestling || []).map((it, idx) => {
+      const qualities = extractQualitiesFromStoreItem(it, 'hls');
+      const mainUrl = qualities[0]?.url || it.url || '';
+      const mainType = qualities[0]?.type || 'hls';
+      return {
+        id: it.id || String(idx + 1),
+        title: it.title || '',
+        cat: it.org || 'WWE',
+        soon: Boolean(it.isSoon || it.status === 'soon'),
+        image: it.thumbnailUrl || '',
+        type: mainType,
+        url: mainUrl,
+        qualities
+      };
+    });
+
+    const channels = (store.channel || []).map((it, idx) => {
+      const qualities = extractQualitiesFromStoreItem(it, 'hls');
+      const mainUrl = it.streamUrl || qualities[0]?.url || it.url || '';
+      return {
+        id: it.id || String(idx + 1),
+        title: it.title || '',
+        tag: it.channelCategory || it.org || 'بث مباشر',
+        image: it.thumbnailUrl || '',
+        type: 'hls',
+        url: mainUrl,
+        qualities
+      };
+    });
+
+    return {
+      version: '1.0',
+      updated_at: new Date().toISOString().slice(0, 10),
+      wrestling,
+      channels
+    };
+  }
+
+  async function syncWatchSiteJson() {
+    const c = cfg();
+    if (!c.token) return false;
+    const headers = {
+      Authorization: `Bearer ${c.token}`,
+      Accept: 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    };
+    const apiBase = `https://api.github.com/repos/${WATCH_REPO}/contents/${WATCH_PATH}`;
+    const head = await fetch(`${apiBase}?ref=${encodeURIComponent(WATCH_BRANCH)}&t=${Date.now()}`, {
+      headers: { Authorization: `Bearer ${c.token}`, Accept: 'application/vnd.github+json' },
+      cache: 'no-store'
+    });
+    const sha = head.ok ? (await head.json()).sha : undefined;
+    const payload = mapToWatchPayload();
+    const body = {
+      message: 'Sync channels.json from TIGER TV admin',
+      content: await toB64(JSON.stringify(payload, null, 2)),
+      branch: WATCH_BRANCH
+    };
+    if (sha) body.sha = sha;
+    const put = await fetch(apiBase, { method: 'PUT', headers, body: JSON.stringify(body) });
+    if (!put.ok) throw new Error(`channels.json (${put.status})`);
+    return true;
+  }
+
   async function ghReq(file, method = 'GET', content = null) {
     const c = cfg();
     if (!c.token && method !== 'GET') throw new Error('أدخل GitHub Token');
@@ -493,7 +580,16 @@
     setBusy(true, `جاري نشر ${map[k]}...`);
     try {
       await ghReq(map[k], 'PUT', store[k]);
-      msg(`تم نشر ${map[k]} (${store[k].length})`);
+      if (k === 'wrestling' || k === 'channel') {
+        try {
+          await syncWatchSiteJson();
+          msg(`تم نشر ${map[k]} (${store[k].length}) وتحديث موقع المشاهدة`);
+        } catch (siteErr) {
+          msg(`تم نشر ${map[k]}، لكن فشل تحديث الموقع: ${siteErr.message}`, true);
+        }
+      } else {
+        msg(`تم نشر ${map[k]} (${store[k].length})`);
+      }
     } catch (e) { msg('فشل النشر: ' + e.message, true); }
     finally { setBusy(false); }
   }
@@ -506,7 +602,12 @@
       await ghReq('series.json', 'PUT', store.wrestling);
       await ghReq('videos.json', 'PUT', store.channel);
       await ghReq('notices.json', 'PUT', store.news);
-      msg(`تم نشر الكل: مصارعة ${store.wrestling.length} • قنوات ${store.channel.length} • أخبار ${store.news.length}`);
+      try {
+        await syncWatchSiteJson();
+        msg(`تم نشر الكل وتحديث الموقع: مصارعة ${store.wrestling.length} • قنوات ${store.channel.length} • أخبار ${store.news.length}`);
+      } catch (siteErr) {
+        msg(`تم نشر الكل، لكن فشل تحديث الموقع: ${siteErr.message}`, true);
+      }
     } catch (e) { msg('فشل النشر: ' + e.message, true); }
     finally { setBusy(false); }
   }
