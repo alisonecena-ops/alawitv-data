@@ -3,814 +3,200 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة تحكم alawiTV</title>
+  <title>لوحة alawiTV</title>
   <style>
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-    body {
-      margin: 0;
-      background: radial-gradient(circle at top, #171c2e 0%, #0b0d14 55%);
-      color: #fff;
-      padding: 14px;
-      min-height: 100vh;
-    }
-    .box { max-width: 1020px; margin: 0 auto; }
-    .card {
-      background: linear-gradient(180deg, #161a26 0%, #12151f 100%);
-      border: 1px solid rgba(255,255,255,0.13);
-      border-radius: 14px;
-      padding: 15px;
-      margin-bottom: 12px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.35);
-    }
-    .gold-border { border-color: rgba(234, 179, 8, 0.75); }
-    h2, h3, h4 { margin: 0 0 10px; color: #eab308; }
-    h4 { margin-top: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    .q-row { display: grid; grid-template-columns: 72px 1fr 195px; gap: 8px; align-items: center; background: #1a1f2e; padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px; }
-    @media (max-width: 640px) { .q-row { grid-template-columns: 1fr; } }
-    .q-badge { background: #eab308; color: #000; font-weight: bold; text-align: center; padding: 6px 8px; border-radius: 7px; font-size: 13px; }
-    .studio-pick { grid-column: 1 / -1; background: #121624; border: 1px dashed #eab308; border-radius: 8px; padding: 10px; margin-top: 4px; font-size: 12px; color: #eab308; }
-    label { display: block; font-size: 12px; color: #b5bccd; margin-bottom: 4px; }
-    input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16); background: #1d2232; color: #fff; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: #eab308; }
-    input[type="checkbox"] { width: auto; transform: scale(1.2); cursor: pointer; }
-    textarea { min-height: 110px; resize: vertical; }
-    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    button {
-      border: 0;
-      border-radius: 9px;
-      padding: 9px 14px;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 13px;
-      transition: transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease;
-    }
-    button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    body { margin: 0; background: #0e111a; color: #fff; padding: 12px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .card { background: #161b28; border: 1px solid #2b3348; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .gold { border-color: #eab308; }
+    h3, h4 { margin: 0 0 10px; color: #eab308; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 12px; color: #b8c2d8; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #333e58; background: #1e2536; color: #fff; }
+    textarea { min-height: 85px; resize: vertical; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button { border: 0; border-radius: 8px; padding: 8px 13px; font-weight: bold; cursor: pointer; font-size: 13px; }
     .b-gold { background: #eab308; color: #000; }
     .b-blue { background: #2563eb; color: #fff; }
     .b-green { background: #22c55e; color: #000; }
-    .b-red { background: #e50914; color: #fff; }
-    .b-purple { background: #7c3aed; color: #fff; }
-    .b-cyan { background: #06b6d4; color: #000; }
-    .b-gray { background: #282e42; color: #fff; }
+    .b-red { background: #dc2626; color: #fff; }
+    .b-gray { background: #333c52; color: #fff; }
     .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .tab.active { outline: 2px solid #eab308; box-shadow: 0 0 14px rgba(234,179,8,0.25); }
-    .item { background: #1d2232; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 11px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .item-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
-    .small { font-size: 12px; color: #b5bccd; margin-top: 3px; word-break: break-word; }
-
-    .status-banner {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #1a2030;
-      border: 1px solid rgba(255,255,255,0.12);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 13px;
-      font-weight: bold;
-    }
-    .status-banner.busy-pull { border-color: #3b82f6; background: rgba(37, 99, 235, 0.16); color: #93c5fd; }
-    .status-banner.busy-pub { border-color: #22c55e; background: rgba(34, 197, 94, 0.15); color: #86efac; }
-    .status-banner.ok { border-color: rgba(234, 179, 8, 0.55); color: #fde047; }
-    .status-banner.err { border-color: rgba(239, 68, 68, 0.7); background: rgba(229, 9, 20, 0.16); color: #fca5a5; }
-    .spinner {
-      width: 16px;
-      height: 16px;
-      border: 2.5px solid currentColor;
-      border-top-color: transparent;
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
-      flex-shrink: 0;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    #log { font-size: 12px; color: #eab308; margin-top: 8px; white-space: pre-line; line-height: 1.65; }
+    .tab.active { outline: 2px solid #eab308; }
+    .q-row { display: grid; grid-template-columns: 70px 1fr 170px; gap: 8px; align-items: center; background: #1c2233; padding: 8px; border-radius: 8px; margin-bottom: 8px; }
+    @media (max-width: 600px) { .q-row { grid-template-columns: 1fr; } }
+    .badge { background: #eab308; color: #000; font-weight: bold; text-align: center; padding: 5px; border-radius: 6px; font-size: 12px; }
+    .item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #1d2436; border: 1px solid #2e374e; border-radius: 9px; padding: 10px; margin-bottom: 8px; }
+    .small { font-size: 12px; color: #b8c2d8; margin-top: 3px; word-break: break-word; }
+    .status { margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: #1f273b; font-size: 13px; font-weight: bold; color: #fde047; }
+    .status.err { background: #3a161b; color: #fca5a5; }
+    #log { font-size: 12px; color: #eab308; margin-top: 8px; white-space: pre-line; }
     .hidden { display: none !important; }
-    #thumbPreview, #galleryPreview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .portrait-thumb { width: 84px; height: 148px; object-fit: cover; border-radius: 8px; border: 1px solid #eab308; }
-    .gallery-thumb { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid #2563eb; }
-    .crop-box { background: #1a1f2e; border: 1px solid #eab308; border-radius: 10px; padding: 10px; margin-top: 8px; }
-    .bulk-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; background: #1a1f2e; padding: 8px 10px; border-radius: 9px; }
-    .m3u-box { background: #1a1f2e; border: 1px solid rgba(234, 179, 8, 0.45); border-radius: 10px; padding: 12px; margin-top: 14px; }
-    .tiger-badge { display: inline-block; background: #eab308; color: #000; font-weight: bold; padding: 2px 7px; border-radius: 6px; font-size: 11px; margin-right: 6px; }
+    .thumb-img { width: 70px; height: 110px; object-fit: cover; border-radius: 6px; border: 1px solid #eab308; margin-top: 6px; }
+    .gal-img { width: 76px; height: 76px; object-fit: cover; border-radius: 6px; border: 1px solid #2563eb; }
+    .tiger { background: #eab308; color: #000; font-size: 11px; padding: 1px 6px; border-radius: 5px; margin-right: 6px; }
   </style>
 </head>
 <body>
-<div class="box">
+<div class="wrap">
 
-  <div class="card gold-border">
-    <h2>اعدادات GitHub وملفات JSON (استرجاع وتحديث)</h2>
+  <div class="card gold">
+    <h3>GitHub والنشر</h3>
     <div class="grid">
-      <div><label>GitHub Token</label><input type="password" id="token" placeholder="الصق التوكن هنا" onchange="saveSettingsOnly()" /></div>
-      <div><label>المستودع (Owner/Repo)</label><input type="text" id="repo" value="alisonecena-ops/alawitv-data" /></div>
-      <div><label>الفرع (Branch)</label><input type="text" id="branch" value="main" /></div>
+      <div><label>GitHub Token</label><input type="password" id="token" onchange="saveCfg()" /></div>
+      <div><label>المستودع (Owner/Repo)</label><input type="text" id="repo" value="alisonecena-ops/alawitv-data" onchange="saveCfg()" /></div>
+      <div><label>الفرع (Branch)</label><input type="text" id="branch" value="main" onchange="saveCfg()" /></div>
     </div>
     <div class="btns">
-      <button type="button" id="btnPull" class="b-blue" onclick="pullAll()">استرجاع كل شيء</button>
-      <button type="button" id="btnPublish" class="b-green" onclick="publishAll()">نشر على GitHub</button>
-      <button type="button" id="btnPublishWrestling" class="b-red" onclick="publishSingleFile('wrestling')">نشر المصارعة فقط</button>
-      <button type="button" id="btnPublishChannel" class="b-blue" onclick="publishSingleFile('channel')">نشر القنوات فقط</button>
-      <button type="button" id="btnPublishNews" class="b-gold" onclick="publishSingleFile('news')">نشر الأخبار فقط</button>
-      <button type="button" class="b-gray" onclick="saveSettingsOnly()">حفظ الإعدادات فقط</button>
-      <button type="button" class="b-gold" onclick="triggerImportJson()">استرجاع من ملف JSON</button>
-      <button type="button" id="btnUpdateJson" class="b-cyan" onclick="updatePhoneJsonFile()">تحديث ملف JSON على GitHub</button>
-      <button type="button" class="b-purple" onclick="exportBackupJson()">تصدير نسخة احتياطية JSON</button>
-      <input type="file" id="importJsonFile" accept="application/json,.json" class="hidden" onchange="handleImportJson(event)" />
+      <button type="button" class="b-blue" onclick="pullAll()">استرجاع</button>
+      <button type="button" class="b-green" onclick="publishAll()">نشر الكل</button>
+      <button type="button" class="b-red" onclick="publishOne('wrestling')">نشر المصارعة</button>
+      <button type="button" class="b-blue" onclick="publishOne('channel')">نشر القنوات</button>
+      <button type="button" class="b-gold" onclick="publishOne('news')">نشر الأخبار</button>
+      <button type="button" class="b-gray" onclick="exportJson()">تصدير JSON</button>
+      <button type="button" class="b-gray" onclick="g('importFile').click()">استيراد JSON</button>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden" onchange="importJson(event)" />
     </div>
-
-    <div id="statusBanner" class="status-banner ok">
-      <span id="statusText">جاهز للعمل</span>
-    </div>
+    <div id="status" class="status">جاهز</div>
     <div id="log"></div>
   </div>
 
   <div class="tabs">
-    <button type="button" id="t-wrestling" class="tab b-red active" onclick="setKind('wrestling')">مصارعة (series.json)</button>
-    <button type="button" id="t-channel" class="tab b-blue" onclick="setKind('channel')">قنوات (videos.json)</button>
-    <button type="button" id="t-news" class="tab b-gold" onclick="setKind('news')">ملاحظات تنبية واخبار (notices.json)</button>
-    <button type="button" id="t-reports" class="tab b-green" onclick="setKind('reports')">بلاغات الروابط</button>
+    <button type="button" id="tab-wrestling" class="tab b-red active" onclick="setKind('wrestling')">مصارعة</button>
+    <button type="button" id="tab-channel" class="tab b-blue" onclick="setKind('channel')">قنوات</button>
+    <button type="button" id="tab-news" class="tab b-gold" onclick="setKind('news')">أخبار</button>
   </div>
 
-  <div id="mediaCard" class="card">
-    <h3 id="formTitle">اضافة / تعديل عرض مصارعة</h3>
+  <div id="mediaForm" class="card">
+    <h3 id="formTitle">إضافة / تعديل عرض</h3>
     <input type="hidden" id="editIdx" value="-1" />
-
     <div class="grid">
-      <div><label>الاسم / العنوان</label><input type="text" id="title" placeholder="WWE Raw" /></div>
-      <div id="orgWrap"><label>الاتحاد</label><input type="text" id="org" placeholder="WWE / AEW / UFC" /></div>
-      <div id="catWrap" class="hidden">
-        <label id="catLabel">الدولة / القسم</label>
-        <select id="channelRegionSelect">
-          <option value="كرة القدم">كرة القدم</option>
-          <option value="امريكا">امريكا</option>
-          <option value="فرنسا">فرنسا</option>
-          <option value="تركيا">تركيا</option>
-          <option value="المانيا">المانيا</option>
-          <option value="اسبانيا">اسبانيا</option>
+      <div><label>العنوان</label><input type="text" id="title" placeholder="WWE Raw" /></div>
+      <div id="wOnly1"><label>الاتحاد</label><input type="text" id="org" placeholder="WWE / AEW" /></div>
+      <div id="cOnly1" class="hidden">
+        <label>القسم</label>
+        <select id="cat">
+          <option>كرة القدم</option><option>امريكا</option><option>فرنسا</option>
+          <option>تركيا</option><option>المانيا</option><option>اسبانيا</option>
         </select>
       </div>
-      <div id="timeWrap">
-        <label id="timeLabel">تاريخ / وقت العرض</label>
-        <input type="text" id="showTime" placeholder="مثال: 2026-12-15 21:00 أو 09:00 PM" />
+      <div id="wOnly2"><label>الوقت / التاريخ</label><input type="text" id="showTime" /></div>
+      <div id="wOnly3"><label>المدة</label><input type="text" id="duration" placeholder="01:30:00" /></div>
+      <div id="wOnly4">
+        <label>تايجر</label>
+        <select id="isTiger"><option value="no">عادي</option><option value="yes">تايجر</option></select>
       </div>
-      <div id="tigerWrap">
-        <label>قسم / وسم تايجر (Tiger)</label>
-        <select id="isTiger">
-          <option value="no">عادي</option>
-          <option value="yes">تايجر (مميز / خاص)</option>
+      <div id="wOnly5">
+        <label>الحالة</label>
+        <select id="showStatus" onchange="toggleSoon()">
+          <option value="recorded">مسجل</option>
+          <option value="live">مباشر LIVE</option>
+          <option value="soon">قريباً</option>
         </select>
       </div>
       <div>
-        <label>صورة العرض / القناة (مستطيل طولي واقف فقط)</label>
-        <input type="text" id="thumb" placeholder="https://... أو اختر صورة من الاستوديو" oninput="updatePortraitPreview()" />
-        <input type="file" id="thumbFile" accept="image/*" style="margin-top:6px;" onchange="handlePortraitImage(event)" />
-        <div id="cropControls" class="crop-box hidden">
-          <label>تعديل موضع القص الطولي (الازاحة العمودية)</label>
-          <input type="range" id="cropOffsetY" min="0" max="100" value="50" oninput="applyCropOffset()" />
-          <div class="small" id="cropHint">المقاس الناتج: مستطيل واقف (360x640)</div>
-        </div>
-        <div id="thumbPreview"></div>
-      </div>
-      <div id="durWrap"><label>المدة</label><input type="text" id="duration" placeholder="01:30:00" /></div>
-      <div id="liveWrap">
-        <label>حالة العرض</label>
-        <select id="showStatus" onchange="toggleSoonFields()">
-          <option value="recorded">مسجل كامل</option>
-          <option value="live">مباشر LIVE</option>
-          <option value="soon">محتوى قريبا (بدون رابط)</option>
-        </select>
+        <label>الصورة</label>
+        <input type="text" id="thumb" placeholder="https://..." oninput="renderThumbs()" />
+        <input type="file" accept="image/*" style="margin-top:5px;" onchange="pickThumb(event)" />
+        <div id="thumbBox"></div>
       </div>
     </div>
 
-    <div id="wrestlingFields">
-      <h4>روابط المشاهدة والدقات (مؤقت / ثابت)</h4>
-
-      <div class="q-row">
-        <div class="q-badge">1080p</div>
-        <input type="text" id="wUrl1080" placeholder="ضع رابط المشاهدة لـ 1080p" oninput="syncLinkState('1080')" />
-        <select id="wTarget1080" onchange="toggleStudioPick('1080')">
-          <option value="app">رابط مؤقت (تطبيق)</option>
-          <option value="browser">رابط ثابت (متصفح/استوديو)</option>
-        </select>
-        <div id="studioWrap1080" class="studio-pick hidden">
-          <label>ملف فيديو من الاستوديو (1080p):</label>
-          <input type="file" accept="video/*" onchange="handleStudioVideo(event, '1080')" />
-          <div class="small" id="studioInfo1080"></div>
-        </div>
-      </div>
-
-      <div class="q-row">
-        <div class="q-badge">720p</div>
-        <input type="text" id="wUrl720" placeholder="ضع رابط المشاهدة لـ 720p" oninput="syncLinkState('720')" />
-        <select id="wTarget720" onchange="toggleStudioPick('720')">
-          <option value="app">رابط مؤقت (تطبيق)</option>
-          <option value="browser">رابط ثابت (متصفح/استوديو)</option>
-        </select>
-        <div id="studioWrap720" class="studio-pick hidden">
-          <label>ملف فيديو من الاستوديو (720p):</label>
-          <input type="file" accept="video/*" onchange="handleStudioVideo(event, '720')" />
-          <div class="small" id="studioInfo720"></div>
-        </div>
-      </div>
-
-      <div class="q-row">
-        <div class="q-badge">480p</div>
-        <input type="text" id="wUrl480" placeholder="ضع رابط المشاهدة لـ 480p" oninput="syncLinkState('480')" />
-        <select id="wTarget480" onchange="toggleStudioPick('480')">
-          <option value="app">رابط مؤقت (تطبيق)</option>
-          <option value="browser">رابط ثابت (متصفح/استوديو)</option>
-        </select>
-        <div id="studioWrap480" class="studio-pick hidden">
-          <label>ملف فيديو من الاستوديو (480p):</label>
-          <input type="file" accept="video/*" onchange="handleStudioVideo(event, '480')" />
-          <div class="small" id="studioInfo480"></div>
-        </div>
-      </div>
-
-      <div class="q-row">
-        <div class="q-badge">360p</div>
-        <input type="text" id="wUrl360" placeholder="ضع رابط المشاهدة لـ 360p" oninput="syncLinkState('360')" />
-        <select id="wTarget360" onchange="toggleStudioPick('360')">
-          <option value="app">رابط مؤقت (تطبيق)</option>
-          <option value="browser">رابط ثابت (متصفح/استوديو)</option>
-        </select>
-        <div id="studioWrap360" class="studio-pick hidden">
-          <label>ملف فيديو من الاستوديو (360p):</label>
-          <input type="file" accept="video/*" onchange="handleStudioVideo(event, '360')" />
-          <div class="small" id="studioInfo360"></div>
-        </div>
-      </div>
-
-      <h4>روابط التحميل (1DM / نسخ الرابط)</h4>
+    <div id="wrestlingBox">
+      <h4>الدقات والروابط</h4>
+      <div id="qualitiesBox"></div>
+      <h4>روابط التحميل</h4>
       <div class="grid">
-        <div><label>تحميل 1080p</label><input type="text" id="dl1080" placeholder="https://..." /></div>
-        <div><label>تحميل 720p</label><input type="text" id="dl720" placeholder="https://..." /></div>
-        <div><label>تحميل 480p</label><input type="text" id="dl480" placeholder="https://..." /></div>
-        <div><label>تحميل 360p</label><input type="text" id="dl360" placeholder="https://..." /></div>
+        <div><label>1080p</label><input type="text" id="dl1080" /></div>
+        <div><label>720p</label><input type="text" id="dl720" /></div>
+        <div><label>480p</label><input type="text" id="dl480" /></div>
+        <div><label>360p</label><input type="text" id="dl360" /></div>
       </div>
-
-      <div id="gallerySection">
-        <h4>صور نزالات ووصف النزالات</h4>
-        <div>
-          <label>صور النزالات (اختر عدة صور من الاستوديو او الصق روابط مفصولة بسطر جديد)</label>
-          <input type="file" id="matchPhotosFile" accept="image/*" multiple onchange="handleMatchPhotos(event)" />
-          <textarea id="matchPhotosText" placeholder="روابط صور النزالات (كل رابط بسطر)..." oninput="updateGalleryPreview()" style="margin-top:6px;min-height:70px;"></textarea>
-          <div id="galleryPreview"></div>
-        </div>
-      </div>
-
-      <div style="margin-top:8px;">
-        <label id="descLabel">وصف النزالات (يظهر اسفل صور النزالات)</label>
-        <textarea id="matchDesc" placeholder="اكتب اي كلام او تفاصيل هنا..."></textarea>
-      </div>
+      <h4>صور ووصف النزالات</h4>
+      <input type="file" accept="image/*" multiple onchange="pickGallery(event)" />
+      <textarea id="galleryUrls" placeholder="روابط صور إضافية (كل رابط بسطر)..." oninput="renderGallery()" style="margin-top:6px;min-height:65px;"></textarea>
+      <div id="galleryBox" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
+      <label style="margin-top:8px;">وصف النزالات</label>
+      <textarea id="matchDesc"></textarea>
     </div>
 
-    <div id="channelFields" class="hidden">
-      <h4>رابط بث القناة المباشر</h4>
-      <div class="grid">
-        <div><label>رابط القناة (m3u8 / mp4 / stream)</label><input type="text" id="channelStreamUrl" placeholder="https://.../stream.m3u8" /></div>
-      </div>
-
-      <div class="m3u-box">
-        <h4>ملف M3U (يُحفظ كرابط فقط في التعديلات مع عدد القنوات، ويُدمج في التطبيق عند النشر)</h4>
-        <div class="grid">
-          <div><label>اسم القائمة (اختياري)</label><input type="text" id="m3uName" placeholder="قنوات رياضية / دول" /></div>
-          <div><label>رابط ملف M3U</label><input type="text" id="m3uUrl" placeholder="https://.../playlist.m3u" /></div>
-        </div>
-        <div class="btns">
-          <button type="button" class="b-purple" onclick="saveM3uToEdits()">حفظ M3U في التعديلات</button>
-          <button type="button" class="b-gray" onclick="clearM3uBox()">تفريغ</button>
-        </div>
-        <div id="m3uEditsList" style="margin-top:10px;"></div>
-      </div>
+    <div id="channelBox" class="hidden">
+      <h4>رابط البث المباشر</h4>
+      <input type="text" id="streamUrl" placeholder="https://.../stream.m3u8" />
     </div>
 
     <div class="btns">
-      <button type="button" class="b-gold" onclick="saveItem()">حفظ في القائمة</button>
-      <button type="button" class="b-gray" onclick="clearForm()">تفريغ</button>
+      <button type="button" class="b-gold" id="btnSaveItem" onclick="saveItem()">حفظ التعديل / الإضافة</button>
+      <button type="button" class="b-gray" onclick="resetForm()">تفريغ</button>
     </div>
   </div>
 
-  <div id="newsCard" class="card hidden">
-    <h3 id="newsFormTitle">اضافة / تعديل خبر او ملاحظة تنبية</h3>
+  <div id="newsForm" class="card hidden">
+    <h3 id="newsTitle">إضافة / تعديل خبر</h3>
     <input type="hidden" id="editNewsIdx" value="-1" />
     <div class="grid">
-      <div><label>اسم الاخبار</label><input type="text" id="newsName" placeholder="اكتب اسم الخبر" /></div>
-      <div><label>شنو موضوع</label><input type="text" id="newsSubject" placeholder="اكتب موضوع الخبر او التنبية" /></div>
+      <div><label>الاسم</label><input type="text" id="newsName" /></div>
+      <div><label>الموضوع</label><input type="text" id="newsSubject" /></div>
       <div>
-        <label>طريقة الظهور</label>
-        <select id="newsDisplayMode">
-          <option value="inbox">عادي (يظهر داخل ورقة الاخبار للمستخدم)</option>
-          <option value="popup">مهم (يظهر للجميع فور فتح التطبيق مع زر حسنا)</option>
+        <label>الظهور</label>
+        <select id="newsMode">
+          <option value="inbox">ورقة الأخبار</option>
+          <option value="popup">منبثق عند الفتح</option>
         </select>
       </div>
     </div>
-    <div style="margin-top:10px;">
-      <label>رسالة الخبر الكبيرة</label>
-      <textarea id="newsMessage" placeholder="اكتب رسالة كبيرة ومفصلة هنا..."></textarea>
-    </div>
+    <label style="margin-top:8px;">الرسالة</label>
+    <textarea id="newsMsg"></textarea>
     <div class="btns">
-      <button type="button" class="b-gold" onclick="saveNewsItem()">حفظ الخبر / التنبية</button>
-      <button type="button" class="b-gray" onclick="clearNewsForm()">تفريغ الخبر</button>
+      <button type="button" class="b-gold" onclick="saveNews()">حفظ الخبر</button>
+      <button type="button" class="b-gray" onclick="resetNews()">تفريغ</button>
     </div>
   </div>
 
   <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-      <h3 id="listTitle" style="margin:0;">عروض المصارعة (series.json)</h3>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <select id="filterBox" onchange="render()" style="max-width:190px;">
-          <option value="all">كل العناصر</option>
-          <option value="tiger">تايجر فقط</option>
-        </select>
-        <input type="text" id="q" placeholder="بحث..." oninput="render()" style="max-width:220px;" />
-      </div>
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <h3 id="listTitle" style="margin:0;">العروض</h3>
+      <input type="text" id="search" placeholder="بحث..." oninput="render()" style="max-width:220px;" />
     </div>
-
-    <div id="bulkBar" class="bulk-bar">
-      <label style="margin:0; display:flex; align-items:center; gap:6px; cursor:pointer;">
-        <input type="checkbox" id="selectAllBox" onchange="toggleSelectAll(this.checked)" />
-        <span>تحديد الكل</span>
-      </label>
-      <button type="button" class="b-red" onclick="deleteSelectedItems()">حذف المحدد</button>
-      <span id="selectedCount" class="small" style="margin:0;">المحدد: 0</span>
-    </div>
-
     <div id="list"></div>
   </div>
 
 </div>
 
 <script>
-  const CFG_KEY = 'alawi_gh_simple_cfg';
-  const DATA_KEY = 'alawi_gh_simple_data_v5';
-  const LEGACY_DATA_KEYS = ['alawi_gh_simple_data_v4', 'alawi_gh_simple_data_v3', 'alawi_gh_simple_data_v2', 'alawi_gh_simple_data'];
-  const MSG_APPROVED = 'تم مراجعة طلبك وإضافة روابط جديدة';
-  const MSG_REJECTED = 'نأسف ❌ لم يتم تأكيد الطلب';
-  const ALLOWED_CATS = ['كرة القدم', 'امريكا', 'فرنسا', 'تركيا', 'المانيا', 'اسبانيا'];
-
+  const CFG_KEY = 'alawitv_cfg_v1';
+  const DATA_KEY = 'alawitv_data_v1';
+  const QUALS = ['1080', '720', '480', '360'];
   let kind = 'wrestling';
-  let store = { wrestling: [], channel: [], news: [], reports: [], m3uEdits: [] };
-  let selectedIndices = new Set();
-  let currentMatchImages = [];
-  let rawPortraitSource = '';
-  let isBusy = false;
-  const studioObjectUrls = {};
+  let galleryData = [];
+  let store = { wrestling: [], channel: [], news: [] };
 
   const g = id => document.getElementById(id);
-  const v = id => (g(id) ? g(id).value.trim() : '');
-  const sv = (id, val) => { if (g(id)) g(id).value = val ?? ''; };
-  const logMsg = m => { if (g('log')) g('log').textContent = m; };
+  const v = id => g(id).value.trim();
+  const sv = (id, val) => { g(id).value = val ?? ''; };
 
-  function setStatus(mode, text, detail = '') {
-    const banner = g('statusBanner');
-    const txtEl = g('statusText');
-    if (banner && txtEl) {
-      banner.className = 'status-banner';
-      let sp = banner.querySelector('.spinner');
-      if (mode === 'pulling' || mode === 'publishing') {
-        if (!sp) {
-          sp = document.createElement('span');
-          sp.className = 'spinner';
-          banner.prepend(sp);
-        }
-        banner.classList.add(mode === 'pulling' ? 'busy-pull' : 'busy-pub');
-      } else {
-        if (sp) sp.remove();
-        banner.classList.add(mode === 'error' ? 'err' : 'ok');
-      }
-      txtEl.textContent = text;
-    }
-    if (detail) logMsg(detail);
+  function buildQualitiesUI() {
+    g('qualitiesBox').innerHTML = QUALS.map(q => `
+      <div class="q-row">
+        <div class="badge">${q}p</div>
+        <input type="text" id="u${q}" placeholder="رابط ${q}p" />
+        <select id="t${q}">
+          <option value="app">تطبيق</option>
+          <option value="browser">متصفح</option>
+        </select>
+      </div>
+    `).join('');
   }
 
-  function setBusyState(busy, mode = '') {
-    isBusy = busy;
-    const ids = ['btnPull', 'btnPublish', 'btnPublishWrestling', 'btnPublishChannel', 'btnPublishNews', 'btnUpdateJson'];
-    ids.forEach(id => {
-      const btn = g(id);
-      if (btn) btn.disabled = busy;
-    });
-    const pullBtn = g('btnPull');
-    const pubBtn = g('btnPublish');
-    const updBtn = g('btnUpdateJson');
-    if (pullBtn) pullBtn.textContent = (busy && mode === 'pulling') ? 'جاري الاسترجاع...' : 'استرجاع كل شيء';
-    if (pubBtn) pubBtn.textContent = (busy && mode === 'publishing') ? 'جاري النشر...' : 'نشر على GitHub';
-    if (updBtn) updBtn.textContent = (busy && mode === 'updating') ? 'جاري التحديث...' : 'تحديث ملف JSON على GitHub';
+  function msg(text, isErr = false) {
+    const s = g('status');
+    s.textContent = text;
+    s.className = 'status' + (isErr ? ' err' : '');
+    g('log').textContent = text;
   }
 
-  function buildJsonPayload() {
-    return JSON.stringify({
-      updatedAt: new Date().toISOString(),
-      repo: getCfg().repo,
-      branch: getCfg().branch,
-      store
-    }, null, 2);
-  }
-
-  function exportBackupJson() {
-    try {
-      const payload = buildJsonPayload();
-      const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `alawitv-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      setStatus('ok', 'تم تصدير النسخة الاحتياطية JSON', 'تم تصدير النسخة الاحتياطية JSON بنجاح.');
-    } catch (e) {
-      setStatus('error', 'فشل تصدير النسخة الاحتياطية', 'فشل تصدير النسخة الاحتياطية: ' + e.message);
-    }
-  }
-
-  async function updatePhoneJsonFile() {
-    if (isBusy) return;
-    const cfg = getCfg();
-    const jsonText = buildJsonPayload();
-
-    if (!cfg.token) {
-      saveLocal();
-      setStatus('error', 'مطلوب GitHub Token للرفع', 'تم حفظ التعديلات محلياً فقط لأن GitHub Token فارغ.');
-      return;
-    }
-
-    setBusyState(true, 'updating');
-    setStatus('publishing', 'جاري تحديث alawitv-data.json على GitHub...', 'جاري تحديث alawitv-data.json على GitHub...');
-    try {
-      const headers = {
-        Accept: 'application/vnd.github+json',
-        Authorization: `Bearer ${cfg.token}`,
-        'Content-Type': 'application/json'
-      };
-      const fileName = 'alawitv-data.json';
-      const getUrl = `https://api.github.com/repos/${cfg.repo}/contents/${fileName}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
-      let sha;
-      const headRes = await fetch(getUrl, { headers, cache: 'no-store' });
-      if (headRes.ok) {
-        sha = (await headRes.json()).sha;
-      } else if (headRes.status !== 404) {
-        throw new Error(await ghErrorMessage(headRes, fileName));
-      }
-      const body = {
-        message: 'Update alawitv-data.json',
-        content: await b64Encode(jsonText),
-        branch: cfg.branch
-      };
-      if (sha) body.sha = sha;
-      const putRes = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${fileName}`, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify(body)
-      });
-      if (!putRes.ok) throw new Error(await ghErrorMessage(putRes, fileName));
-      saveLocal();
-      setStatus('ok', 'تم تحديث alawitv-data.json على GitHub', `تم تحديث alawitv-data.json بنجاح: مصارعة ${store.wrestling.length} • قنوات ${store.channel.length} • أخبار ${store.news.length}.`);
-    } catch (e) {
-      setStatus('error', 'فشل تحديث alawitv-data.json', 'فشل تحديث alawitv-data.json: ' + e.message);
-    } finally {
-      setBusyState(false);
-    }
-  }
-
-  function triggerImportJson() {
-    const inp = g('importJsonFile');
-    if (inp) {
-      inp.value = '';
-      inp.click();
-    }
-  }
-
-  function handleImportJson(e) {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    setStatus('pulling', 'جاري استرجاع البيانات من ملف JSON...', `جاري قراءة الملف ${file.name}...`);
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result || '{}'));
-        const srcStore = parsed.store && typeof parsed.store === 'object' ? parsed.store : parsed;
-        if (Array.isArray(srcStore.wrestling)) store.wrestling = srcStore.wrestling;
-        if (Array.isArray(srcStore.channel)) store.channel = srcStore.channel;
-        if (Array.isArray(srcStore.news)) store.news = srcStore.news;
-        if (Array.isArray(srcStore.reports)) store.reports = srcStore.reports;
-        if (Array.isArray(srcStore.m3uEdits)) store.m3uEdits = srcStore.m3uEdits;
-        selectedIndices.clear();
-        if (g('selectAllBox')) g('selectAllBox').checked = false;
-        saveLocal();
-        if (kind === 'channel') renderM3uEdits();
-        render();
-        setStatus('ok', 'تم استرجاع البيانات من ملف JSON', `تم استرجاع البيانات من ملف JSON (${file.name}): مصارعة ${store.wrestling.length} • قنوات ${store.channel.length} • أخبار ${store.news.length}.`);
-      } catch (err) {
-        setStatus('error', 'ملف JSON غير صالح', 'ملف JSON غير صالح: ' + err.message);
-      }
-    };
-    reader.readAsText(file, 'utf-8');
-  }
-
-  function detectCat(title, group) {
-    const t = `${title || ''} ${group || ''}`.toLowerCase();
-    if (['اسبان', 'spain', 'la liga'].some(k => t.includes(k))) return 'اسبانيا';
-    if (['المان', 'germany', 'bundesliga'].some(k => t.includes(k))) return 'المانيا';
-    if (['ترك', 'turkey', 'trt'].some(k => t.includes(k))) return 'تركيا';
-    if (['فرنس', 'france', 'tf1', 'm6'].some(k => t.includes(k))) return 'فرنسا';
-    if (['امريك', 'usa', 'cnn', 'abc', 'cbs'].some(k => t.includes(k))) return 'امريكا';
-    return 'كرة القدم';
-  }
-
-  function parseM3uList(m3uText) {
-    const out = [];
-    let meta = null;
-    for (const raw of String(m3uText || '').split(/\r?\n/)) {
-      const line = raw.trim();
-      if (!line) continue;
-      if (line.startsWith('#EXTINF:')) {
-        const logoM = line.match(/tvg-logo="([^"]*)"/i);
-        const groupM = line.match(/group-title="([^"]*)"/i);
-        const comma = line.indexOf(',');
-        const title = comma >= 0 ? line.slice(comma + 1).trim() : 'قناة M3U';
-        const logo = logoM ? logoM[1].trim() : '';
-        const group = groupM ? groupM[1].trim() : '';
-        const cat = detectCat(title, group);
-        meta = { title: title || 'قناة M3U', logo, cat };
-      } else if (!line.startsWith('#') && meta) {
-        if (/^https?:\/\//i.test(line)) {
-          const slug = meta.title.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase();
-          const idx = out.length + 1;
-          out.push({
-            id: `m3u_${slug ? slug.slice(0, 18) : 'ch'}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
-            title: meta.title,
-            kind: 'channel',
-            isLive: true,
-            isSoon: false,
-            org: meta.cat,
-            channelCategory: meta.cat,
-            thumbnailUrl: meta.logo,
-            streamUrl: line,
-            app1080: line,
-            url1080: line,
-            browser1080: '', app720: '', browser720: '', app480: '', browser480: '', app360: '', browser360: '',
-            dl1080: '', dl720: '', dl480: '', dl360: ''
-          });
-        }
-        meta = null;
-      }
-    }
-    return out;
-  }
-
-  async function fetchM3uData(url) {
-    const sep = url.includes('?') ? '&' : '?';
-    const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const txt = await res.text();
-    const channels = parseM3uList(txt);
-    return { count: channels.length, channels };
-  }
-
-  function clearM3uBox() {
-    sv('m3uName', '');
-    sv('m3uUrl', '');
-  }
-
-  async function saveM3uToEdits() {
-    const url = v('m3uUrl');
-    if (!url || !/^https?:\/\//i.test(url)) {
-      setStatus('error', 'رابط M3U غير صحيح', 'ادخل رابط M3U يبدأ بـ http أو https.');
-      return;
-    }
-    store.m3uEdits = Array.isArray(store.m3uEdits) ? store.m3uEdits : [];
-    const name = v('m3uName') || `ملف M3U (${store.m3uEdits.length + 1})`;
-    let count = 0;
-    try {
-      const info = await fetchM3uData(url);
-      count = info.count;
-    } catch (_) {
-      count = 0;
-    }
-    const existIdx = store.m3uEdits.findIndex(x => x.url === url);
-    const rec = {
-      id: existIdx >= 0 ? store.m3uEdits[existIdx].id : `m3u_src_${Date.now()}`,
-      name,
-      url,
-      count
-    };
-    if (existIdx >= 0) store.m3uEdits[existIdx] = rec;
-    else store.m3uEdits.unshift(rec);
-    saveLocal();
-    clearM3uBox();
-    renderM3uEdits();
-    setStatus('ok', 'تم حفظ رابط M3U في التعديلات', `تم حفظ رابط M3U في التعديلات (${count} قناة).`);
-  }
-
-  function delM3uEdit(idx) {
-    store.m3uEdits.splice(idx, 1);
-    saveLocal();
-    renderM3uEdits();
-  }
-
-  function renderM3uEdits() {
-    const box = g('m3uEditsList');
-    if (!box) return;
-    box.innerHTML = '';
-    const arr = Array.isArray(store.m3uEdits) ? store.m3uEdits : [];
-    if (!arr.length) {
-      const d = document.createElement('div');
-      d.className = 'small';
-      d.textContent = 'لا يوجد رابط M3U محفوظ في التعديلات.';
-      box.appendChild(d);
-      return;
-    }
-    arr.forEach((item, idx) => {
-      const row = document.createElement('div');
-      row.className = 'item';
-      row.style.background = '#141721';
-
-      const info = document.createElement('div');
-      const st = document.createElement('strong');
-      st.textContent = `${item.name} — عدد القنوات: ${item.count ?? 0}`;
-      const sm = document.createElement('div');
-      sm.className = 'small';
-      sm.textContent = item.url;
-      info.appendChild(st);
-      info.appendChild(sm);
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'b-red';
-      btn.textContent = 'حذف';
-      btn.onclick = () => delM3uEdit(idx);
-
-      row.appendChild(info);
-      row.appendChild(btn);
-      box.appendChild(row);
-    });
-  }
-
-  function toggleStudioPick(q) {
-    const mode = v(`wTarget${q}`);
-    const wrap = g(`studioWrap${q}`);
-    if (wrap) wrap.classList.toggle('hidden', mode !== 'browser');
-    syncLinkState(q);
-  }
-
-  function syncLinkState(q) {
-    const info = g(`studioInfo${q}`);
-    if (!info) return;
-    const val = v(`wUrl${q}`);
-    if (!val) {
-      info.textContent = '';
-      return;
-    }
-    if (val.startsWith('blob:')) {
-      info.textContent = `رابط متصفح مؤقت (${val}) — خاص بهاتفك فقط، يُستبعد عند النشر إلى GitHub.`;
-    } else if (/^https?:\/\//i.test(val)) {
-      info.textContent = `رابط شبكة (${val})`;
-    } else {
-      info.textContent = '';
-    }
-  }
-
-  async function handleStudioVideo(e, q) {
-    const file = e.target.files && e.target.files[0];
-    const info = g(`studioInfo${q}`);
-    if (!file) { if (info) info.textContent = ''; return; }
-    if (studioObjectUrls[q]) URL.revokeObjectURL(studioObjectUrls[q]);
-    const generatedUrl = URL.createObjectURL(file);
-    studioObjectUrls[q] = generatedUrl;
-    sv(`wUrl${q}`, generatedUrl);
-    sv(`wTarget${q}`, 'browser');
-    toggleStudioPick(q);
-    if (!v('title')) {
-      sv('title', file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' '));
-    }
-    const mb = (file.size / (1024 * 1024)).toFixed(1);
-    saveItem(true);
-    syncLinkState(q);
-    if (v('token')) {
-      await publishSingleFile('wrestling');
-    } else {
-      setStatus('ok', 'تم حفظ الفيديو محلياً في القائمة', `تم نقل رابط الملف (${file.name} • ${mb} MB) إلى ${q}p وحفظه في القائمة.`);
-    }
-  }
-
-  function renderPortraitCrop(dataUrl, offsetPercent, cb) {
-    const img = new Image();
-    img.onload = () => {
-      const targetW = 360, targetH = 640;
-      const targetRatio = targetW / targetH;
-      const srcRatio = img.width / img.height;
-      let sx = 0, sy = 0, sw = img.width, sh = img.height;
-      const factor = Math.max(0, Math.min(100, offsetPercent)) / 100;
-      if (srcRatio > targetRatio) {
-        sw = img.height * targetRatio;
-        sx = (img.width - sw) * 0.5;
-        sy = 0;
-      } else {
-        sh = img.width / targetRatio;
-        sx = 0;
-        sy = Math.max(0, (img.height - sh) * factor);
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = targetW;
-      canvas.height = targetH;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
-      cb(canvas.toDataURL('image/jpeg', 0.72));
-    };
-    img.src = dataUrl;
-  }
-
-  function applyCropOffset() {
-    if (!rawPortraitSource) return;
-    const pct = parseInt(g('cropOffsetY').value, 10) || 50;
-    renderPortraitCrop(rawPortraitSource, pct, portraitUrl => {
-      sv('thumb', portraitUrl);
-      updatePortraitPreview();
-    });
-  }
-
-  function updatePortraitPreview() {
-    const box = g('thumbPreview');
-    if (!box) return;
-    box.innerHTML = '';
-    const src = v('thumb');
-    if (!src) return;
-    const im = document.createElement('img');
-    im.src = src;
-    im.className = 'portrait-thumb';
-    box.appendChild(im);
-  }
-
-  function handlePortraitImage(e) {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      rawPortraitSource = reader.result;
-      g('cropControls').classList.remove('hidden');
-      sv('cropOffsetY', '50');
-      renderPortraitCrop(rawPortraitSource, 50, portraitUrl => {
-        sv('thumb', portraitUrl);
-        updatePortraitPreview();
-        setStatus('ok', 'تم قص الصورة طولياً', 'تم ضبط الصورة بشكل مستطيل طولي واقف.');
-      });
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function getMergedGalleryList() {
-    const manualLines = g('matchPhotosText').value.split('\n').map(s => s.trim()).filter(Boolean);
-    const dataImages = currentMatchImages.filter(x => typeof x === 'string' && x.startsWith('data:'));
-    const urlImages = currentMatchImages.filter(x => typeof x === 'string' && !x.startsWith('data:'));
-    const effectiveUrls = manualLines.length ? manualLines : urlImages;
-    return effectiveUrls.concat(dataImages);
-  }
-
-  function updateGalleryPreview() {
-    const box = g('galleryPreview');
-    if (!box) return;
-    box.innerHTML = '';
-    getMergedGalleryList().forEach(src => {
-      const im = document.createElement('img');
-      im.src = src;
-      im.className = 'gallery-thumb';
-      box.appendChild(im);
-    });
-  }
-
-  function handleMatchPhotos(e) {
-    const files = Array.from(e.target.files || []);
-    if (!files.length) return;
-    let done = 0;
-    const loaded = [];
-    files.forEach(f => {
-      const r = new FileReader();
-      r.onload = () => {
-        loaded.push(r.result);
-        done++;
-        if (done === files.length) {
-          currentMatchImages = currentMatchImages.concat(loaded);
-          updateGalleryPreview();
-          setStatus('ok', `تمت إضافة ${files.length} صور`, `تم اضافة ${files.length} صورة نزالات.`);
-        }
-      };
-      r.readAsDataURL(f);
-    });
-  }
-
-  function toggleSoonFields() {
-    if (kind !== 'wrestling') return;
-    const isSoon = v('showStatus') === 'soon';
-    g('wrestlingFields').classList.toggle('hidden', isSoon);
-  }
-
-  function getCfg() {
+  function cfg() {
     return {
       token: v('token'),
       repo: v('repo') || 'alisonecena-ops/alawitv-data',
@@ -818,460 +204,224 @@
     };
   }
 
-  function saveSettingsOnly() {
-    const cfg = getCfg();
-    try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
-    setStatus('ok', 'تم حفظ الإعدادات', 'تم حفظ الإعدادات.');
+  function saveCfg() {
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg())); } catch (_) {}
   }
 
-  function loadSettings() {
+  function saveLocal() {
+    try { localStorage.setItem(DATA_KEY, JSON.stringify(store)); } catch (e) { msg('تنبيه حفظ محلي: ' + e.message, true); }
+  }
+
+  function loadInit() {
+    buildQualitiesUI();
     try {
       const c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
       if (c.token) sv('token', c.token);
       if (c.repo) sv('repo', c.repo);
       if (c.branch) sv('branch', c.branch);
     } catch (_) {}
-  }
-
-  function saveLocal() {
     try {
-      localStorage.setItem(DATA_KEY, JSON.stringify(store));
-      return true;
-    } catch (e) {
-      setStatus('error', 'فشل الحفظ المحلي', 'تعذر الحفظ في localStorage: ' + e.message);
-      return false;
-    }
-  }
-
-  function loadLocal() {
-    let rawObj = null;
-    for (const key of [DATA_KEY, ...LEGACY_DATA_KEYS]) {
-      try {
-        const txt = localStorage.getItem(key);
-        if (txt) {
-          rawObj = JSON.parse(txt);
-          break;
-        }
-      } catch (_) {}
-    }
-    if (!rawObj) return;
-    store.wrestling = Array.isArray(rawObj.wrestling) ? rawObj.wrestling : [];
-    store.channel = Array.isArray(rawObj.channel) ? rawObj.channel : [];
-    store.news = Array.isArray(rawObj.news) ? rawObj.news : [];
-    store.reports = Array.isArray(rawObj.reports) ? rawObj.reports : [];
-    store.m3uEdits = Array.isArray(rawObj.m3uEdits) ? rawObj.m3uEdits : [];
-  }
-
-  function b64Encode(str) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = String(reader.result || '');
-        const comma = result.indexOf(',');
-        resolve(comma >= 0 ? result.slice(comma + 1) : result);
+      const d = JSON.parse(localStorage.getItem(DATA_KEY) || '{}');
+      store = {
+        wrestling: Array.isArray(d.wrestling) ? d.wrestling : [],
+        channel: Array.isArray(d.channel) ? d.channel : [],
+        news: Array.isArray(d.news) ? d.news : []
       };
-      reader.onerror = () => reject(reader.error || new Error('Base64 encode failed'));
-      reader.readAsDataURL(new Blob([str], { type: 'application/json;charset=utf-8' }));
-    });
-  }
-
-  function b64Decode(b64) {
-    const bin = atob(b64.replace(/\s+/g, ''));
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
-  }
-
-  function extractArray(rawJson) {
-    if (Array.isArray(rawJson)) return rawJson;
-    if (!rawJson || typeof rawJson !== 'object') return [];
-    const dataObj = rawJson.data && typeof rawJson.data === 'object' ? rawJson.data : rawJson;
-    for (const key of ['items', 'entries', 'notices', 'news', 'wrestling', 'shows', 'channels']) {
-      if (Array.isArray(dataObj[key])) return dataObj[key];
-      if (Array.isArray(rawJson[key])) return rawJson[key];
-    }
-    return [];
-  }
-
-  async function ghErrorMessage(res, fileName) {
-    let detail = '';
-    try {
-      const errJson = await res.json();
-      if (errJson && errJson.message) detail = ` (${errJson.message})`;
     } catch (_) {}
-    if (res.status === 401) return `${fileName} -> 401 التوكن غير صالح أو منتهي الصلاحية${detail}`;
-    if (res.status === 403) return `${fileName} -> 403 مرفوض (تحقق من صلاحيات Contents للتوكن)${detail}`;
-    if (res.status === 404) return `${fileName} -> 404 المستودع أو الفرع أو الملف غير موجود${detail}`;
-    return `${fileName} -> HTTP ${res.status}${detail}`;
-  }
-
-  async function readRepoFile(cfg, fileName) {
-    const headers = { Accept: 'application/vnd.github+json' };
-    if (cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
-    const url = `https://api.github.com/repos/${cfg.repo}/contents/${fileName}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
-    const res = await fetch(url, { headers, cache: 'no-store' });
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error(await ghErrorMessage(res, fileName));
-    const data = await res.json();
-    const decoded = b64Decode(data.content || '');
-    return decoded.trim() ? extractArray(JSON.parse(decoded)) : [];
-  }
-
-  function applyRemoteArraySafely(currentArr, remoteArr, label) {
-    if (!Array.isArray(remoteArr)) return { arr: currentArr, skippedEmpty: false };
-    if (remoteArr.length === 0 && currentArr.length > 0) {
-      const ok = confirm(`ملف ${label} على GitHub فارغ حالياً بينما لديك ${currentArr.length} عنصر محفوظ في اللوحة. هل تريد استبدالها بالقائمة الفارغة؟`);
-      if (!ok) return { arr: currentArr, skippedEmpty: true };
-    }
-    return { arr: remoteArr, skippedEmpty: false };
-  }
-
-  async function pullAll() {
-    if (isBusy) return;
-    const cfg = getCfg();
-    try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
-    setBusyState(true, 'pulling');
-    setStatus('pulling', 'جاري استرجاع البيانات من GitHub...', 'جاري الاسترجاع من GitHub...');
-    try {
-      const [wr, ch, nw] = await Promise.all([
-        readRepoFile(cfg, 'series.json'),
-        readRepoFile(cfg, 'videos.json'),
-        readRepoFile(cfg, 'notices.json')
-      ]);
-      const rWr = applyRemoteArraySafely(store.wrestling, wr, 'series.json');
-      const rCh = applyRemoteArraySafely(store.channel, ch, 'videos.json');
-      const rNw = applyRemoteArraySafely(store.news, nw, 'notices.json');
-      store.wrestling = rWr.arr;
-      store.channel = rCh.arr;
-      store.news = rNw.arr;
-      selectedIndices.clear();
-      if (g('selectAllBox')) g('selectAllBox').checked = false;
-      saveLocal();
-      render();
-      const notes = [];
-      if (rWr.skippedEmpty) notes.push('تم الإبقاء على مصارعة اللوحة لأن series.json على GitHub فارغ.');
-      if (rCh.skippedEmpty) notes.push('تم الإبقاء على قنوات اللوحة لأن videos.json على GitHub فارغ.');
-      setStatus(
-        'ok',
-        'تم الاسترجاع بنجاح من GitHub',
-        `تم الاسترجاع:\n• مصارعة: ${store.wrestling.length}\n• قنوات: ${store.channel.length}\n• اخبار وتنبيهات: ${store.news.length}${notes.length ? '\n' + notes.join('\n') : ''}`
-      );
-    } catch (e) {
-      setStatus('error', 'فشل الاسترجاع من GitHub', 'فشل الاسترجاع: ' + e.message);
-    } finally {
-      setBusyState(false);
-    }
-  }
-
-  function sanitizeForPublish(list) {
-    let strippedBlobs = 0;
-    const clean = (Array.isArray(list) ? list : []).map(raw => {
-      const item = { ...raw };
-      ['app1080', 'browser1080', 'app720', 'browser720', 'app480', 'browser480', 'app360', 'browser360', 'streamUrl', 'url'].forEach(k => {
-        if (typeof item[k] === 'string' && item[k].trim().startsWith('blob:')) {
-          item[k] = '';
-          strippedBlobs++;
-        }
-      });
-      return item;
-    });
-    return { clean, strippedBlobs };
-  }
-
-  async function writeRepoFile(cfg, fileName, list) {
-    const headers = {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${cfg.token}`,
-      'Content-Type': 'application/json'
-    };
-    const getUrl = `https://api.github.com/repos/${cfg.repo}/contents/${fileName}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
-    let sha;
-    const headRes = await fetch(getUrl, { headers, cache: 'no-store' });
-    if (headRes.ok) {
-      sha = (await headRes.json()).sha;
-    } else if (headRes.status !== 404) {
-      throw new Error(await ghErrorMessage(headRes, fileName));
-    }
-    const body = {
-      message: `Publish ${fileName}`,
-      content: await b64Encode(JSON.stringify(list, null, 2)),
-      branch: cfg.branch
-    };
-    if (sha) body.sha = sha;
-    const putRes = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${fileName}`, {
-      method: 'PUT',
-      headers,
-      body: JSON.stringify(body)
-    });
-    if (!putRes.ok) throw new Error(await ghErrorMessage(putRes, fileName));
-    const putJson = await putRes.json().catch(() => ({}));
-    return putJson?.content?.sha ? putJson.content.sha.slice(0, 7) : 'ok';
-  }
-
-  async function mergeM3uBeforePublish() {
-    const list = Array.isArray(store.m3uEdits) ? store.m3uEdits.slice() : [];
-    if (!list.length) return 0;
-    const existingUrls = new Set(
-      (store.channel || []).map(c => String(c.streamUrl || c.url || c.app1080 || '').trim()).filter(Boolean)
-    );
-    let added = 0;
-    const toAdd = [];
-    for (const src of list) {
-      try {
-        const info = await fetchM3uData(src.url);
-        for (const ch of info.channels) {
-          const u = String(ch.streamUrl || '').trim();
-          if (u && !existingUrls.has(u)) {
-            existingUrls.add(u);
-            toAdd.push(ch);
-            added++;
-          }
-        }
-      } catch (_) {}
-    }
-    if (toAdd.length) {
-      store.channel = store.channel.concat(toAdd);
-      saveLocal();
-    }
-    return added;
-  }
-
-  async function publishSingleFile(targetKind) {
-    if (isBusy) return;
-    const cfg = getCfg();
-    try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
-    if (!cfg.token) {
-      setStatus('error', 'أدخل GitHub Token أولاً', 'اكتب GitHub Token اولا حتى يتم النشر.');
-      return;
-    }
-
-    setBusyState(true, 'publishing');
-    try {
-      if (targetKind === 'wrestling') {
-        setStatus('publishing', 'جاري نشر المصارعة (series.json)...', 'جاري نشر series.json...');
-        const { clean, strippedBlobs } = sanitizeForPublish(store.wrestling);
-        const sha = await writeRepoFile(cfg, 'series.json', clean);
-        const extra = strippedBlobs ? ` (تم استبعاد ${strippedBlobs} رابط blob مؤقت)` : '';
-        setStatus('ok', `تم نشر المصارعة بنجاح (${clean.length})`, `تم نشر series.json (${clean.length}) [${sha}]${extra}`);
-      } else if (targetKind === 'channel') {
-        setStatus('publishing', 'جاري نشر القنوات (videos.json)...', 'جاري دمج M3U ونشر videos.json...');
-        const added = await mergeM3uBeforePublish();
-        const { clean } = sanitizeForPublish(store.channel);
-        const sha = await writeRepoFile(cfg, 'videos.json', clean);
-        render();
-        setStatus('ok', `تم نشر القنوات بنجاح (${clean.length})`, `تم نشر videos.json (${clean.length}) [${sha}]${added ? ` • تم دمج ${added} قناة من M3U` : ''}`);
-      } else if (targetKind === 'news') {
-        setStatus('publishing', 'جاري نشر الأخبار (notices.json)...', 'جاري نشر notices.json...');
-        const sha = await writeRepoFile(cfg, 'notices.json', store.news);
-        setStatus('ok', `تم نشر الأخبار بنجاح (${store.news.length})`, `تم نشر notices.json (${store.news.length}) [${sha}]`);
-      }
-    } catch (e) {
-      setStatus('error', 'فشل النشر إلى GitHub', 'فشل النشر: ' + e.message);
-    } finally {
-      setBusyState(false);
-    }
-  }
-
-  async function publishAll() {
-    if (isBusy) return;
-    const cfg = getCfg();
-    try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
-    if (!cfg.token) {
-      setStatus('error', 'أدخل GitHub Token أولاً', 'اكتب GitHub Token اولا حتى يتم النشر.');
-      return;
-    }
-
-    setBusyState(true, 'publishing');
-    setStatus('publishing', 'جاري نشر كل شيء إلى GitHub...', 'جاري النشر إلى GitHub...');
-    const lines = [];
-    let totalBlobs = 0;
-
-    try {
-      const m3uAdded = await mergeM3uBeforePublish();
-      const wrPrep = sanitizeForPublish(store.wrestling);
-      const chPrep = sanitizeForPublish(store.channel);
-      totalBlobs = wrPrep.strippedBlobs + chPrep.strippedBlobs;
-
-      const jobs = [
-        { file: 'series.json', label: 'مصارعة', data: wrPrep.clean },
-        { file: 'videos.json', label: 'قنوات', data: chPrep.clean },
-        { file: 'notices.json', label: 'أخبار', data: store.news }
-      ];
-
-      for (const job of jobs) {
-        try {
-          const sha = await writeRepoFile(cfg, job.file, job.data);
-          lines.push(`• ${job.file} (${job.label}: ${job.data.length}) [${sha}]`);
-        } catch (errOne) {
-          lines.push(`• ${job.file} (${job.label}) -> خطأ: ${errOne.message}`);
-        }
-      }
-
-      if (m3uAdded) lines.push(`• تم دمج ${m3uAdded} قناة من M3U`);
-      if (totalBlobs) lines.push(`• تنبيه: تم استبعاد ${totalBlobs} رابط blob مؤقت خاص بالمتصفح`);
-
-      render();
-      const hasErr = lines.some(l => l.includes('-> خطأ:'));
-      setStatus(
-        hasErr ? 'error' : 'ok',
-        hasErr ? 'اكتمل النشر مع وجود تنبيه/خطأ' : 'تم النشر بنجاح على GitHub',
-        lines.join('\n')
-      );
-    } catch (e) {
-      setStatus('error', 'فشل النشر إلى GitHub', 'فشل النشر: ' + e.message);
-    } finally {
-      setBusyState(false);
-    }
-  }
-
-  function decideReport(idx, approved) {
-    const rep = store.reports[idx];
-    if (!rep) return;
-    rep.status = approved ? MSG_APPROVED : MSG_REJECTED;
-    saveLocal();
-    render();
-    setStatus('ok', 'تم تحديث حالة البلاغ', `${rep.showTitle}: ${rep.status}`);
-  }
-
-  function setKind(nextKind) {
-    kind = nextKind;
-    selectedIndices.clear();
-    if (g('selectAllBox')) g('selectAllBox').checked = false;
-    const isW = kind === 'wrestling';
-    const isC = kind === 'channel';
-    const isN = kind === 'news';
-    const isR = kind === 'reports';
-
-    g('t-wrestling').classList.toggle('active', isW);
-    g('t-channel').classList.toggle('active', isC);
-    g('t-news').classList.toggle('active', isN);
-    g('t-reports').classList.toggle('active', isR);
-
-    g('mediaCard').classList.toggle('hidden', isN || isR);
-    g('newsCard').classList.toggle('hidden', !isN);
-
-    g('orgWrap').classList.toggle('hidden', !isW);
-    g('catWrap').classList.toggle('hidden', !isC);
-    g('timeWrap').classList.toggle('hidden', isC);
-    g('timeLabel').textContent = 'تاريخ / وقت عرض المصارعة';
-    g('tigerWrap').classList.toggle('hidden', !isW);
-    g('durWrap').classList.toggle('hidden', !isW);
-    g('liveWrap').classList.toggle('hidden', !isW);
-    g('wrestlingFields').classList.toggle('hidden', !isW);
-    g('gallerySection').classList.toggle('hidden', !isW);
-    g('channelFields').classList.toggle('hidden', !isC);
-
-    g('descLabel').textContent = 'وصف النزالات (يظهر اسفل صور النزالات)';
-    g('listTitle').textContent = isW ? 'عروض المصارعة (series.json)'
-      : isC ? 'القنوات (videos.json)'
-      : isN ? 'الاخبار وملاحظات التنبية (notices.json)'
-      : 'بلاغات الروابط الواردة';
-
-    if (isC) renderM3uEdits();
-    if (isN) clearNewsForm(); else if (!isR) clearForm();
     render();
   }
 
-  function clearForm() {
+  function setKind(next) {
+    kind = next;
+    ['wrestling', 'channel', 'news'].forEach(k => g('tab-' + k).classList.toggle('active', k === kind));
+    const isW = kind === 'wrestling', isC = kind === 'channel', isN = kind === 'news';
+    g('mediaForm').classList.toggle('hidden', isN);
+    g('newsForm').classList.toggle('hidden', !isN);
+    ['wOnly1','wOnly2','wOnly3','wOnly4','wOnly5'].forEach(id => g(id).classList.toggle('hidden', !isW));
+    g('cOnly1').classList.toggle('hidden', !isC);
+    g('wrestlingBox').classList.toggle('hidden', !isW);
+    g('channelBox').classList.toggle('hidden', !isC);
+    g('listTitle').textContent = isW ? 'عروض المصارعة (series.json)' : isC ? 'القنوات (videos.json)' : 'الأخبار (notices.json)';
+    isN ? resetNews() : resetForm();
+    render();
+  }
+
+  function toggleSoon() {
+    g('wrestlingBox').classList.toggle('hidden', v('showStatus') === 'soon');
+  }
+
+  function pickThumb(e) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { sv('thumb', r.result); renderThumbs(); };
+    r.readAsDataURL(f);
+  }
+
+  function renderThumbs() {
+    const src = v('thumb');
+    g('thumbBox').innerHTML = src ? `<img src="${src}" class="thumb-img" />` : '';
+  }
+
+  function pickGallery(e) {
+    const files = Array.from(e.target.files || []);
+    files.forEach(f => {
+      const r = new FileReader();
+      r.onload = () => { galleryData.push(r.result); renderGallery(); };
+      r.readAsDataURL(f);
+    });
+  }
+
+  function getGallery() {
+    const lines = g('galleryUrls').value.split('\n').map(s => s.trim()).filter(Boolean);
+    return [...lines, ...galleryData.filter(x => x.startsWith('data:'))];
+  }
+
+  function renderGallery() {
+    g('galleryBox').innerHTML = getGallery().map(src => `<img src="${src}" class="gal-img" />`).join('');
+  }
+
+  function resetForm() {
     sv('editIdx', '-1');
-    g('formTitle').textContent = kind === 'wrestling' ? 'اضافة / تعديل عرض مصارعة' : 'اضافة / تعديل قناة';
-    ['title','org','showTime','thumb','duration','wUrl1080','wUrl720','wUrl480','wUrl360','dl1080','dl720','dl480','dl360','channelStreamUrl','matchPhotosText','matchDesc'].forEach(id => sv(id, ''));
+    g('formTitle').textContent = kind === 'wrestling' ? 'إضافة / تعديل عرض مصارعة' : 'إضافة / تعديل قناة';
+    ['title','org','showTime','duration','thumb','dl1080','dl720','dl480','dl360','galleryUrls','matchDesc','streamUrl'].forEach(id => sv(id, ''));
+    QUALS.forEach(q => { sv('u' + q, ''); sv('t' + q, 'app'); });
     sv('isTiger', 'no');
-    sv('channelRegionSelect', 'كرة القدم');
-    if (g('thumbFile')) g('thumbFile').value = '';
-    if (g('matchPhotosFile')) g('matchPhotosFile').value = '';
-    if (g('cropControls')) g('cropControls').classList.add('hidden');
-    rawPortraitSource = '';
-    currentMatchImages = [];
-    updatePortraitPreview();
-    updateGalleryPreview();
-    ['1080','720','480','360'].forEach(q => {
-      sv(`wTarget${q}`, 'app');
-      toggleStudioPick(q);
-      const info = g(`studioInfo${q}`);
-      if (info) info.textContent = '';
-    });
     sv('showStatus', 'recorded');
-    toggleSoonFields();
+    galleryData = [];
+    renderThumbs();
+    renderGallery();
+    toggleSoon();
   }
 
-  function clearNewsForm() {
+  function resetNews() {
     sv('editNewsIdx', '-1');
-    g('newsFormTitle').textContent = 'اضافة / تعديل خبر او ملاحظة تنبية';
-    ['newsName','newsSubject','newsMessage'].forEach(id => sv(id, ''));
-    sv('newsDisplayMode', 'inbox');
+    g('newsTitle').textContent = 'إضافة / تعديل خبر';
+    ['newsName','newsSubject','newsMsg'].forEach(id => sv(id, ''));
+    sv('newsMode', 'inbox');
   }
 
-  function saveItem(keepForm = false) {
-    const t = v('title');
-    if (!t) {
-      setStatus('error', 'العنوان مطلوب', 'اكتب الاسم / العنوان اولا قبل الحفظ.');
-      return;
-    }
+  function saveItem() {
+    const title = v('title');
+    if (!title) return msg('اكتب العنوان أولاً', true);
     const idx = parseInt(v('editIdx'), 10);
-    const old = idx >= 0 && store[kind][idx] ? store[kind][idx] : {};
+    const old = idx >= 0 ? store[kind][idx] : {};
+
+    let item;
+    if (kind === 'wrestling') {
+      const st = v('showStatus');
+      const isSoon = st === 'soon';
+      item = {
+        ...old,
+        id: old.id || 'w_' + Date.now(),
+        title,
+        kind: 'wrestling',
+        status: st,
+        isSoon,
+        isLive: st === 'live',
+        isTiger: v('isTiger') === 'yes',
+        org: v('org') || 'WWE',
+        showTime: v('showTime'),
+        durationText: v('duration'),
+        thumbnailUrl: v('thumb'),
+        matchImages: getGallery(),
+        matchDescription: v('matchDesc'),
+        dl1080: isSoon ? '' : v('dl1080'),
+        dl720:  isSoon ? '' : v('dl720'),
+        dl480:  isSoon ? '' : v('dl480'),
+        dl360:  isSoon ? '' : v('dl360')
+      };
+      QUALS.forEach(q => {
+        const u = isSoon ? '' : v('u' + q);
+        const t = v('t' + q);
+        item['app' + q] = t === 'app' ? u : '';
+        item['browser' + q] = t === 'browser' ? u : '';
+      });
+    } else {
+      const u = v('streamUrl');
+      item = {
+        ...old,
+        id: old.id || 'c_' + Date.now(),
+        title,
+        kind: 'channel',
+        isLive: true,
+        channelCategory: v('cat'),
+        org: v('cat'),
+        thumbnailUrl: v('thumb'),
+        streamUrl: u,
+        app1080: u
+      };
+    }
+
+    if (idx >= 0) store[kind][idx] = item;
+    else store[kind].unshift(item);
+
+    saveLocal();
+    resetForm();
+    render();
+    msg(idx >= 0 ? 'تم حفظ التعديل على العرض' : 'تمت إضافة العنصر');
+  }
+
+  function editItem(idx) {
+    const it = store[kind][idx];
+    if (!it) return;
+    sv('editIdx', String(idx));
+    g('formTitle').textContent = 'تعديل عرض: ' + (it.title || '');
+    sv('title', it.title || '');
+    sv('thumb', it.thumbnailUrl || '');
+    renderThumbs();
 
     if (kind === 'wrestling') {
-      const status = v('showStatus');
-      const isSoon = status === 'soon';
-      const isLive = status === 'live';
-      const q1080 = isSoon ? '' : v('wUrl1080'), t1080 = v('wTarget1080');
-      const q720  = isSoon ? '' : v('wUrl720'),  t720  = v('wTarget720');
-      const q480  = isSoon ? '' : v('wUrl480'),  t480  = v('wTarget480');
-      const q360  = isSoon ? '' : v('wUrl360'),  t360  = v('wTarget360');
-      const galleryFinal = getMergedGalleryList();
-      const isTigerFlag = v('isTiger') === 'yes';
-
-      const item = {
-        ...old,
-        id: old.id || `wrestling_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        title: t,
-        kind: 'wrestling',
-        status, isSoon, isLive,
-        isTiger: isTigerFlag,
-        showTime: v('showTime'),
-        time: v('showTime'),
-        org: v('org') || 'WWE',
-        channelCategory: old.channelCategory || '',
-        thumbnailUrl: v('thumb'),
-        durationText: v('duration'),
-        app1080: t1080 === 'app' ? q1080 : '', browser1080: t1080 === 'browser' ? q1080 : '',
-        app720:  t720  === 'app' ? q720  : '', browser720:  t720  === 'browser' ? q720  : '',
-        app480:  t480  === 'app' ? q480  : '', browser480:  t480  === 'browser' ? q480  : '',
-        app360:  t360  === 'app' ? q360  : '', browser360:  t360  === 'browser' ? q360  : '',
-        dl1080: isSoon ? '' : v('dl1080'), dl720: isSoon ? '' : v('dl720'), dl480: isSoon ? '' : v('dl480'), dl360: isSoon ? '' : v('dl360'),
-        matchImages: galleryFinal,
-        matchDescription: v('matchDesc')
-      };
-      if (idx >= 0) {
-        store.wrestling[idx] = item;
-      } else {
-        store.wrestling.unshift(item);
-        if (keepForm) sv('editIdx', '0');
-      }
+      sv('org', it.org || '');
+      sv('showTime', it.showTime || '');
+      sv('duration', it.durationText || '');
+      sv('isTiger', it.isTiger ? 'yes' : 'no');
+      sv('showStatus', it.isSoon || it.status === 'soon' ? 'soon' : (it.isLive || it.status === 'live' ? 'live' : 'recorded'));
+      toggleSoon();
+      QUALS.forEach(q => {
+        const br = it['browser' + q];
+        const ap = it['app' + q] || (q === '1080' ? it.url1080 || it.url : it['url' + q]);
+        if (br) { sv('u' + q, br); sv('t' + q, 'browser'); }
+        else { sv('u' + q, ap || ''); sv('t' + q, 'app'); }
+      });
+      ['dl1080','dl720','dl480','dl360'].forEach(k => sv(k, it[k] || ''));
+      galleryData = Array.isArray(it.matchImages) ? [...it.matchImages] : [];
+      sv('galleryUrls', galleryData.filter(x => !x.startsWith('data:')).join('\n'));
+      sv('matchDesc', it.matchDescription || '');
+      renderGallery();
     } else {
-      const streamUrl = v('channelStreamUrl');
-      const chosenRegion = ALLOWED_CATS.includes(v('channelRegionSelect')) ? v('channelRegionSelect') : 'كرة القدم';
-      const item = {
-        ...old,
-        id: old.id || `channel_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        title: t,
-        kind: 'channel',
-        isLive: true, isSoon: false,
-        org: chosenRegion,
-        channelCategory: chosenRegion,
-        thumbnailUrl: v('thumb'),
-        streamUrl, app1080: streamUrl,
-        browser1080: '', app720: '', browser720: '', app480: '', browser480: '', app360: '', browser360: '',
-        dl1080: '', dl720: '', dl480: '', dl360: ''
-      };
-      if (idx >= 0) {
-        store.channel[idx] = item;
-      } else {
-        store.channel.push(item);
-        if (keepForm) sv('editIdx', String(store.channel.length - 1));
-      }
+      sv('cat', it.channelCategory || 'كرة القدم');
+      sv('streamUrl', it.streamUrl || it.app1080 || '');
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
+  function saveNews() {
+    const name = v('newsName'), subject = v('newsSubject'), message = v('newsMsg');
+    if (!name && !subject && !message) return msg('اكتب تفاصيل الخبر', true);
+    const idx = parseInt(v('editNewsIdx'), 10);
+    const old = idx >= 0 ? store.news[idx] : {};
+    const obj = { id: old.id || 'n_' + Date.now(), name: name || 'تنبيه', subject, message, displayMode: v('newsMode') };
+    if (idx >= 0) store.news[idx] = obj; else store.news.unshift(obj);
     saveLocal();
-    if
+    resetNews();
+    render();
+    msg('تم حفظ الخبر');
+  }
+
+  function editNews(idx) {
+    const n = store.news[idx];
+    if (!n) return;
+    sv('editNewsIdx', String(idx));
+    g('newsTitle').textContent = 'تعديل خبر: ' + (n.name || '');
+    sv('newsName', n.name || '');
+    sv('newsSubject', n.subject || '');
+    sv('newsMsg', n.message || '');
+    sv('newsMode', n.displayMode || 'inbox');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function delItem(idx) {
+    if (!confirm('حذف العنصر؟')) return;
+    store[kind].splice(idx, 1);
+    saveLocal();
