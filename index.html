@@ -824,13 +824,29 @@
     } catch (_) {}
   }
 
+  function stripInlineDataImages(obj) {
+    const clone = JSON.parse(JSON.stringify(obj));
+    ['wrestling', 'channel'].forEach(k => {
+      if (!Array.isArray(clone[k])) return;
+      clone[k].forEach(it => {
+        if (typeof it.thumbnailUrl === 'string' && it.thumbnailUrl.startsWith('data:')) it.thumbnailUrl = '';
+        if (Array.isArray(it.matchImages)) it.matchImages = it.matchImages.filter(x => typeof x === 'string' && !x.startsWith('data:'));
+      });
+    });
+    return clone;
+  }
+
   function saveLocal() {
     try {
       localStorage.setItem(DATA_KEY, JSON.stringify(store));
       return true;
     } catch (_) {
-      logMsg('تنبيه: ذاكرة التخزين المحلية ممتلئة بسبب حجم البيانات/الصور؛ البيانات موجودة بالجلسة الحالية ويُفضّل استخدام روابط صور مباشرة.');
-      return false;
+      try {
+        localStorage.setItem(DATA_KEY, JSON.stringify(stripInlineDataImages(store)));
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
   }
 
@@ -1016,8 +1032,8 @@
     }
     if (toAdd.length) {
       store.channel = store.channel.concat(toAdd);
+      saveLocal();
     }
-    saveLocal();
     return added;
   }
 
@@ -1317,4 +1333,193 @@
       fillQ('720',  it.app720  || it.url720,            it.browser720);
       fillQ('480',  it.app480  || it.url480,            it.browser480);
       fillQ('360',  it.app360  || it.url360,            it.browser360);
-      sv('dl1080', it.dl1080 || ''); sv('dl720', it.dl720 || ''); sv('dl480', it.dl4
+      sv('dl1080', it.dl1080 || ''); sv('dl720', it.dl720 || ''); sv('dl480', it.dl480 || ''); sv('dl360', it.dl360 || '');
+      currentMatchImages = Array.isArray(it.matchImages) ? it.matchImages.slice() : [];
+      sv('matchPhotosText', currentMatchImages.filter(x => !x.startsWith('data:')).join('\n'));
+      sv('matchDesc', it.matchDescription || '');
+      updateGalleryPreview();
+    } else {
+      const catVal = ALLOWED_CATS.includes(it.channelCategory || it.category) ? (it.channelCategory || it.category) : 'كرة القدم';
+      sv('channelRegionSelect', catVal);
+      sv('channelStreamUrl', it.streamUrl || it.app1080 || it.url || '');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function editNewsItem(idx) {
+    const n = store.news[idx];
+    if (!n) return;
+    sv('editNewsIdx', String(idx));
+    g('newsFormTitle').textContent = `تعديل خبر: ${n.name || ''}`;
+    sv('newsName', n.name || '');
+    sv('newsSubject', n.subject || '');
+    sv('newsMessage', n.message || '');
+    sv('newsDisplayMode', n.displayMode === 'popup' ? 'popup' : 'inbox');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function delItem(idx) {
+    if (!confirm('حذف هذا العنصر؟')) return;
+    store[kind].splice(idx, 1);
+    selectedIndices.clear();
+    if (g('selectAllBox')) g('selectAllBox').checked = false;
+    saveLocal();
+    render();
+    setStatus('ok', 'تم حذف العنصر من القائمة', 'تم الحذف من القائمة. اضغط "نشر على GitHub" لاعتماد الحذف في الملفات.');
+  }
+
+  function toggleSelectItem(idx, checked) {
+    if (checked) selectedIndices.add(idx); else selectedIndices.delete(idx);
+    updateSelectedCount();
+  }
+
+  function toggleSelectAll(checked) {
+    selectedIndices.clear();
+    if (checked) {
+      (store[kind] || []).forEach((_, idx) => selectedIndices.add(idx));
+    }
+    render();
+  }
+
+  function updateSelectedCount() {
+    const el = g('selectedCount');
+    if (el) el.textContent = `المحدد: ${selectedIndices.size}`;
+  }
+
+  function deleteSelectedItems() {
+    if (!selectedIndices.size) {
+      setStatus('error', 'لم يتم التحديد', 'حدد عنصراً واحداً على الأقل أولاً.');
+      return;
+    }
+    if (!confirm(`حذف ${selectedIndices.size} عنصر محدد؟`)) return;
+    const sortedDesc = Array.from(selectedIndices).sort((a, b) => b - a);
+    sortedDesc.forEach(idx => {
+      if (idx >= 0 && idx < store[kind].length) store[kind].splice(idx, 1);
+    });
+    selectedIndices.clear();
+    if (g('selectAllBox')) g('selectAllBox').checked = false;
+    saveLocal();
+    render();
+    setStatus('ok', 'تم حذف العناصر المحددة', 'تم حذف العناصر المحددة. اضغط "نشر على GitHub" لاعتماد الحذف.');
+  }
+
+  function render() {
+    const q = v('q').toLowerCase();
+    const flt = v('filterBox');
+    const listEl = g('list');
+    const frag = document.createDocumentFragment();
+    updateSelectedCount();
+
+    if (kind === 'reports') {
+      store.reports.forEach((r, idx) => {
+        const text = `${r.showTitle || ''} ${r.reportKind || ''} ${r.issues || ''} ${r.status || ''}`.toLowerCase();
+        if (q && !text.includes(q)) return;
+        const row = document.createElement('div');
+        row.className = 'item';
+        const info = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = `${r.showTitle} (${r.reportKind || 'روابط'}) — ${r.status}`;
+        const meta = document.createElement('div');
+        meta.className = 'small';
+        meta.textContent = `الروابط: ${r.issues} • هل راجعت الطلب؟ • رقم: ${r.id}`;
+        info.appendChild(strong); info.appendChild(meta);
+
+        const actions = document.createElement('div');
+        actions.style.display = 'flex'; actions.style.gap = '6px';
+        const bYes = document.createElement('button'); bYes.type = 'button'; bYes.className = 'b-green'; bYes.textContent = 'نعم'; bYes.onclick = () => decideReport(idx, true);
+        const bNo = document.createElement('button'); bNo.type = 'button'; bNo.className = 'b-red'; bNo.textContent = 'لا'; bNo.onclick = () => decideReport(idx, false);
+        const bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'b-gray'; bDel.textContent = 'حذف'; bDel.onclick = () => delItem(idx);
+        actions.appendChild(bYes); actions.appendChild(bNo); actions.appendChild(bDel);
+        row.appendChild(info); row.appendChild(actions); frag.appendChild(row);
+      });
+    } else if (kind === 'news') {
+      store.news.forEach((n, idx) => {
+        const text = `${n.name || ''} ${n.subject || ''} ${n.message || ''}`.toLowerCase();
+        if (q && !text.includes(q)) return;
+        const row = document.createElement('div');
+        row.className = 'item';
+
+        const left = document.createElement('div');
+        left.className = 'item-left';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = selectedIndices.has(idx);
+        cb.onchange = e => toggleSelectItem(idx, e.target.checked);
+
+        const info = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = `${n.name || 'تنبية'} — ${n.displayMode === 'popup' ? 'يظهر فور فتح التطبيق' : 'عادي في ورقة الاخبار'}`;
+        const meta = document.createElement('div');
+        meta.className = 'small';
+        meta.textContent = `${n.subject || ''} | ${(n.message || '').slice(0, 90)}`;
+        info.appendChild(strong); info.appendChild(meta);
+        left.appendChild(cb); left.appendChild(info);
+
+        const actions = document.createElement('div');
+        actions.style.display = 'flex'; actions.style.gap = '6px';
+        const bEdit = document.createElement('button'); bEdit.type = 'button'; bEdit.className = 'b-gold'; bEdit.textContent = 'تعديل'; bEdit.onclick = () => editNewsItem(idx);
+        const bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'b-red'; bDel.textContent = 'حذف'; bDel.onclick = () => delItem(idx);
+        actions.appendChild(bEdit); actions.appendChild(bDel);
+        row.appendChild(left); row.appendChild(actions); frag.appendChild(row);
+      });
+    } else {
+      store[kind].forEach((it, idx) => {
+        const name = it.title || it.name || '';
+        const isTigerItem = Boolean(it.isTiger);
+        if (flt === 'tiger' && !isTigerItem) return;
+
+        const text = `${name} ${it.org || ''} ${it.channelCategory || ''} ${it.showTime || ''} ${isTigerItem ? 'تايجر tiger' : ''}`.toLowerCase();
+        if (q && !text.includes(q)) return;
+        const row = document.createElement('div');
+        row.className = 'item';
+
+        const left = document.createElement('div');
+        left.className = 'item-left';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = selectedIndices.has(idx);
+        cb.onchange = e => toggleSelectItem(idx, e.target.checked);
+
+        const info = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = name;
+        if (isTigerItem) {
+          const tb = document.createElement('span');
+          tb.className = 'tiger-badge';
+          tb.textContent = 'تايجر';
+          strong.appendChild(tb);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'small';
+        if (kind === 'wrestling') {
+          const timeTxt = (it.showTime || it.time) ? `• التاريخ/الوقت: ${it.showTime || it.time}` : '';
+          const stateTxt = it.isSoon || it.status === 'soon' ? '• قريبا' : (it.isLive ? '• LIVE' : '• مسجل');
+          const badges = ['1080','720','480','360'].map(res => it[`browser${res}`] ? `${res}p(ثابت)` : (it[`app${res}`] ? `${res}p(مؤقت)` : '')).filter(Boolean).join(' • ');
+          meta.textContent = `${it.org || 'WWE'} • صور نزالات: ${Array.isArray(it.matchImages) ? it.matchImages.length : 0} ${timeTxt} ${stateTxt} ${badges ? '• ' + badges : ''}`;
+        } else {
+          meta.textContent = `${it.channelCategory || 'كرة القدم'} • بث مباشر`;
+        }
+        info.appendChild(strong); info.appendChild(meta);
+        left.appendChild(cb); left.appendChild(info);
+
+        const actions = document.createElement('div');
+        actions.style.display = 'flex'; actions.style.gap = '6px';
+        const bEdit = document.createElement('button'); bEdit.type = 'button'; bEdit.className = 'b-gold'; bEdit.textContent = 'تعديل'; bEdit.onclick = () => editItem(idx);
+        const bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'b-red'; bDel.textContent = 'حذف'; bDel.onclick = () => delItem(idx);
+
+        row.appendChild(left);
+        row.appendChild(actions);
+        frag.appendChild(row);
+      });
+    }
+
+    listEl.replaceChildren(frag);
+  }
+
+  loadSettings();
+  loadLocal();
+  render();
+</script>
+</body>
+</html>
