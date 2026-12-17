@@ -26,7 +26,8 @@
     .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .tab.active { outline: 2px solid #facc15; }
     .q-row { display: grid; grid-template-columns: 68px 1fr 150px; gap: 8px; align-items: center; background: #161e30; padding: 8px; border-radius: 8px; margin-bottom: 8px; }
-    @media (max-width: 600px) { .q-row { grid-template-columns: 1fr; } }
+    .cq-row { display: grid; grid-template-columns: 68px 1fr; gap: 8px; align-items: center; background: #161e30; padding: 8px; border-radius: 8px; margin-bottom: 8px; }
+    @media (max-width: 600px) { .q-row, .cq-row { grid-template-columns: 1fr; } }
     .badge { background: #eab308; color: #090b10; font-weight: bold; text-align: center; padding: 5px; border-radius: 6px; font-size: 12px; }
     .item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #161e30; border: 1px solid #2b3854; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
     .small { font-size: 12px; color: #94a3b8; margin-top: 3px; word-break: break-word; }
@@ -34,6 +35,7 @@
     .status.err { background: #3a161b; color: #fca5a5; }
     .hidden { display: none !important; }
     .thumb-img { width: 64px; height: 96px; object-fit: cover; border-radius: 6px; border: 1px solid #eab308; margin-top: 6px; }
+    .thumb-img.square { width: 76px; height: 76px; }
     .gal-img { width: 68px; height: 68px; object-fit: cover; border-radius: 6px; border: 1px solid #2563eb; }
     .tiger { background: #eab308; color: #090b10; font-size: 11px; padding: 1px 6px; border-radius: 5px; margin-right: 6px; }
   </style>
@@ -71,7 +73,7 @@
     <h3 id="formTitle">إضافة / تعديل عرض</h3>
     <input type="hidden" id="editIdx" value="-1" />
     <div class="grid">
-      <div><label>العنوان</label><input type="text" id="title" placeholder="WWE Raw" /></div>
+      <div><label>العنوان</label><input type="text" id="title" placeholder="beIN Sports 1 / WWE Raw" /></div>
       <div id="wOnly1"><label>الاتحاد</label><input type="text" id="org" placeholder="WWE / AEW" /></div>
       <div id="cOnly1" class="hidden">
         <label>القسم</label>
@@ -95,7 +97,7 @@
         </select>
       </div>
       <div>
-        <label>رابط الصورة (يفضل رابط مباشر)</label>
+        <label id="thumbLabel">رابط الصورة (يفضل رابط مباشر)</label>
         <input type="text" id="thumb" placeholder="https://..." />
         <input type="file" id="thumbFile" accept="image/*" style="margin-top:5px;" />
         <div id="thumbBox"></div>
@@ -121,8 +123,10 @@
     </div>
 
     <div id="channelBox" class="hidden">
-      <h4>رابط البث المباشر</h4>
+      <h4>رابط البث المباشر (أساسي)</h4>
       <input type="text" id="streamUrl" placeholder="https://.../stream.m3u8" />
+      <h4 style="margin-top:12px;">دقات القناة (اختياري — يظهر للمستخدم اختيار الدقة وفتحها في Just Player)</h4>
+      <div id="channelQualitiesBox"></div>
     </div>
 
     <div class="btns">
@@ -237,8 +241,9 @@
 
   function renderThumbs() {
     const src = v('thumb');
+    const sqClass = kind === 'channel' ? 'square' : '';
     g('thumbBox').innerHTML = src && /^https?:|^data:image\//i.test(src)
-      ? `<img src="${src}" class="thumb-img" alt="" />` : '';
+      ? `<img src="${src}" class="thumb-img ${sqClass}" alt="" />` : '';
   }
 
   function getGalleryUrls() {
@@ -256,7 +261,9 @@
   function resetForm() {
     sv('editIdx', '-1');
     g('formTitle').textContent = kind === 'wrestling' ? 'إضافة / تعديل عرض مصارعة' : 'إضافة / تعديل قناة';
+    g('thumbLabel').textContent = kind === 'channel' ? 'رابط صورة القناة (مربعة 1:1)' : 'رابط الصورة (يفضل رابط مباشر)';
     ['title','org','showTime','duration','thumb','dl1080','dl720','dl480','dl360','galleryUrls','matchDesc','streamUrl'].forEach(id => sv(id, ''));
+    QUALS.forEach(q => sv('cq' + q, ''));
     if (g('thumbFile')) g('thumbFile').value = '';
     if (g('galleryFile')) g('galleryFile').value = '';
     QUALS.forEach(q => { sv('u' + q, ''); sv('t' + q, 'app'); });
@@ -326,7 +333,10 @@
         item['browser' + q] = t === 'browser' ? u : '';
       });
     } else {
-      const u = v('streamUrl');
+      const qUrls = {};
+      QUALS.forEach(q => { qUrls[q] = v('cq' + q); });
+      const firstQ = QUALS.map(q => qUrls[q]).find(Boolean) || '';
+      const u = v('streamUrl') || firstQ;
       item = {
         ...old,
         id: old.id || 'c_' + Date.now(),
@@ -337,24 +347,27 @@
         org: v('cat'),
         thumbnailUrl: v('thumb'),
         streamUrl: u,
-        app1080: u
+        app1080: qUrls['1080'] || u,
+        app720: qUrls['720'] || '',
+        app480: qUrls['480'] || '',
+        app360: qUrls['360'] || ''
       };
     }
 
     if (idx >= 0) store[kind][idx] = item;
-    else store[kind].unshift(item);
+    else store[kind].push(item);
 
     saveLocal();
     resetForm();
     render();
-    msg(idx >= 0 ? 'تم حفظ التعديل على العرض' : 'تمت إضافة العنصر');
+    msg(idx >= 0 ? 'تم حفظ التعديل' : 'تمت الإضافة');
   }
 
   window.editItem = function (idx) {
     const it = store[kind][idx];
     if (!it) return;
     sv('editIdx', String(idx));
-    g('formTitle').textContent = 'تعديل عرض: ' + (it.title || '');
+    g('formTitle').textContent = 'تعديل: ' + (it.title || '');
     sv('title', it.title || '');
     sv('thumb', it.thumbnailUrl || '');
     renderThumbs();
@@ -380,6 +393,7 @@
     } else {
       sv('cat', it.channelCategory || 'كرة القدم');
       sv('streamUrl', it.streamUrl || it.app1080 || '');
+      QUALS.forEach(q => sv('cq' + q, it['app' + q] || (q === '1080' ? (it.streamUrl || '') : '')));
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -422,9 +436,10 @@
     const arr = store[kind] || [];
     g('list').innerHTML = arr.map((it, i) => {
       const name = it.title || it.name || '';
+      const qCount = QUALS.filter(x => it['app' + x]).length;
       const sub = kind === 'wrestling'
         ? `${it.org || 'WWE'} ${it.showTime ? '• ' + it.showTime : ''} • ${it.isSoon ? 'قريباً' : (it.isLive ? 'LIVE' : 'مسجل')}`
-        : kind === 'channel' ? (it.channelCategory || 'كرة القدم') : (it.subject || '');
+        : kind === 'channel' ? `${it.channelCategory || 'كرة القدم'}${qCount ? ` • ${qCount} دقات` : ''}` : (it.subject || '');
       if (q && !(name + ' ' + sub).toLowerCase().includes(q)) return '';
       const fn = kind === 'news' ? `editNews(${i})` : `editItem(${i})`;
       return `
@@ -452,11 +467,6 @@
 
   function extractQualitiesFromStoreItem(it, fallbackType = 'hls') {
     const list = [];
-    if (Array.isArray(it.qualities) && it.qualities.length) {
-      it.qualities.forEach(q => {
-        if (q && q.url) list.push({ label: q.label || 'تلقائي', type: q.type || fallbackType, url: q.url });
-      });
-    }
     QUALS.forEach(q => {
       const u = it['app' + q] || it['browser' + q] || it['url' + q] || (q === '1080' ? it.url : '');
       if (u && !list.some(x => x.url === u)) {
@@ -472,62 +482,23 @@
   function mapToWatchPayload() {
     const wrestling = (store.wrestling || []).map((it, idx) => {
       const qualities = extractQualitiesFromStoreItem(it, 'hls');
-      const mainUrl = qualities[0]?.url || it.url || '';
-      const mainType = qualities[0]?.type || 'hls';
-      return {
-        id: it.id || String(idx + 1),
-        title: it.title || '',
-        cat: it.org || 'WWE',
-        soon: Boolean(it.isSoon || it.status === 'soon'),
-        image: it.thumbnailUrl || '',
-        type: mainType,
-        url: mainUrl,
-        qualities
-      };
+      return { id: it.id || String(idx + 1), title: it.title || '', cat: it.org || 'WWE', soon: Boolean(it.isSoon || it.status === 'soon'), image: it.thumbnailUrl || '', type: qualities[0]?.type || 'hls', url: qualities[0]?.url || it.url || '', qualities };
     });
-
     const channels = (store.channel || []).map((it, idx) => {
       const qualities = extractQualitiesFromStoreItem(it, 'hls');
-      const mainUrl = it.streamUrl || qualities[0]?.url || it.url || '';
-      return {
-        id: it.id || String(idx + 1),
-        title: it.title || '',
-        tag: it.channelCategory || it.org || 'بث مباشر',
-        image: it.thumbnailUrl || '',
-        type: 'hls',
-        url: mainUrl,
-        qualities
-      };
+      return { id: it.id || String(idx + 1), title: it.title || '', tag: it.channelCategory || it.org || 'بث مباشر', image: it.thumbnailUrl || '', type: 'hls', url: it.streamUrl || qualities[0]?.url || it.url || '', qualities };
     });
-
-    return {
-      version: '1.0',
-      updated_at: new Date().toISOString().slice(0, 10),
-      wrestling,
-      channels
-    };
+    return { version: '1.0', updated_at: new Date().toISOString().slice(0, 10), wrestling, channels };
   }
 
   async function syncWatchSiteJson() {
     const c = cfg();
     if (!c.token) return false;
-    const headers = {
-      Authorization: `Bearer ${c.token}`,
-      Accept: 'application/vnd.github+json',
-      'Content-Type': 'application/json'
-    };
+    const headers = { Authorization: `Bearer ${c.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
     const apiBase = `https://api.github.com/repos/${WATCH_REPO}/contents/${WATCH_PATH}`;
-    const head = await fetch(`${apiBase}?ref=${encodeURIComponent(WATCH_BRANCH)}&t=${Date.now()}`, {
-      headers: { Authorization: `Bearer ${c.token}`, Accept: 'application/vnd.github+json' },
-      cache: 'no-store'
-    });
+    const head = await fetch(`${apiBase}?ref=${encodeURIComponent(WATCH_BRANCH)}&t=${Date.now()}`, { headers: { Authorization: `Bearer ${c.token}`, Accept: 'application/vnd.github+json' }, cache: 'no-store' });
     const sha = head.ok ? (await head.json()).sha : undefined;
-    const payload = mapToWatchPayload();
-    const body = {
-      message: 'Sync channels.json from TIGER TV admin',
-      content: await toB64(JSON.stringify(payload, null, 2)),
-      branch: WATCH_BRANCH
-    };
+    const body = { message: 'Sync channels.json from TIGER TV admin', content: await toB64(JSON.stringify(mapToWatchPayload(), null, 2)), branch: WATCH_BRANCH };
     if (sha) body.sha = sha;
     const put = await fetch(apiBase, { method: 'PUT', headers, body: JSON.stringify(body) });
     if (!put.ok) throw new Error(`channels.json (${put.status})`);
@@ -581,12 +552,8 @@
     try {
       await ghReq(map[k], 'PUT', store[k]);
       if (k === 'wrestling' || k === 'channel') {
-        try {
-          await syncWatchSiteJson();
-          msg(`تم نشر ${map[k]} (${store[k].length}) وتحديث موقع المشاهدة`);
-        } catch (siteErr) {
-          msg(`تم نشر ${map[k]}، لكن فشل تحديث الموقع: ${siteErr.message}`, true);
-        }
+        try { await syncWatchSiteJson(); msg(`تم نشر ${map[k]} (${store[k].length}) وتحديث الموقع`); }
+        catch (siteErr) { msg(`تم نشر ${map[k]}، لكن فشل تحديث الموقع: ${siteErr.message}`, true); }
       } else {
         msg(`تم نشر ${map[k]} (${store[k].length})`);
       }
@@ -602,38 +569,28 @@
       await ghReq('series.json', 'PUT', store.wrestling);
       await ghReq('videos.json', 'PUT', store.channel);
       await ghReq('notices.json', 'PUT', store.news);
-      try {
-        await syncWatchSiteJson();
-        msg(`تم نشر الكل وتحديث الموقع: مصارعة ${store.wrestling.length} • قنوات ${store.channel.length} • أخبار ${store.news.length}`);
-      } catch (siteErr) {
-        msg(`تم نشر الكل، لكن فشل تحديث الموقع: ${siteErr.message}`, true);
-      }
+      try { await syncWatchSiteJson(); msg(`تم نشر الكل وتحديث الموقع: مصارعة ${store.wrestling.length} • قنوات ${store.channel.length} • أخبار ${store.news.length}`); }
+      catch (siteErr) { msg(`تم نشر الكل، لكن فشل تحديث الموقع: ${siteErr.message}`, true); }
     } catch (e) { msg('فشل النشر: ' + e.message, true); }
     finally { setBusy(false); }
   }
 
   function exportJson() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url; a.download = 'tigertv-data.json'; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    msg('تم تصدير JSON');
+    const a = document.createElement('a'); a.href = url; a.download = 'tigertv-data.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000); msg('تم تصدير JSON');
   }
 
   function importJson(e) {
-    const f = e.target.files?.[0];
-    if (!f) return;
+    const f = e.target.files?.[0]; if (!f) return;
     const r = new FileReader();
     r.onload = () => {
       try {
-        const d = JSON.parse(r.result);
-        const s = d.store || d;
+        const d = JSON.parse(r.result); const s = d.store || d;
         if (Array.isArray(s.wrestling)) store.wrestling = s.wrestling;
         if (Array.isArray(s.channel)) store.channel = s.channel;
         if (Array.isArray(s.news)) store.news = s.news;
-        saveLocal();
-        render();
-        msg('تم استيراد JSON');
+        saveLocal(); render(); msg('تم استيراد JSON');
       } catch (_) { msg('ملف JSON غير صالح', true); }
       e.target.value = '';
     };
@@ -646,6 +603,12 @@
         <div class="badge">${q}p</div>
         <input type="text" id="u${q}" placeholder="رابط ${q}p" />
         <select id="t${q}"><option value="app">تطبيق</option><option value="browser">متصفح</option></select>
+      </div>`).join('');
+
+    g('channelQualitiesBox').innerHTML = QUALS.map(q => `
+      <div class="cq-row">
+        <div class="badge">${q}p</div>
+        <input type="text" id="cq${q}" placeholder="رابط دقة ${q}p للقناة (اختياري)" />
       </div>`).join('');
 
     try {
@@ -681,10 +644,7 @@
       });
     });
 
-    ['wrestling', 'channel', 'news'].forEach(k => {
-      g('tab-' + k).addEventListener('click', () => setKind(k));
-    });
-
+    ['wrestling', 'channel', 'news'].forEach(k => g('tab-' + k).addEventListener('click', () => setKind(k)));
     g('showStatus').addEventListener('change', toggleSoon);
     g('thumb').addEventListener('input', renderThumbs);
     g('galleryUrls').addEventListener('input', renderGallery);
@@ -692,22 +652,16 @@
     g('importFile').addEventListener('change', importJson);
 
     g('thumbFile').addEventListener('change', e => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      compressImage(f, 360, 640, 0.65, dataUrl => {
-        if (dataUrl) { sv('thumb', dataUrl); renderThumbs(); }
-      });
+      const f = e.target.files?.[0]; if (!f) return;
+      const isSq = kind === 'channel';
+      compressImage(f, isSq ? 512 : 360, isSq ? 512 : 640, 0.7, dataUrl => { if (dataUrl) { sv('thumb', dataUrl); renderThumbs(); } });
     });
 
     g('galleryFile').addEventListener('change', e => {
-      const files = Array.from(e.target.files || []).slice(0, 6);
-      files.forEach(f => {
+      Array.from(e.target.files || []).slice(0, 6).forEach(f => {
         compressImage(f, 640, 640, 0.6, dataUrl => {
           if (!dataUrl) return;
-          const cur = getGalleryUrls();
-          cur.push(dataUrl);
-          sv('galleryUrls', cur.join('\n'));
-          renderGallery();
+          const cur = getGalleryUrls(); cur.push(dataUrl); sv('galleryUrls', cur.join('\n')); renderGallery();
         });
       });
     });
