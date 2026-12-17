@@ -26,8 +26,7 @@
     .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .tab.active { outline: 2px solid #facc15; }
     .q-row { display: grid; grid-template-columns: 68px 1fr 150px; gap: 8px; align-items: center; background: #161e30; padding: 8px; border-radius: 8px; margin-bottom: 8px; }
-    .cq-row { display: grid; grid-template-columns: 68px 1fr; gap: 8px; align-items: center; background: #161e30; padding: 8px; border-radius: 8px; margin-bottom: 8px; }
-    @media (max-width: 600px) { .q-row, .cq-row { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .q-row { grid-template-columns: 1fr; } }
     .badge { background: #eab308; color: #090b10; font-weight: bold; text-align: center; padding: 5px; border-radius: 6px; font-size: 12px; }
     .item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #161e30; border: 1px solid #2b3854; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
     .small { font-size: 12px; color: #94a3b8; margin-top: 3px; word-break: break-word; }
@@ -123,10 +122,8 @@
     </div>
 
     <div id="channelBox" class="hidden">
-      <h4>رابط البث المباشر (أساسي)</h4>
+      <h4>رابط القناة</h4>
       <input type="text" id="streamUrl" placeholder="https://.../stream.m3u8" />
-      <h4 style="margin-top:12px;">دقات القناة (اختياري — يظهر للمستخدم اختيار الدقة وفتحها في Just Player)</h4>
-      <div id="channelQualitiesBox"></div>
     </div>
 
     <div class="btns">
@@ -263,7 +260,6 @@
     g('formTitle').textContent = kind === 'wrestling' ? 'إضافة / تعديل عرض مصارعة' : 'إضافة / تعديل قناة';
     g('thumbLabel').textContent = kind === 'channel' ? 'رابط صورة القناة (مربعة 1:1)' : 'رابط الصورة (يفضل رابط مباشر)';
     ['title','org','showTime','duration','thumb','dl1080','dl720','dl480','dl360','galleryUrls','matchDesc','streamUrl'].forEach(id => sv(id, ''));
-    QUALS.forEach(q => sv('cq' + q, ''));
     if (g('thumbFile')) g('thumbFile').value = '';
     if (g('galleryFile')) g('galleryFile').value = '';
     QUALS.forEach(q => { sv('u' + q, ''); sv('t' + q, 'app'); });
@@ -333,10 +329,8 @@
         item['browser' + q] = t === 'browser' ? u : '';
       });
     } else {
-      const qUrls = {};
-      QUALS.forEach(q => { qUrls[q] = v('cq' + q); });
-      const firstQ = QUALS.map(q => qUrls[q]).find(Boolean) || '';
-      const u = v('streamUrl') || firstQ;
+      const u = v('streamUrl');
+      if (!u) return msg('أدخل رابط القناة أولاً', true);
       item = {
         ...old,
         id: old.id || 'c_' + Date.now(),
@@ -347,10 +341,14 @@
         org: v('cat'),
         thumbnailUrl: v('thumb'),
         streamUrl: u,
-        app1080: qUrls['1080'] || u,
-        app720: qUrls['720'] || '',
-        app480: qUrls['480'] || '',
-        app360: qUrls['360'] || ''
+        app1080: u,
+        app720: '',
+        app480: '',
+        app360: '',
+        browser1080: '',
+        browser720: '',
+        browser480: '',
+        browser360: ''
       };
     }
 
@@ -360,7 +358,7 @@
     saveLocal();
     resetForm();
     render();
-    msg(idx >= 0 ? 'تم حفظ التعديل' : 'تمت الإضافة');
+    msg(idx >= 0 ? 'تم حفظ التعديل — اضغط نشر لتحديث التطبيق' : 'تمت الإضافة — اضغط نشر لتحديث التطبيق');
   }
 
   window.editItem = function (idx) {
@@ -392,8 +390,7 @@
       renderGallery();
     } else {
       sv('cat', it.channelCategory || 'كرة القدم');
-      sv('streamUrl', it.streamUrl || it.app1080 || '');
-      QUALS.forEach(q => sv('cq' + q, it['app' + q] || (q === '1080' ? (it.streamUrl || '') : '')));
+      sv('streamUrl', it.streamUrl || it.app1080 || it.url || '');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -428,7 +425,7 @@
     store[kind].splice(idx, 1);
     saveLocal();
     render();
-    msg('تم الحذف');
+    msg('تم الحذف — اضغط نشر لتحديث التطبيق');
   };
 
   function render() {
@@ -436,10 +433,10 @@
     const arr = store[kind] || [];
     g('list').innerHTML = arr.map((it, i) => {
       const name = it.title || it.name || '';
-      const qCount = QUALS.filter(x => it['app' + x]).length;
+      const hasUrl = Boolean(it.streamUrl || it.app1080 || it.url);
       const sub = kind === 'wrestling'
         ? `${it.org || 'WWE'} ${it.showTime ? '• ' + it.showTime : ''} • ${it.isSoon ? 'قريباً' : (it.isLive ? 'LIVE' : 'مسجل')}`
-        : kind === 'channel' ? `${it.channelCategory || 'كرة القدم'}${qCount ? ` • ${qCount} دقات` : ''}` : (it.subject || '');
+        : kind === 'channel' ? `${it.channelCategory || 'كرة القدم'} • ${hasUrl ? 'رابط محفوظ' : 'بدون رابط'}` : (it.subject || '');
       if (q && !(name + ' ' + sub).toLowerCase().includes(q)) return '';
       const fn = kind === 'news' ? `editNews(${i})` : `editItem(${i})`;
       return `
@@ -485,8 +482,9 @@
       return { id: it.id || String(idx + 1), title: it.title || '', cat: it.org || 'WWE', soon: Boolean(it.isSoon || it.status === 'soon'), image: it.thumbnailUrl || '', type: qualities[0]?.type || 'hls', url: qualities[0]?.url || it.url || '', qualities };
     });
     const channels = (store.channel || []).map((it, idx) => {
-      const qualities = extractQualitiesFromStoreItem(it, 'hls');
-      return { id: it.id || String(idx + 1), title: it.title || '', tag: it.channelCategory || it.org || 'بث مباشر', image: it.thumbnailUrl || '', type: 'hls', url: it.streamUrl || qualities[0]?.url || it.url || '', qualities };
+      const u = it.streamUrl || it.app1080 || it.url || '';
+      const qualities = u ? [{ label: 'تلقائي', type: 'hls', url: u }] : [];
+      return { id: it.id || String(idx + 1), title: it.title || '', tag: it.channelCategory || it.org || 'بث مباشر', image: it.thumbnailUrl || '', type: 'hls', url: u, qualities };
     });
     return { version: '1.0', updated_at: new Date().toISOString().slice(0, 10), wrestling, channels };
   }
@@ -552,7 +550,7 @@
     try {
       await ghReq(map[k], 'PUT', store[k]);
       if (k === 'wrestling' || k === 'channel') {
-        try { await syncWatchSiteJson(); msg(`تم نشر ${map[k]} (${store[k].length}) وتحديث الموقع`); }
+        try { await syncWatchSiteJson(); msg(`تم نشر ${map[k]} (${store[k].length}) وتحديث التطبيق والموقع`); }
         catch (siteErr) { msg(`تم نشر ${map[k]}، لكن فشل تحديث الموقع: ${siteErr.message}`, true); }
       } else {
         msg(`تم نشر ${map[k]} (${store[k].length})`);
@@ -569,7 +567,7 @@
       await ghReq('series.json', 'PUT', store.wrestling);
       await ghReq('videos.json', 'PUT', store.channel);
       await ghReq('notices.json', 'PUT', store.news);
-      try { await syncWatchSiteJson(); msg(`تم نشر الكل وتحديث الموقع: مصارعة ${store.wrestling.length} • قنوات ${store.channel.length} • أخبار ${store.news.length}`); }
+      try { await syncWatchSiteJson(); msg(`تم نشر الكل وتحديث التطبيق والموقع: مصارعة ${store.wrestling.length} • قنوات ${store.channel.length} • أخبار ${store.news.length}`); }
       catch (siteErr) { msg(`تم نشر الكل، لكن فشل تحديث الموقع: ${siteErr.message}`, true); }
     } catch (e) { msg('فشل النشر: ' + e.message, true); }
     finally { setBusy(false); }
@@ -603,12 +601,6 @@
         <div class="badge">${q}p</div>
         <input type="text" id="u${q}" placeholder="رابط ${q}p" />
         <select id="t${q}"><option value="app">تطبيق</option><option value="browser">متصفح</option></select>
-      </div>`).join('');
-
-    g('channelQualitiesBox').innerHTML = QUALS.map(q => `
-      <div class="cq-row">
-        <div class="badge">${q}p</div>
-        <input type="text" id="cq${q}" placeholder="رابط دقة ${q}p للقناة (اختياري)" />
       </div>`).join('');
 
     try {
