@@ -15,7 +15,7 @@
     label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
     input, select, textarea { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #334155; background: #182032; color: #fff; }
     textarea { min-height: 76px; resize: vertical; }
-    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
     button { border: 0; border-radius: 8px; padding: 9px 13px; font-weight: bold; cursor: pointer; font-size: 13px; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .b-gold { background: #eab308; color: #090b10; }
@@ -41,6 +41,7 @@
     .tag-latest { background: #22c55e; color: #090b10; }
     .tag-date { background: #38bdf8; color: #090b10; }
     .tag-archive { background: #64748b; color: #fff; }
+    .m3u-mode { width: auto; padding: 8px 10px; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -59,6 +60,10 @@
       <button type="button" class="b-blue" data-act="pubC">نشر القنوات</button>
       <button type="button" class="b-gold" data-act="pubN">نشر الأخبار</button>
       <button type="button" class="b-gray" data-act="export">تصدير JSON</button>
+      <select id="m3uMode" class="m3u-mode" title="وضع تصدير M3U">
+        <option value="best">M3U: أفضل جودة لكل عرض</option>
+        <option value="all">M3U: كل الجودات المتاحة</option>
+      </select>
       <button type="button" class="b-purple" data-act="exportM3U">تصدير M3U</button>
       <button type="button" class="b-gray" data-act="importPick">استيراد JSON</button>
       <input type="file" id="importFile" accept=".json,application/json" class="hidden" />
@@ -167,9 +172,6 @@
 (function () {
   const CFG_KEY = 'tigertv_cfg_v1';
   const DATA_KEY = 'tigertv_data_v1';
-  const WATCH_REPO = 'alisonecena-ops/tigertv-watch';
-  const WATCH_BRANCH = 'main';
-  const WATCH_PATH = 'channels.json';
   const QUALS = ['1080', '720', '480', '360'];
   const M3U_KEYS = [
     'app1080', 'browser1080', 'dl1080',
@@ -425,23 +427,39 @@
     msg('تم تصدير tigertv-data.json');
   }
 
-  function buildM3U(data) {
+  function cleanM3U(str) {
+    return String(str || '').replace(/[\r\n,]+/g, ' ').replace(/"/g, "'").trim();
+  }
+  function isHttpUrl(u) {
+    return /^https?:\/\/\S+/i.test(String(u || '').trim());
+  }
+
+  function buildM3U(data, mode = 'best') {
     const lines = ['#EXTM3U'];
     let count = 0;
 
     const wList = Array.isArray(data?.wrestling) ? data.wrestling : [];
     for (const row of wList) {
       if (!row || typeof row !== 'object') continue;
-      const title = String(row.title || 'TigerTV').trim();
-      const org = String(row.org || 'Wrestling').trim();
-      const showTime = String(row.showTime || '').trim();
-      const label = showTime ? `${title} (${org} - ${showTime})` : `${title} (${org})`;
-      const logo = /^https?:\/\//i.test(String(row.thumbnailUrl || '').trim()) ? ` tvg-logo="${row.thumbnailUrl.trim()}"` : '';
+      const id = cleanM3U(row.id || '');
+      const title = cleanM3U(row.title || 'TigerTV');
+      const org = cleanM3U(row.org || 'Wrestling');
+      const showTime = cleanM3U(row.showTime || '');
+      const logo = isHttpUrl(row.thumbnailUrl) ? ` tvg-logo="${row.thumbnailUrl.trim()}"` : '';
+      const group = `TigerTV - ${org}`;
 
+      const entries = [];
       for (const key of M3U_KEYS) {
         const url = String(row[key] || '').trim();
-        if (!/^https?:\/\//i.test(url)) continue;
-        lines.push(`#EXTINF:-1 group-title="TigerTV"${logo},${label} [${key}]`);
+        if (isHttpUrl(url)) entries.push({ key, url });
+      }
+      if (!entries.length) continue;
+
+      const selected = mode === 'all' ? entries : [entries[0]];
+      for (const { key, url } of selected) {
+        const suffix = mode === 'all' ? ` [${key.toUpperCase()}]` : '';
+        const name = `${title}${showTime ? ' (' + showTime + ')' : ''}${suffix}`;
+        lines.push(`#EXTINF:-1 tvg-id="${id}" tvg-name="${name}" group-title="${group}"${logo},${name}`);
         lines.push(url);
         count++;
       }
@@ -451,11 +469,12 @@
     for (const ch of cList) {
       if (!ch || typeof ch !== 'object') continue;
       const url = String(ch.streamUrl || ch.app1080 || '').trim();
-      if (!/^https?:\/\//i.test(url)) continue;
-      const title = String(ch.title || 'Channel').trim();
-      const cat = String(ch.channelCategory || ch.org || 'Channels').trim();
-      const logo = /^https?:\/\//i.test(String(ch.thumbnailUrl || '').trim()) ? ` tvg-logo="${ch.thumbnailUrl.trim()}"` : '';
-      lines.push(`#EXTINF:-1 group-title="${cat}"${logo},${title}`);
+      if (!isHttpUrl(url)) continue;
+      const id = cleanM3U(ch.id || '');
+      const title = cleanM3U(ch.title || 'Channel');
+      const cat = cleanM3U(ch.channelCategory || ch.org || 'Channels');
+      const logo = isHttpUrl(ch.thumbnailUrl) ? ` tvg-logo="${ch.thumbnailUrl.trim()}"` : '';
+      lines.push(`#EXTINF:-1 tvg-id="${id}" tvg-name="${title}" group-title="${cat}"${logo},${title}`);
       lines.push(url);
       count++;
     }
@@ -464,7 +483,8 @@
   }
 
   function exportM3U() {
-    const { text, count } = buildM3U(store);
+    const mode = g('m3uMode')?.value || 'best';
+    const { text, count } = buildM3U(store, mode);
     triggerDownload(text, 'tigertv.m3u', 'audio/x-mpegurl');
     msg(count ? `تم تصدير tigertv.m3u (${count} رابط)` : 'تم تصدير tigertv.m3u (لا توجد روابط صالحة حالياً)');
   }
