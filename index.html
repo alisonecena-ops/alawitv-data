@@ -23,6 +23,7 @@
     .b-green { background: #22c55e; color: #090b10; }
     .b-red { background: #dc2626; color: #fff; }
     .b-gray { background: #334155; color: #fff; }
+    .b-purple { background: #7c3aed; color: #fff; }
     .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .tab.active { outline: 2px solid #facc15; }
     .q-row { display: grid; grid-template-columns: 68px 1fr 140px; gap: 8px; align-items: center; background: #161e30; padding: 8px; border-radius: 8px; margin-bottom: 8px; }
@@ -58,6 +59,7 @@
       <button type="button" class="b-blue" data-act="pubC">نشر القنوات</button>
       <button type="button" class="b-gold" data-act="pubN">نشر الأخبار</button>
       <button type="button" class="b-gray" data-act="export">تصدير JSON</button>
+      <button type="button" class="b-purple" data-act="exportM3U">تصدير M3U</button>
       <button type="button" class="b-gray" data-act="importPick">استيراد JSON</button>
       <input type="file" id="importFile" accept=".json,application/json" class="hidden" />
     </div>
@@ -169,6 +171,12 @@
   const WATCH_BRANCH = 'main';
   const WATCH_PATH = 'channels.json';
   const QUALS = ['1080', '720', '480', '360'];
+  const M3U_KEYS = [
+    'app1080', 'browser1080', 'dl1080',
+    'app720', 'browser720', 'dl720',
+    'app480', 'browser480', 'dl480',
+    'app360', 'browser360', 'dl360',
+  ];
   let kind = 'wrestling';
   let store = { wrestling: [], channel: [], news: [] };
   let busy = false;
@@ -406,11 +414,61 @@
     } catch (e) { msg('فشل النشر: ' + e.message, true); } finally { setBusy(false); }
   }
 
-  function exportJson() {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' }));
-    const a = document.createElement('a'); a.href = url; a.download = 'tigertv-data.json'; a.click();
+  function triggerDownload(content, filename, mime) {
+    const url = URL.createObjectURL(new Blob([content], { type: mime }));
+    const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+
+  function exportJson() {
+    triggerDownload(JSON.stringify(store, null, 2), 'tigertv-data.json', 'application/json');
+    msg('تم تصدير tigertv-data.json');
+  }
+
+  function buildM3U(data) {
+    const lines = ['#EXTM3U'];
+    let count = 0;
+
+    const wList = Array.isArray(data?.wrestling) ? data.wrestling : [];
+    for (const row of wList) {
+      if (!row || typeof row !== 'object') continue;
+      const title = String(row.title || 'TigerTV').trim();
+      const org = String(row.org || 'Wrestling').trim();
+      const showTime = String(row.showTime || '').trim();
+      const label = showTime ? `${title} (${org} - ${showTime})` : `${title} (${org})`;
+      const logo = /^https?:\/\//i.test(String(row.thumbnailUrl || '').trim()) ? ` tvg-logo="${row.thumbnailUrl.trim()}"` : '';
+
+      for (const key of M3U_KEYS) {
+        const url = String(row[key] || '').trim();
+        if (!/^https?:\/\//i.test(url)) continue;
+        lines.push(`#EXTINF:-1 group-title="TigerTV"${logo},${label} [${key}]`);
+        lines.push(url);
+        count++;
+      }
+    }
+
+    const cList = Array.isArray(data?.channel) ? data.channel : [];
+    for (const ch of cList) {
+      if (!ch || typeof ch !== 'object') continue;
+      const url = String(ch.streamUrl || ch.app1080 || '').trim();
+      if (!/^https?:\/\//i.test(url)) continue;
+      const title = String(ch.title || 'Channel').trim();
+      const cat = String(ch.channelCategory || ch.org || 'Channels').trim();
+      const logo = /^https?:\/\//i.test(String(ch.thumbnailUrl || '').trim()) ? ` tvg-logo="${ch.thumbnailUrl.trim()}"` : '';
+      lines.push(`#EXTINF:-1 group-title="${cat}"${logo},${title}`);
+      lines.push(url);
+      count++;
+    }
+
+    return { text: lines.join('\n') + '\n', count };
+  }
+
+  function exportM3U() {
+    const { text, count } = buildM3U(store);
+    triggerDownload(text, 'tigertv.m3u', 'audio/x-mpegurl');
+    msg(count ? `تم تصدير tigertv.m3u (${count} رابط)` : 'تم تصدير tigertv.m3u (لا توجد روابط صالحة حالياً)');
+  }
+
   function importJson(e) {
     const f = e.target.files?.[0]; if (!f) return; const r = new FileReader();
     r.onload = () => {
@@ -433,7 +491,7 @@
       btn.addEventListener('click', () => {
         const act = btn.getAttribute('data-act');
         if (act === 'pull') pullAll(); else if (act === 'pubAll') publishAll(); else if (act === 'pubW') publishOne('wrestling'); else if (act === 'pubC') publishOne('channel'); else if (act === 'pubN') publishOne('news');
-        else if (act === 'export') exportJson(); else if (act === 'importPick') g('importFile').click(); else if (act === 'saveItem') saveItem(); else if (act === 'resetForm') resetForm(); else if (act === 'saveNews') saveNews(); else if (act === 'resetNews') resetNews();
+        else if (act === 'export') exportJson(); else if (act === 'exportM3U') exportM3U(); else if (act === 'importPick') g('importFile').click(); else if (act === 'saveItem') saveItem(); else if (act === 'resetForm') resetForm(); else if (act === 'saveNews') saveNews(); else if (act === 'resetNews') resetNews();
       });
     });
     ['wrestling', 'channel', 'news'].forEach(k => g('tab-' + k).addEventListener('click', () => setKind(k)));
