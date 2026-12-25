@@ -41,6 +41,7 @@
     .tag-latest { background: #22c55e; color: #090b10; }
     .tag-date { background: #38bdf8; color: #090b10; }
     .tag-archive { background: #64748b; color: #fff; }
+    .tag-top { background: #eab308; color: #090b10; }
     .m3u-mode { width: auto; padding: 8px 10px; font-size: 12px; }
   </style>
 </head>
@@ -66,6 +67,7 @@
       </select>
       <button type="button" class="b-purple" data-act="exportM3U">تصدير M3U</button>
       <button type="button" class="b-gray" data-act="importPick">استيراد JSON</button>
+      <button type="button" class="b-red" data-act="clearAllLinks">حذف كل الروابط</button>
       <input type="file" id="importFile" accept=".json,application/json" class="hidden" />
     </div>
     <div id="status" class="status">جاهز</div>
@@ -97,6 +99,22 @@
           <option value="latest">حديث (ينزل فوق الكل)</option>
           <option value="by_date">حسب تاريخ (ينزل بمكانه الزمني)</option>
           <option value="archive">قديم (ينزل في الأخير تحت الكل)</option>
+        </select>
+      </div>
+      <div id="wOnlyTop">
+        <label>ترتيب التوب (1 إلى 10)</label>
+        <select id="topRank">
+          <option value="0">بدون توب</option>
+          <option value="1">توب 1 (الأول)</option>
+          <option value="2">توب 2</option>
+          <option value="3">توب 3</option>
+          <option value="4">توب 4</option>
+          <option value="5">توب 5 (الوسط)</option>
+          <option value="6">توب 6</option>
+          <option value="7">توب 7</option>
+          <option value="8">توب 8</option>
+          <option value="9">توب 9</option>
+          <option value="10">توب 10 (الأخير)</option>
         </select>
       </div>
       <div id="wOnly3"><label>المدة</label><input type="text" id="duration" placeholder="01:30:00" /></div>
@@ -133,8 +151,8 @@
     </div>
 
     <div id="channelBox" class="hidden">
-      <h4>رابط القناة (مشغّل داخلي متعدد الدقّات)</h4>
-      <input type="text" id="streamUrl" placeholder="https://.../master.m3u8 أو manifest.mpd" />
+      <h4>رابط القناة المباشر (Just Player — دقة واحدة)</h4>
+      <input type="text" id="streamUrl" placeholder="https://.../stream.m3u8" />
     </div>
 
     <div class="btns">
@@ -219,7 +237,8 @@
 
     list.forEach((it, idx) => {
       const mode = it.orderMode || (it.isArchive ? 'archive' : 'latest');
-      const enriched = { ...it, orderMode: mode, _idx: idx, _dateMs: parseDateMs(it.showTime) };
+      const topRank = Math.max(0, Math.min(10, parseInt(it.topRank || 0, 10) || 0));
+      const enriched = { ...it, orderMode: mode, topRank, _idx: idx, _dateMs: parseDateMs(it.showTime) };
       if (mode === 'archive') archive.push(enriched);
       else if (mode === 'by_date') byDate.push(enriched);
       else latest.push(enriched);
@@ -229,7 +248,15 @@
     byDate.sort((a, b) => (b._dateMs - a._dateMs) || (a._idx - b._idx));
     archive.sort((a, b) => (b._dateMs - a._dateMs) || (a._idx - b._idx));
 
-    return [...latest, ...byDate, ...archive].map(({ _idx, _dateMs, ...rest }) => rest);
+    const base = [...latest, ...byDate, ...archive];
+    const ranked = base.filter(x => x.topRank >= 1 && x.topRank <= 10).sort((a, b) => a.topRank - b.topRank);
+    const result = base.filter(x => !(x.topRank >= 1 && x.topRank <= 10));
+    ranked.forEach(item => {
+      const targetIdx = Math.min(item.topRank - 1, result.length);
+      result.splice(targetIdx, 0, item);
+    });
+
+    return result.map(({ _idx, _dateMs, ...rest }) => rest);
   }
 
   function compressImage(file, maxW, maxH, quality, cb) {
@@ -256,7 +283,7 @@
   }
   function getGalleryUrls() { return g('galleryUrls').value.split('\n').map(s => s.trim()).filter(Boolean); }
   function renderGallery() { g('galleryBox').innerHTML = getGalleryUrls().map(u => `<img src="${u}" class="gal-img" alt="" />`).join(''); }
-  function toggleSoon() { g('wrestlingBox').classList.toggle('hidden', v('showStatus') === 'soon'); }
+  function toggleSoon() { g('wrestlingBox').classList.toggle('hidden', kind !== 'wrestling' || v('showStatus') === 'soon'); }
 
   function resetForm() {
     sv('editIdx', '-1');
@@ -265,7 +292,7 @@
     if (g('thumbFile')) g('thumbFile').value = '';
     if (g('galleryFile')) g('galleryFile').value = '';
     QUALS.forEach(q => { sv('u' + q, ''); sv('t' + q, 'app'); });
-    sv('orderMode', 'latest'); sv('showStatus', 'recorded');
+    sv('orderMode', 'latest'); sv('topRank', '0'); sv('showStatus', 'recorded');
     renderThumbs(); renderGallery(); toggleSoon();
   }
 
@@ -276,7 +303,7 @@
     ['wrestling', 'channel', 'news'].forEach(k => g('tab-' + k).classList.toggle('active', k === kind));
     const isW = kind === 'wrestling', isN = kind === 'news';
     g('mediaForm').classList.toggle('hidden', isN); g('newsForm').classList.toggle('hidden', !isN);
-    ['wOnly1','wOnly2','wOnlyOrder','wOnly3','wOnly5'].forEach(id => g(id).classList.toggle('hidden', !isW));
+    ['wOnly1','wOnly2','wOnlyOrder','wOnlyTop','wOnly3','wOnly5'].forEach(id => g(id).classList.toggle('hidden', !isW));
     g('cOnly1').classList.toggle('hidden', isW);
     g('wrestlingBox').classList.toggle('hidden', !isW);
     g('channelBox').classList.toggle('hidden', isW);
@@ -287,12 +314,13 @@
   function saveItem() {
     const title = v('title'); if (!title) return msg('اكتب العنوان أولاً', true);
     const idx = parseInt(v('editIdx'), 10);
-    const old = idx >= 0 && store.wrestling[idx] ? store.wrestling[idx] : (idx >= 0 && store[kind][idx] ? store[kind][idx] : {});
+    const old = idx >= 0 && store[kind][idx] ? store[kind][idx] : {};
     if (kind === 'wrestling') {
       const st = v('showStatus'), isSoon = st === 'soon', orderMode = v('orderMode') || 'latest';
+      const topRank = Math.max(0, Math.min(10, parseInt(v('topRank') || '0', 10) || 0));
       const item = {
         ...old, id: old.id || 'w_' + Date.now(), title, kind: 'wrestling', status: st, isSoon, isLive: st === 'live',
-        orderMode, isArchive: orderMode === 'archive', org: v('org') || 'WWE', showTime: v('showTime'), durationText: v('duration'),
+        orderMode, topRank, isArchive: orderMode === 'archive', org: v('org') || 'WWE', showTime: v('showTime'), durationText: v('duration'),
         thumbnailUrl: v('thumb'), matchImages: getGalleryUrls(), matchDescription: v('matchDesc'),
         dl1080: isSoon ? '' : v('dl1080'), dl720: isSoon ? '' : v('dl720'), dl480: isSoon ? '' : v('dl480'), dl360: isSoon ? '' : v('dl360')
       };
@@ -307,11 +335,21 @@
       store.wrestling = sortWrestlingList(store.wrestling);
     } else {
       const u = v('streamUrl'); if (!u) return msg('أدخل رابط القناة أولاً', true);
-      const item = { ...old, id: old.id || 'c_' + Date.now(), title, kind: 'channel', isLive: true, channelCategory: v('cat'), org: v('cat'), thumbnailUrl: v('thumb'), streamUrl: u, app1080: u };
-      if (idx >= 0) store.channel[idx] = item; else store.channel.unshift(item);
+      const item = {
+        id: old.id || 'c_' + Date.now(),
+        title,
+        kind: 'channel',
+        isLive: true,
+        channelCategory: v('cat'),
+        org: v('cat'),
+        thumbnailUrl: v('thumb'),
+        streamUrl: u,
+        app1080: u
+      };
+      if (idx >= 0) store.channel[idx] = item; else store.channel.push(item);
     }
     saveLocal(); resetForm(); render();
-    msg('تم الحفظ والترتيب — اضغط نشر لتحديث التطبيق');
+    msg('تم الحفظ — اضغط نشر لتحديث التطبيق');
   }
 
   window.editItem = function (idx) {
@@ -321,6 +359,7 @@
     if (kind === 'wrestling') {
       sv('org', it.org || ''); sv('showTime', it.showTime || ''); sv('duration', it.durationText || '');
       sv('orderMode', it.orderMode || (it.isArchive ? 'archive' : 'latest'));
+      sv('topRank', String(it.topRank || 0));
       sv('showStatus', it.isSoon || it.status === 'soon' ? 'soon' : (it.isLive || it.status === 'live' ? 'live' : 'recorded'));
       toggleSoon();
       QUALS.forEach(q => {
@@ -335,6 +374,17 @@
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  function clearAllLinksInCurrentSection() {
+    if (kind === 'news') return msg('هذا الزر خاص بالمصارعة والقنوات', true);
+    if (!confirm('حذف كل الروابط فقط مع إبقاء الأسماء والصور؟')) return;
+    store[kind] = (store[kind] || []).map(it => {
+      const cleaned = { ...it, streamUrl: '', app1080: '', browser1080: '', app720: '', browser720: '', app480: '', browser480: '', app360: '', browser360: '', dl1080: '', dl720: '', dl480: '', dl360: '' };
+      return cleaned;
+    });
+    saveLocal(); render();
+    msg(`تم حذف كل روابط ${kind === 'wrestling' ? 'المصارعة' : 'القنوات'} مع إبقاء الأسماء والصور`);
+  }
 
   function saveNews() {
     const name = v('newsName'), subject = v('newsSubject'), message = v('newsMsg');
@@ -352,12 +402,13 @@
     g('list').innerHTML = arr.map((it, i) => {
       const name = it.title || it.name || '';
       const mode = it.orderMode || (it.isArchive ? 'archive' : 'latest');
+      const topBadge = (kind === 'wrestling' && it.topRank >= 1 && it.topRank <= 10) ? `<span class="tag-pill tag-top">TOP ${it.topRank}</span>` : '';
       const tag = kind === 'wrestling'
         ? (mode === 'archive' ? '<span class="tag-pill tag-archive">قديم</span>' : mode === 'by_date' ? '<span class="tag-pill tag-date">حسب تاريخ</span>' : '<span class="tag-pill tag-latest">حديث</span>')
         : '';
       const sub = kind === 'wrestling' ? `${it.org || 'WWE'} ${it.showTime ? '• ' + it.showTime : ''}` : kind === 'channel' ? `${it.channelCategory || 'كرة القدم'}` : (it.subject || '');
       if (q && !(name + ' ' + sub).toLowerCase().includes(q)) return '';
-      return `<div class="item"><div><strong>${name}</strong>${tag}<div class="small">${sub}</div></div><div class="btns" style="margin:0;"><button type="button" class="b-gold" onclick="${kind === 'news' ? `editNews(${i})` : `editItem(${i})`}">تعديل</button><button type="button" class="b-red" onclick="delItem(${i})">حذف</button></div></div>`;
+      return `<div class="item"><div><strong>${name}</strong>${topBadge}${tag}<div class="small">${sub}</div></div><div class="btns" style="margin:0;"><button type="button" class="b-gold" onclick="${kind === 'news' ? `editNews(${i})` : `editItem(${i})`}">تعديل</button><button type="button" class="b-red" onclick="delItem(${i})">حذف</button></div></div>`;
     }).join('') || '<div class="small">لا توجد عناصر</div>';
   }
 
@@ -366,7 +417,7 @@
 
   async function ghReq(file, method = 'GET', content = null) {
     const c = cfg(); if (!c.token && method !== 'GET') throw new Error('أدخل GitHub Token');
-    const headers = { Accept: 'application/vnd.github+json' };
+    const headers = { Accept: 'application/vnd.github+json', 'Cache-Control': 'no-cache' };
     if (c.token) headers.Authorization = `Bearer ${c.token}`;
     if (method !== 'GET') headers['Content-Type'] = 'application/json';
     const base = `https://api.github.com/repos/${c.repo}/contents/${file}`;
@@ -378,12 +429,18 @@
       const raw = j.content ? JSON.parse(fromB64(j.content)) : [];
       return Array.isArray(raw) ? raw : (raw.items || raw.entries || []);
     }
-    const head = await fetch(`${base}?ref=${encodeURIComponent(c.branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
-    const sha = head.ok ? (await head.json()).sha : undefined;
-    const body = { message: `Update ${file}`, content: await toB64(JSON.stringify(content, null, 2)), branch: c.branch };
-    if (sha) body.sha = sha;
-    const put = await fetch(base, { method: 'PUT', headers, body: JSON.stringify(body) });
-    if (!put.ok) throw new Error(`${file} (${put.status})`);
+    const payloadStr = JSON.stringify(content, null, 2);
+    const b64Content = await toB64(payloadStr);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const head = await fetch(`${base}?ref=${encodeURIComponent(c.branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
+      const sha = head.ok ? (await head.json()).sha : undefined;
+      const body = { message: `Update ${file}`, content: b64Content, branch: c.branch };
+      if (sha) body.sha = sha;
+      const put = await fetch(base, { method: 'PUT', headers, body: JSON.stringify(body) });
+      if (put.ok) return true;
+      if (put.status === 409 && attempt === 0) continue;
+      throw new Error(`${file} (${put.status})`);
+    }
     return true;
   }
 
@@ -511,7 +568,8 @@
       btn.addEventListener('click', () => {
         const act = btn.getAttribute('data-act');
         if (act === 'pull') pullAll(); else if (act === 'pubAll') publishAll(); else if (act === 'pubW') publishOne('wrestling'); else if (act === 'pubC') publishOne('channel'); else if (act === 'pubN') publishOne('news');
-        else if (act === 'export') exportJson(); else if (act === 'exportM3U') exportM3U(); else if (act === 'importPick') g('importFile').click(); else if (act === 'saveItem') saveItem(); else if (act === 'resetForm') resetForm(); else if (act === 'saveNews') saveNews(); else if (act === 'resetNews') resetNews();
+        else if (act === 'export') exportJson(); else if (act === 'exportM3U') exportM3U(); else if (act === 'clearAllLinks') clearAllLinksInCurrentSection();
+        else if (act === 'importPick') g('importFile').click(); else if (act === 'saveItem') saveItem(); else if (act === 'resetForm') resetForm(); else if (act === 'saveNews') saveNews(); else if (act === 'resetNews') resetNews();
       });
     });
     ['wrestling', 'channel', 'news'].forEach(k => g('tab-' + k).addEventListener('click', () => setKind(k)));
