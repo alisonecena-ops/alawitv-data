@@ -31,7 +31,7 @@
     .badge { background: #eab308; color: #090b10; font-weight: bold; text-align: center; padding: 5px; border-radius: 6px; font-size: 12px; }
     .item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #161e30; border: 1px solid #2b3854; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
     .small { font-size: 12px; color: #94a3b8; margin-top: 3px; word-break: break-word; }
-    .status { margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: #192236; font-size: 13px; font-weight: bold; color: #fde047; }
+    .status { margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: #192236; font-size: 13px; font-weight: bold; color: #fde047; white-space: pre-wrap; word-break: break-word; }
     .status.err { background: #3a161b; color: #fca5a5; }
     .hidden { display: none !important; }
     .thumb-img { width: 64px; height: 96px; object-fit: cover; border-radius: 6px; border: 1px solid #eab308; margin-top: 6px; }
@@ -214,7 +214,13 @@
     document.querySelectorAll('button[data-act]').forEach(btn => { btn.disabled = b; });
     if (b && label) msg(label);
   }
-  function cfg() { return { token: v('token'), repo: v('repo') || 'alisonecena-ops/alawitv-data', branch: v('branch') || 'main' }; }
+  function cfg() {
+    return {
+      token: v('token'),
+      repo: (v('repo') || 'alisonecena-ops/alawitv-data').replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, ''),
+      branch: v('branch') || 'main'
+    };
+  }
   function saveCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg())); } catch (_) {} }
   function saveLocal() { try { localStorage.setItem(DATA_KEY, JSON.stringify(store)); return true; } catch (_) { msg('مساحة التخزين ممتلئة', true); return false; } }
 
@@ -378,10 +384,9 @@
   function clearAllLinksInCurrentSection() {
     if (kind === 'news') return msg('هذا الزر خاص بالمصارعة والقنوات', true);
     if (!confirm('حذف كل الروابط فقط مع إبقاء الأسماء والصور؟')) return;
-    store[kind] = (store[kind] || []).map(it => {
-      const cleaned = { ...it, streamUrl: '', app1080: '', browser1080: '', app720: '', browser720: '', app480: '', browser480: '', app360: '', browser360: '', dl1080: '', dl720: '', dl480: '', dl360: '' };
-      return cleaned;
-    });
+    store[kind] = (store[kind] || []).map(it => ({
+      ...it, streamUrl: '', app1080: '', browser1080: '', app720: '', browser720: '', app480: '', browser480: '', app360: '', browser360: '', dl1080: '', dl720: '', dl480: '', dl360: ''
+    }));
     saveLocal(); render();
     msg(`تم حذف كل روابط ${kind === 'wrestling' ? 'المصارعة' : 'القنوات'} مع إبقاء الأسماء والصور`);
   }
@@ -412,34 +417,79 @@
     }).join('') || '<div class="small">لا توجد عناصر</div>';
   }
 
-  const toB64 = str => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(new Blob([str], { type: 'application/json' })); });
+  function utf8ToB64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+  const toB64 = async (str) => utf8ToB64(str);
   const fromB64 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s+/g, '')), c => c.charCodeAt(0)));
 
+  function formatGhError(file, stage, status, rawText) {
+    let detail = rawText || '';
+    try {
+      const j = JSON.parse(rawText);
+      if (j && j.message) detail = j.message;
+    } catch (_) {}
+    detail = String(detail).slice(0, 180);
+    if (status === 401) return `${file} ${stage} (401): التوكن غير صالح أو منتهي — ${detail}`;
+    if (status === 403) return `${file} ${stage} (403): صلاحيات التوكن غير كافية (Contents: Read & Write) — ${detail}`;
+    if (status === 404) return `${file} ${stage} (404): المستودع أو الفرع غير موجود — ${detail}`;
+    if (status === 422) return `${file} ${stage} (422): رفض GitHub (غالباً حجم الملف كبير أو SHA غير متطابق) — ${detail}`;
+    return `${file} ${stage} (${status}): ${detail}`;
+  }
+
   async function ghReq(file, method = 'GET', content = null) {
-    const c = cfg(); if (!c.token && method !== 'GET') throw new Error('أدخل GitHub Token');
-    const headers = { Accept: 'application/vnd.github+json', 'Cache-Control': 'no-cache' };
+    const c = cfg();
+    if (!c.token && method !== 'GET') throw new Error('أدخل GitHub Token أولاً');
+    const headers = {
+      Accept: 'application/vnd.github+json',
+      'Cache-Control': 'no-cache'
+    };
     if (c.token) headers.Authorization = `Bearer ${c.token}`;
     if (method !== 'GET') headers['Content-Type'] = 'application/json';
+
     const base = `https://api.github.com/repos/${c.repo}/contents/${file}`;
     if (method === 'GET') {
       const r = await fetch(`${base}?ref=${encodeURIComponent(c.branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
       if (r.status === 404) return [];
-      if (!r.ok) throw new Error(`${file} (${r.status})`);
-      const j = await r.json();
+      const txt = await r.text();
+      if (!r.ok) throw new Error(formatGhError(file, 'GET', r.status, txt));
+      const j = JSON.parse(txt);
       const raw = j.content ? JSON.parse(fromB64(j.content)) : [];
       return Array.isArray(raw) ? raw : (raw.items || raw.entries || []);
     }
+
     const payloadStr = JSON.stringify(content, null, 2);
     const b64Content = await toB64(payloadStr);
-    for (let attempt = 0; attempt < 2; attempt++) {
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let sha;
       const head = await fetch(`${base}?ref=${encodeURIComponent(c.branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
-      const sha = head.ok ? (await head.json()).sha : undefined;
+      if (head.ok) {
+        const hj = await head.json();
+        sha = hj.sha;
+      } else if (head.status !== 404) {
+        const htxt = await head.text();
+        throw new Error(formatGhError(file, 'HEAD', head.status, htxt));
+      }
+
       const body = { message: `Update ${file}`, content: b64Content, branch: c.branch };
       if (sha) body.sha = sha;
+
       const put = await fetch(base, { method: 'PUT', headers, body: JSON.stringify(body) });
+      const putTxt = await put.text();
       if (put.ok) return true;
-      if (put.status === 409 && attempt === 0) continue;
-      throw new Error(`${file} (${put.status})`);
+
+      if ((put.status === 409 || put.status === 422) && attempt < 2) {
+        await new Promise(r => setTimeout(r, 350));
+        continue;
+      }
+      throw new Error(formatGhError(file, 'PUT', put.status, putTxt));
     }
     return true;
   }
