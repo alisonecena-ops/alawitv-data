@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -50,11 +51,12 @@
   <div class="card gold">
     <h3>TIGER TV • GitHub والنشر</h3>
     <div class="grid">
-      <div><label>GitHub Token</label><input type="password" id="token" onchange="saveCfg()" /></div>
-      <div><label>المستودع (Owner/Repo)</label><input type="text" id="repo" value="alisonecena-ops/alawitv-data" onchange="saveCfg()" /></div>
-      <div><label>الفرع (Branch)</label><input type="text" id="branch" value="main" onchange="saveCfg()" /></div>
+      <div><label>GitHub Token</label><input type="password" id="token" /></div>
+      <div><label>المستودع (Owner/Repo)</label><input type="text" id="repo" value="alisonecena-ops/alawitv-data" /></div>
+      <div><label>الفرع (Branch)</label><input type="text" id="branch" value="main" /></div>
     </div>
     <div class="btns">
+      <button type="button" class="b-gray" data-act="testToken">فحص التوكن</button>
       <button type="button" class="b-blue" data-act="pull">استرجاع</button>
       <button type="button" class="b-green" data-act="pubAll">نشر الكل</button>
       <button type="button" class="b-red" data-act="pubW">نشر المصارعة</button>
@@ -216,7 +218,7 @@
   }
   function cfg() {
     return {
-      token: v('token'),
+      token: v('token').replace(/^token\s+/i, '').replace(/^bearer\s+/i, ''),
       repo: (v('repo') || 'alisonecena-ops/alawitv-data').replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, ''),
       branch: v('branch') || 'main'
     };
@@ -237,10 +239,7 @@
   }
 
   function sortWrestlingList(list) {
-    const latest = [];
-    const byDate = [];
-    const archive = [];
-
+    const latest = [], byDate = [], archive = [];
     list.forEach((it, idx) => {
       const mode = it.orderMode || (it.isArchive ? 'archive' : 'latest');
       const topRank = Math.max(0, Math.min(10, parseInt(it.topRank || 0, 10) || 0));
@@ -249,11 +248,9 @@
       else if (mode === 'by_date') byDate.push(enriched);
       else latest.push(enriched);
     });
-
     latest.sort((a, b) => a._idx - b._idx);
     byDate.sort((a, b) => (b._dateMs - a._dateMs) || (a._idx - b._idx));
     archive.sort((a, b) => (b._dateMs - a._dateMs) || (a._idx - b._idx));
-
     const base = [...latest, ...byDate, ...archive];
     const ranked = base.filter(x => x.topRank >= 1 && x.topRank <= 10).sort((a, b) => a.topRank - b.topRank);
     const result = base.filter(x => !(x.topRank >= 1 && x.topRank <= 10));
@@ -261,7 +258,6 @@
       const targetIdx = Math.min(item.topRank - 1, result.length);
       result.splice(targetIdx, 0, item);
     });
-
     return result.map(({ _idx, _dateMs, ...rest }) => rest);
   }
 
@@ -301,7 +297,6 @@
     sv('orderMode', 'latest'); sv('topRank', '0'); sv('showStatus', 'recorded');
     renderThumbs(); renderGallery(); toggleSoon();
   }
-
   function resetNews() { sv('editNewsIdx', '-1'); g('newsTitle').textContent = 'إضافة / تعديل خبر'; ['newsName','newsSubject','newsMsg'].forEach(id => sv(id, '')); sv('newsMode', 'inbox'); }
 
   function setKind(next) {
@@ -342,15 +337,8 @@
     } else {
       const u = v('streamUrl'); if (!u) return msg('أدخل رابط القناة أولاً', true);
       const item = {
-        id: old.id || 'c_' + Date.now(),
-        title,
-        kind: 'channel',
-        isLive: true,
-        channelCategory: v('cat'),
-        org: v('cat'),
-        thumbnailUrl: v('thumb'),
-        streamUrl: u,
-        app1080: u
+        id: old.id || 'c_' + Date.now(), title, kind: 'channel', isLive: true,
+        channelCategory: v('cat'), org: v('cat'), thumbnailUrl: v('thumb'), streamUrl: u, app1080: u
       };
       if (idx >= 0) store.channel[idx] = item; else store.channel.push(item);
     }
@@ -426,30 +414,45 @@
     }
     return btoa(bin);
   }
-  const toB64 = async (str) => utf8ToB64(str);
   const fromB64 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s+/g, '')), c => c.charCodeAt(0)));
 
   function formatGhError(file, stage, status, rawText) {
     let detail = rawText || '';
-    try {
-      const j = JSON.parse(rawText);
-      if (j && j.message) detail = j.message;
-    } catch (_) {}
+    try { const j = JSON.parse(rawText); if (j && j.message) detail = j.message; } catch (_) {}
     detail = String(detail).slice(0, 180);
     if (status === 401) return `${file} ${stage} (401): التوكن غير صالح أو منتهي — ${detail}`;
-    if (status === 403) return `${file} ${stage} (403): صلاحيات التوكن غير كافية (Contents: Read & Write) — ${detail}`;
+    if (status === 403) return `${file} ${stage} (403): صلاحيات التوكن غير كافية — ${detail}`;
     if (status === 404) return `${file} ${stage} (404): المستودع أو الفرع غير موجود — ${detail}`;
-    if (status === 422) return `${file} ${stage} (422): رفض GitHub (غالباً حجم الملف كبير أو SHA غير متطابق) — ${detail}`;
+    if (status === 422) return `${file} ${stage} (422): رفض GitHub — ${detail}`;
     return `${file} ${stage} (${status}): ${detail}`;
+  }
+
+  async function testToken() {
+    if (busy) return; saveCfg();
+    const c = cfg();
+    if (!c.token) return msg('أدخل GitHub Token أولاً', true);
+    setBusy(true, 'جاري فحص التوكن والمستودع...');
+    try {
+      const headers = { Accept: 'application/vnd.github+json', Authorization: `Bearer ${c.token}` };
+      const u = await fetch('https://api.github.com/user', { headers });
+      const uTxt = await u.text();
+      if (!u.ok) throw new Error(`التوكن (${u.status}): ${uTxt.slice(0, 120)}`);
+      const user = JSON.parse(uTxt);
+      const r = await fetch(`https://api.github.com/repos/${c.repo}`, { headers });
+      const rTxt = await r.text();
+      if (!r.ok) throw new Error(`المستودع (${r.status}): ${rTxt.slice(0, 120)}`);
+      const repoJson = JSON.parse(rTxt);
+      const canPush = !!repoJson.permissions?.push;
+      msg(`الحساب: ${user.login} • المستودع: ${repoJson.full_name} • صلاحية النشر: ${canPush ? 'نعم' : 'غير ظاهرة/مقيدة'}`);
+    } catch (e) {
+      msg('فشل الفحص: ' + e.message, true);
+    } finally { setBusy(false); }
   }
 
   async function ghReq(file, method = 'GET', content = null) {
     const c = cfg();
     if (!c.token && method !== 'GET') throw new Error('أدخل GitHub Token أولاً');
-    const headers = {
-      Accept: 'application/vnd.github+json',
-      'Cache-Control': 'no-cache'
-    };
+    const headers = { Accept: 'application/vnd.github+json', 'Cache-Control': 'no-cache' };
     if (c.token) headers.Authorization = `Bearer ${c.token}`;
     if (method !== 'GET') headers['Content-Type'] = 'application/json';
 
@@ -465,18 +468,13 @@
     }
 
     const payloadStr = JSON.stringify(content, null, 2);
-    const b64Content = await toB64(payloadStr);
+    const b64Content = utf8ToB64(payloadStr);
 
     for (let attempt = 0; attempt < 3; attempt++) {
       let sha;
       const head = await fetch(`${base}?ref=${encodeURIComponent(c.branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
-      if (head.ok) {
-        const hj = await head.json();
-        sha = hj.sha;
-      } else if (head.status !== 404) {
-        const htxt = await head.text();
-        throw new Error(formatGhError(file, 'HEAD', head.status, htxt));
-      }
+      if (head.ok) { const hj = await head.json(); sha = hj.sha; }
+      else if (head.status !== 404) throw new Error(formatGhError(file, 'HEAD', head.status, await head.text()));
 
       const body = { message: `Update ${file}`, content: b64Content, branch: c.branch };
       if (sha) body.sha = sha;
@@ -484,7 +482,6 @@
       const put = await fetch(base, { method: 'PUT', headers, body: JSON.stringify(body) });
       const putTxt = await put.text();
       if (put.ok) return true;
-
       if ((put.status === 409 || put.status === 422) && attempt < 2) {
         await new Promise(r => setTimeout(r, 350));
         continue;
@@ -528,64 +525,35 @@
     const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-
-  function exportJson() {
-    triggerDownload(JSON.stringify(store, null, 2), 'tigertv-data.json', 'application/json');
-    msg('تم تصدير tigertv-data.json');
-  }
-
-  function cleanM3U(str) {
-    return String(str || '').replace(/[\r\n,]+/g, ' ').replace(/"/g, "'").trim();
-  }
-  function isHttpUrl(u) {
-    return /^https?:\/\/\S+/i.test(String(u || '').trim());
-  }
+  function exportJson() { triggerDownload(JSON.stringify(store, null, 2), 'tigertv-data.json', 'application/json'); msg('تم تصدير tigertv-data.json'); }
+  function cleanM3U(str) { return String(str || '').replace(/[\r\n,]+/g, ' ').replace(/"/g, "'").trim(); }
+  function isHttpUrl(u) { return /^https?:\/\/\S+/i.test(String(u || '').trim()); }
 
   function buildM3U(data, mode = 'best') {
-    const lines = ['#EXTM3U'];
-    let count = 0;
-
+    const lines = ['#EXTM3U']; let count = 0;
     const wList = Array.isArray(data?.wrestling) ? data.wrestling : [];
     for (const row of wList) {
       if (!row || typeof row !== 'object') continue;
-      const id = cleanM3U(row.id || '');
-      const title = cleanM3U(row.title || 'TigerTV');
-      const org = cleanM3U(row.org || 'Wrestling');
-      const showTime = cleanM3U(row.showTime || '');
+      const id = cleanM3U(row.id || ''), title = cleanM3U(row.title || 'TigerTV'), org = cleanM3U(row.org || 'Wrestling'), showTime = cleanM3U(row.showTime || '');
       const logo = isHttpUrl(row.thumbnailUrl) ? ` tvg-logo="${row.thumbnailUrl.trim()}"` : '';
-      const group = `TigerTV - ${org}`;
-
-      const entries = [];
-      for (const key of M3U_KEYS) {
-        const url = String(row[key] || '').trim();
-        if (isHttpUrl(url)) entries.push({ key, url });
-      }
+      const entries = M3U_KEYS.map(key => ({ key, url: String(row[key] || '').trim() })).filter(x => isHttpUrl(x.url));
       if (!entries.length) continue;
-
-      const selected = mode === 'all' ? entries : [entries[0]];
-      for (const { key, url } of selected) {
-        const suffix = mode === 'all' ? ` [${key.toUpperCase()}]` : '';
-        const name = `${title}${showTime ? ' (' + showTime + ')' : ''}${suffix}`;
-        lines.push(`#EXTINF:-1 tvg-id="${id}" tvg-name="${name}" group-title="${group}"${logo},${name}`);
-        lines.push(url);
+      for (const { key, url } of (mode === 'all' ? entries : [entries[0]])) {
+        const name = `${title}${showTime ? ' (' + showTime + ')' : ''}${mode === 'all' ? ` [${key.toUpperCase()}]` : ''}`;
+        lines.push(`#EXTINF:-1 tvg-id="${id}" tvg-name="${name}" group-title="TigerTV - ${org}"${logo},${name}`, url);
         count++;
       }
     }
-
     const cList = Array.isArray(data?.channel) ? data.channel : [];
     for (const ch of cList) {
       if (!ch || typeof ch !== 'object') continue;
       const url = String(ch.streamUrl || ch.app1080 || '').trim();
       if (!isHttpUrl(url)) continue;
-      const id = cleanM3U(ch.id || '');
-      const title = cleanM3U(ch.title || 'Channel');
-      const cat = cleanM3U(ch.channelCategory || ch.org || 'Channels');
+      const id = cleanM3U(ch.id || ''), title = cleanM3U(ch.title || 'Channel'), cat = cleanM3U(ch.channelCategory || ch.org || 'Channels');
       const logo = isHttpUrl(ch.thumbnailUrl) ? ` tvg-logo="${ch.thumbnailUrl.trim()}"` : '';
-      lines.push(`#EXTINF:-1 tvg-id="${id}" tvg-name="${title}" group-title="${cat}"${logo},${title}`);
-      lines.push(url);
+      lines.push(`#EXTINF:-1 tvg-id="${id}" tvg-name="${title}" group-title="${cat}"${logo},${title}`, url);
       count++;
     }
-
     return { text: lines.join('\n') + '\n', count };
   }
 
@@ -614,12 +582,15 @@
     g('qualitiesBox').innerHTML = QUALS.map(q => `<div class="q-row"><div class="badge">${q}p</div><input type="text" id="u${q}" placeholder="رابط ${q}p" /><select id="t${q}"><option value="app">تطبيق</option><option value="browser">متصفح</option></select></div>`).join('');
     try { const c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); if (c.token) sv('token', c.token); if (c.repo) sv('repo', c.repo); if (c.branch) sv('branch', c.branch); } catch (_) {}
     try { const d = JSON.parse(localStorage.getItem(DATA_KEY) || '{}'); store = { wrestling: sortWrestlingList(Array.isArray(d.wrestling) ? d.wrestling : []), channel: Array.isArray(d.channel) ? d.channel : [], news: Array.isArray(d.news) ? d.news : [] }; } catch (_) {}
+    ['token', 'repo', 'branch'].forEach(id => g(id)?.addEventListener('change', saveCfg));
     document.querySelectorAll('button[data-act]').forEach(btn => {
       btn.addEventListener('click', () => {
         const act = btn.getAttribute('data-act');
-        if (act === 'pull') pullAll(); else if (act === 'pubAll') publishAll(); else if (act === 'pubW') publishOne('wrestling'); else if (act === 'pubC') publishOne('channel'); else if (act === 'pubN') publishOne('news');
+        if (act === 'testToken') testToken(); else if (act === 'pull') pullAll(); else if (act === 'pubAll') publishAll();
+        else if (act === 'pubW') publishOne('wrestling'); else if (act === 'pubC') publishOne('channel'); else if (act === 'pubN') publishOne('news');
         else if (act === 'export') exportJson(); else if (act === 'exportM3U') exportM3U(); else if (act === 'clearAllLinks') clearAllLinksInCurrentSection();
-        else if (act === 'importPick') g('importFile').click(); else if (act === 'saveItem') saveItem(); else if (act === 'resetForm') resetForm(); else if (act === 'saveNews') saveNews(); else if (act === 'resetNews') resetNews();
+        else if (act === 'importPick') g('importFile').click(); else if (act === 'saveItem') saveItem(); else if (act === 'resetForm') resetForm();
+        else if (act === 'saveNews') saveNews(); else if (act === 'resetNews') resetNews();
       });
     });
     ['wrestling', 'channel', 'news'].forEach(k => g('tab-' + k).addEventListener('click', () => setKind(k)));
