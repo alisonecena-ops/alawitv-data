@@ -340,5 +340,140 @@
     "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627883815_r3yz8.jpg",
     "streamUrl": "http://149.100.11.252:8000/play/a056/index.m3u8",
     "app1080": "http://149.100.11.252:8000/play/a056/index.m3u8"
+  },
+  {
+    "id": "c_1798628029055",
+    "title": "العربية_بث تبديل",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628025324_hj0ke.jpg",
+    "streamUrl": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/al_arabiya/live.livx/playlist.m3u8",
+    "app1080": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/al_arabiya/live.livx/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628048190",
+    "title": "الجديد اللبنانية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628045026_mh553.jpg",
+    "streamUrl": "http://185.9.2.18/chid_391/mono.m3u8",
+    "app1080": "http://185.9.2.18/chid_391/mono.m3u8"
+  },
+  {
+    "id": "c_1798628072049",
+    "title": "CBC مصر",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628067541_7gfel.jpg",
+    "streamUrl": "https://flu.systemnet.tv/CBC/index.m3u8",
+    "app1080": "https://flu.systemnet.tv/CBC/index.m3u8"
+  },
+  {
+    "id": "c_1798628107132",
+    "title": "CBC دراما",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628091403_zbrho.jpg",
+    "streamUrl": "https://flu.systemnet.tv/CBCDrama/index.m3u8",
+    "app1080": "https://flu.systemnet.tv/CBCDrama/index.m3u8"
+  },
+  {
+    "id": "c_1798628135705",
+    "title": "CBC سفرة",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628132379_rkobq.jpg",
+    "streamUrl": "https://flu.systemnet.tv/CBCSofra/index.m3u8",
+    "app1080": "https://flu.systemnet.tv/CBCSofra/index.m3u8"
+  },
+  {
+    "id": "c_1798628155782",
+    "title": "الغد",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628152727_b4eua.jpg",
+    "streamUrl": "https://eazyvwqssi.erbvr.com/alghadtv/alghadtv.m3u8",
+    "app1080": "https://eazyvwqssi.erbvr.com/alghadtv/alghadtv.m3u8"
+  },
+  {
+    "id": "c_1798628176360",
+    "title": "أغابي",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628173065_6p0ms.jpg",
+    "streamUrl": "https://5b622f07944df.streamlock.net/aghapy.tv/aghapy.smil/playlist.m3u8",
+    "app1080": "https://5b622f07944df.streamlock.net/aghapy.tv/aghapy.smil/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628200973",
+    "title": "CTV القبطية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628195400_7c0k6.jpg",
+    "streamUrl": "https://ctv.icopts.app/CTV/index.fmp4.m3u8",
+    "app1080": "https://ctv.icopts.app/CTV/index.fmp4.m3u8"
+  },
+  {
+    "id": "c_1798628217665",
+    "title": "لبنان MTV",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628211780_ftv0i.jpg",
+    "streamUrl": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mtv-lebanon/b8ebb2a5affb812f1541712adde10e26/index.m3u8",
+    "app1080": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mtv-lebanon/b8ebb2a5affb812f1541712adde10e26/index.m3u8"
+  },
+  {
+    "id": "c_1798628233313",
+    "title": "تلفزيون لبنان",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628228164_v9jn3.jpg",
+    "streamUrl": "https://cdn.catiacast.video/abr/ed8f807e2548db4507d2a6f4ba0c4a06/playlist.m3u8",
+    "app1080": "https://cdn.catiacast.video/abr/ed8f807e2548db4507d2a6f4ba0c4a06/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628257011",
+    "title": "صوت لبنان",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628246710_2gzot.jpg",
+    "streamUrl": "https://svs.itworkscdn.net/vdltvlive/vdltv.smil/playlist.m3u8",
+    "app1080": "https://svs.itworkscdn.net/vdltvlive/vdltv.smil/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628274065",
+    "title": "نور ستات",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628269976_znbwt.jpg",
+    "streamUrl": "https://svs.itworkscdn.net/nour4satlive/livestream/playlist.m3u8",
+    "app1080": "https://svs.itworkscdn.net/nour4satlive/livestream/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628289443",
+    "title": "نور ستات انجليزي",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628284326_m4tbn.jpg",
+    "streamUrl": "https://svs.itworkscdn.net/noursatenglive/noursateng.smil/playlist.m3u8",
+    "app1080": "https://svs.itworkscdn.net/noursatenglive/noursateng.smil/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628312004",
+    "title": "نور قداس",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628305769_0jsqw.jpg",
+    "streamUrl": "https://svs.itworkscdn.net/nour1satlive/livestream/playlist.m3u8",
+    "app1080": "https://svs.itworkscdn.net/nour1satlive/livestream/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628328663",
+    "title": "ارابيكا",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628319933_s6wo4.jpg",
+    "streamUrl": "http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8",
+    "app1080": "http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8"
   }
 ]
