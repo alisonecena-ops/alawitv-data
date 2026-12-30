@@ -1,1 +1,65 @@
-[]
+[
+  {
+    "id": "c_1798626229888",
+    "title": "العراقية عامة",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626211544_7zuys.jpg",
+    "streamUrl": "https://imn-live.esite-lab.com/hls/iraqia-general.m3u8",
+    "app1080": "https://imn-live.esite-lab.com/hls/iraqia-general.m3u8"
+  },
+  {
+    "id": "c_1798626265402",
+    "title": "العراقية الإخبارية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626254123_vq8rs.jpg",
+    "streamUrl": "https://imn-live.esite-lab.com/hls/iraqia-news.m3u8",
+    "app1080": "https://imn-live.esite-lab.com/hls/iraqia-news.m3u8"
+  },
+  {
+    "id": "c_1798626300255",
+    "title": "العراقية الرياضية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626289678_rgd6h.jpg",
+    "streamUrl": "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+    "app1080": "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8"
+  },
+  {
+    "id": "c_1798626329603",
+    "title": "الشرقية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626322208_6xp2m.jpg",
+    "streamUrl": "https://indexforce.com/tvhighres/mystream/playlist.m3u8",
+    "app1080": "https://indexforce.com/tvhighres/mystream/playlist.m3u8"
+  },
+  {
+    "id": "c_1798626356939",
+    "title": "شرقية نيوز",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626350460_86tvb.jpg",
+    "streamUrl": "https://indexforce.com/newshighres/mystream/playlist.m3u8",
+    "app1080": "https://indexforce.com/newshighres/mystream/playlist.m3u8"
+  },
+  {
+    "id": "c_1798626386148",
+    "title": "الرشيد",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626378027_djwh0.jpg",
+    "streamUrl": "https://media1.livaat.com/static/AL-RASHEED-HD/playlist.m3u8",
+    "app1080": "https://media1.livaat.com/static/AL-RASHEED-HD/playlist.m3u8"
+  },
+  {
+    "id": "c_1798626410230",
+    "title": "دجلة",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626402026_vq9ba.jpg",
+    "streamUrl": "https://ghaasiflu.online/Dijlah/index.m3u8",
+    "app1080": "https://ghaasiflu.online/Dijlah/index.m3u8"
+  }
+]
