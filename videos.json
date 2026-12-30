@@ -475,5 +475,140 @@
     "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628319933_s6wo4.jpg",
     "streamUrl": "http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8",
     "app1080": "http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628487860",
+    "title": "2M المغربية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628483955_n2bow.jpg",
+    "streamUrl": "http://185.9.2.18/chid_218/index.m3u8",
+    "app1080": "http://185.9.2.18/chid_218/index.m3u8"
+  },
+  {
+    "id": "c_1798628509551",
+    "title": "2M Monde",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628506493_uwhn4.jpg",
+    "streamUrl": "https://cdn-globecast.akamaized.net/live/eds/2m_monde/hls_video_ts_tuhawxpiemz257adfc/2m_monde.m3u8",
+    "app1080": "https://cdn-globecast.akamaized.net/live/eds/2m_monde/hls_video_ts_tuhawxpiemz257adfc/2m_monde.m3u8"
+  },
+  {
+    "id": "c_1798628530743",
+    "title": "2M Monde +1",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628527767_hg5fh.jpg",
+    "streamUrl": "https://d2qh3gh0k5vp3v.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-n6pess5lwbghr/2M_ES.m3u8",
+    "app1080": "https://d2qh3gh0k5vp3v.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-n6pess5lwbghr/2M_ES.m3u8"
+  },
+  {
+    "id": "c_1798628553221",
+    "title": "الأولى العراقية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628547086_slmur.jpg",
+    "streamUrl": "https://live.alawla.tv/hls/stream.m3u8",
+    "app1080": "https://live.alawla.tv/hls/stream.m3u8"
+  },
+  {
+    "id": "c_1798628579893",
+    "title": "العالم الإخبارية السورية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628576848_qtu5r.jpg",
+    "streamUrl": "http://live2.alalam.ir/alalam.m3u8",
+    "app1080": "http://live2.alalam.ir/alalam.m3u8"
+  },
+  {
+    "id": "c_1798628601532",
+    "title": "التراث النبوي",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628597970_chv17.jpg",
+    "streamUrl": "http://82.212.74.2:8000/live/7307.m3u8",
+    "app1080": "http://82.212.74.2:8000/live/7307.m3u8"
+  },
+  {
+    "id": "c_1798628625186",
+    "title": "الفتح للسنة",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628622270_yowli.jpg",
+    "streamUrl": "https://alfat7-q.com:5443/alsona/streams/096709129419176949609301.m3u8",
+    "app1080": "https://alfat7-q.com:5443/alsona/streams/096709129419176949609301.m3u8"
+  },
+  {
+    "id": "c_1798628653134",
+    "title": "الإخبارية السورية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628644432_cpzye.jpg",
+    "streamUrl": "http://185.9.2.18/chid_423/index.m3u8",
+    "app1080": "http://185.9.2.18/chid_423/index.m3u8"
+  },
+  {
+    "id": "c_1798628668557",
+    "title": "عمان TV",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628664178_28xyz.jpg",
+    "streamUrl": "https://ammantv-live.ercdn.net/ammantvhd/ammantvhd.m3u8",
+    "app1080": "https://ammantv-live.ercdn.net/ammantvhd/ammantvhd.m3u8"
+  },
+  {
+    "id": "c_1798628691018",
+    "title": "عمو يزيد",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628686286_dfah3.jpg",
+    "streamUrl": "http://mkstream.servehttp.com:1940/AmouYazid/ay1/playlist.m3u8",
+    "app1080": "http://mkstream.servehttp.com:1940/AmouYazid/ay1/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628713378",
+    "title": "الرياضة المغربية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628705164_j9vxf.jpg",
+    "streamUrl": "http://149.100.11.252:8000/play/a065/index.m3u8",
+    "app1080": "http://149.100.11.252:8000/play/a065/index.m3u8"
+  },
+  {
+    "id": "c_1798628757632",
+    "title": "الشرق ديسكفري",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628745601_p4v5u.jpg",
+    "streamUrl": "https://svs.itworkscdn.net/asharqdiscoverylive/asharqd.smil/playlist_dvr.m3u8",
+    "app1080": "https://svs.itworkscdn.net/asharqdiscoverylive/asharqd.smil/playlist_dvr.m3u8"
+  },
+  {
+    "id": "c_1798628777344",
+    "title": "الشرق الوثائقية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628770407_cc3td.jpg",
+    "streamUrl": "https://svs.itworkscdn.net/asharqdocumentarylive/asharqdocumentary.smil/playlist_dvr.m3u8",
+    "app1080": "https://svs.itworkscdn.net/asharqdocumentarylive/asharqdocumentary.smil/playlist_dvr.m3u8"
+  },
+  {
+    "id": "c_1798628806340",
+    "title": "الوطنية تونسية 1",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628800116_hsaxf.jpg",
+    "streamUrl": "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania1/chunklist.m3u8",
+    "app1080": "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania1/chunklist.m3u8"
+  },
+  {
+    "id": "c_1798628823286",
+    "title": "الوطنية تونسية 2",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628819627_1qozp.jpg",
+    "streamUrl": "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania2/chunklist.m3u8",
+    "app1080": "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania2/chunklist.m3u8"
   }
 ]
