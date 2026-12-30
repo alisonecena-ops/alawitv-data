@@ -1123,5 +1123,41 @@
     "thumbnailUrl": "",
     "streamUrl": "https://rotana.hibridcdn.net/rotananet/classical_net-7Y83PP5adWixDF93/playlist.m3u8",
     "app1080": "https://rotana.hibridcdn.net/rotananet/classical_net-7Y83PP5adWixDF93/playlist.m3u8"
+  },
+  {
+    "id": "c_1798649705312",
+    "title": "MBC DRAMA",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798649689783_kaygm.jpg",
+    "streamUrl": "https://mbcdrama-usa-enc.edgenextcdn.net/out/v1/876f960feec24a8aba9e9d3f9023174b/index.m3u8",
+    "app1080": "https://mbcdrama-usa-enc.edgenextcdn.net/out/v1/876f960feec24a8aba9e9d3f9023174b/index.m3u8"
+  },
+  {
+    "id": "c_1798649786097",
+    "title": "+MBC drama",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798649774510_cijp0.jpg",
+    "streamUrl": "https://shls-mbcplusdrama-prod-dub.shahid.net/out/v1/97ca0ce6fc6142f4b14c0a694af59eab/index.m3u8",
+    "app1080": "https://shls-mbcplusdrama-prod-dub.shahid.net/out/v1/97ca0ce6fc6142f4b14c0a694af59eab/index.m3u8"
+  },
+  {
+    "id": "c_1798649863146",
+    "title": "mbc iraq",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798649846116_nvnn8.jpg",
+    "streamUrl": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-iraq/e38c44b1b43474e1c39cb5b90203691e/index.m3u8",
+    "app1080": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-iraq/e38c44b1b43474e1c39cb5b90203691e/index.m3u8"
+  },
+  {
+    "id": "c_1798649898532",
+    "title": "MBC FM",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798649891712_ehag2.jpg",
+    "streamUrl": "https://mbcfm-riyadh-prod-dub.shahid.net/out/v1/69c8a03f507e422f99cf5c07291c9e3a/index.m3u8",
+    "app1080": "https://mbcfm-riyadh-prod-dub.shahid.net/out/v1/69c8a03f507e422f99cf5c07291c9e3a/index.m3u8"
   }
 ]
