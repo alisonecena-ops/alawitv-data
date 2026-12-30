@@ -78,7 +78,6 @@
     <div class="grid">
       <div><label>العنوان</label><input type="text" id="title" /></div>
       <div id="wOnly1"><label id="orgLabel">الاتحاد / التصنيف</label><input type="text" id="org" /></div>
-      <div id="cOnly1" class="hidden"><label>القسم</label><select id="cat"><option>كرة القدم</option><option>امريكا</option><option>فرنسا</option><option>تركيا</option><option>المانيا</option><option>اسبانيا</option></select></div>
       <div id="wOnly2"><label>التاريخ / السنة</label><input type="text" id="showTime" placeholder="2026/12/19" /></div>
       <div id="wOnlyOrder"><label>الترتيب</label><select id="orderMode"><option value="latest">حديث</option><option value="by_date">حسب تاريخ</option><option value="archive">قديم</option></select></div>
       <div id="wOnlyTop"><label>التوب (1-10)</label><select id="topRank"><option value="0">بدون توب</option><option value="1">توب 1</option><option value="2">توب 2</option><option value="3">توب 3</option><option value="4">توب 4</option><option value="5">توب 5</option><option value="6">توب 6</option><option value="7">توب 7</option><option value="8">توب 8</option><option value="9">توب 9</option><option value="10">توب 10</option></select></div>
@@ -256,7 +255,6 @@
     const isMedia = kind === 'wrestling' || kind === 'movie', isN = kind === 'news';
     g('mediaForm').classList.toggle('hidden', isN); g('newsForm').classList.toggle('hidden', !isN);
     ['wOnly1','wOnly2','wOnlyOrder','wOnlyTop','wOnly3','wOnly5'].forEach(id => g(id).classList.toggle('hidden', !isMedia));
-    g('cOnly1').classList.toggle('hidden', isMedia);
     g('wrestlingBox').classList.toggle('hidden', !isMedia); g('channelBox').classList.toggle('hidden', isMedia);
     g('downloadsSection').classList.toggle('hidden', kind === 'movie');
     g('listTitle').textContent = `${kind === 'wrestling' ? 'عروض المصارعة' : kind === 'movie' ? 'الأفلام' : kind === 'channel' ? 'القنوات' : 'الأخبار'} (${FILES[kind]})`;
@@ -281,7 +279,7 @@
       store[kind] = sortRankedList(store[kind], kind === 'movie' ? 'فيلم' : 'WWE');
     } else {
       const u = v('streamUrl'); if (!u) return msg('أدخل رابط القناة أولاً', true);
-      const item = { id: old.id || 'c_' + Date.now(), title, kind: 'channel', isLive: true, channelCategory: v('cat'), org: v('cat'), thumbnailUrl: v('thumb'), streamUrl: u, app1080: u };
+      const item = { id: old.id || 'c_' + Date.now(), title, kind: 'channel', isLive: true, thumbnailUrl: v('thumb'), streamUrl: u, app1080: u };
       if (idx >= 0) store.channel[idx] = item; else store.channel.push(item);
     }
     saveLocal(); resetForm(); render(); msg('تم الحفظ — اضغط نشر');
@@ -297,7 +295,7 @@
       QUALS.forEach(q => { const br = it['browser' + q]; sv('u' + q, br || it['app' + q] || ''); sv('t' + q, br ? 'browser' : 'app'); });
       ['dl1080','dl720','dl480','dl360'].forEach(k => sv(k, kind === 'movie' ? '' : (it[k] || '')));
       sv('galleryUrls', (it.matchImages || []).join('\n')); sv('matchDesc', it.matchDescription || ''); renderGallery();
-    } else { sv('cat', it.channelCategory || 'كرة القدم'); sv('streamUrl', it.streamUrl || it.app1080 || ''); }
+    } else { sv('streamUrl', it.streamUrl || it.app1080 || ''); }
     scrollTo({ top: 0, behavior: 'smooth' });
   };
   window.editNews = i => { const n = store.news[i]; if (!n) return; sv('editNewsIdx', String(i)); sv('newsName', n.name || ''); sv('newsSubject', n.subject || ''); sv('newsMsg', n.message || ''); sv('newsMode', n.displayMode || 'inbox'); };
@@ -314,7 +312,7 @@
     const q = v('search').toLowerCase();
     g('list').innerHTML = (store[kind] || []).map((it, i) => {
       const name = it.title || it.name || '';
-      const sub = (kind === 'wrestling' || kind === 'movie') ? `${it.org || ''} ${it.showTime ? '• ' + it.showTime : ''}` : kind === 'channel' ? (it.channelCategory || 'كرة القدم') : (it.subject || '');
+      const sub = (kind === 'wrestling' || kind === 'movie') ? `${it.org || ''} ${it.showTime ? '• ' + it.showTime : ''}` : kind === 'channel' ? 'بث مباشر' : (it.subject || '');
       if (q && !(name + ' ' + sub).toLowerCase().includes(q)) return '';
       const mode = it.orderMode || (it.isArchive ? 'archive' : 'latest');
       const top = (kind === 'wrestling' || kind === 'movie') && it.topRank ? `<span class="tag-pill tag-top">TOP ${it.topRank}</span>` : '';
@@ -434,7 +432,7 @@
     for (const ch of store.channel) {
       const u = String(ch.streamUrl || ch.app1080 || '').trim(); if (!isHttp(u)) continue;
       const logo = isHttp(ch.thumbnailUrl) ? ` tvg-logo="${ch.thumbnailUrl.trim()}"` : '';
-      lines.push(`#EXTINF:-1 tvg-id="${clean(ch.id)}" tvg-name="${clean(ch.title)}" group-title="${clean(ch.channelCategory || 'Channels')}"${logo},${clean(ch.title)}`, u); count++;
+      lines.push(`#EXTINF:-1 tvg-id="${clean(ch.id)}" tvg-name="${clean(ch.title)}" group-title="Channels"${logo},${clean(ch.title)}`, u); count++;
     }
     downloadFile(lines.join('\n') + '\n', 'tigertv.m3u', 'audio/x-mpegurl');
     msg(`تم تصدير tigertv.m3u (${count} رابط)`);
