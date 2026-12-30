@@ -61,5 +61,77 @@
     "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626402026_vq9ba.jpg",
     "streamUrl": "https://ghaasiflu.online/Dijlah/index.m3u8",
     "app1080": "https://ghaasiflu.online/Dijlah/index.m3u8"
+  },
+  {
+    "id": "c_1798626724630",
+    "title": "افاق",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626719885_74h4y.jpg",
+    "streamUrl": "https://stream.afaq.iq/live/channel/afaqtv/playlist.m3u8",
+    "app1080": "https://stream.afaq.iq/live/channel/afaqtv/playlist.m3u8"
+  },
+  {
+    "id": "c_1798626749433",
+    "title": "الغدير",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626745450_pk142.jpg",
+    "streamUrl": "https://sd343444.vodu.store:3356/live/Alghadeer/index.m3u8",
+    "app1080": "https://sd343444.vodu.store:3356/live/Alghadeer/index.m3u8"
+  },
+  {
+    "id": "c_1798626776425",
+    "title": "كردستان 24",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626772968_skasx.jpg",
+    "streamUrl": "https://hlspackager.akamaized.net/live/DB/K24/HLS/K24.m3u8",
+    "app1080": "https://hlspackager.akamaized.net/live/DB/K24/HLS/K24.m3u8"
+  },
+  {
+    "id": "c_1798626805564",
+    "title": "قناة 8",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626799844_887ip.jpg",
+    "streamUrl": "https://live.channel8.com/Channel8-Kurdish/index.fmp4.m3u8",
+    "app1080": "https://live.channel8.com/Channel8-Kurdish/index.fmp4.m3u8"
+  },
+  {
+    "id": "c_1798626838200",
+    "title": "روداو",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626822075_7h956.jpg",
+    "streamUrl": "https://hlspackager.akamaized.net/live/DB/RUDAW/HLS/RUDAW.m3u8",
+    "app1080": "https://hlspackager.akamaized.net/live/DB/RUDAW/HLS/RUDAW.m3u8"
+  },
+  {
+    "id": "c_1798626860660",
+    "title": "عشتار",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626857086_9iyur.jpg",
+    "streamUrl": "https://stream.ishtartv.com/live/iShtarHD/playlist.m3u8",
+    "app1080": "https://stream.ishtartv.com/live/iShtarHD/playlist.m3u8"
+  },
+  {
+    "id": "c_1798626887205",
+    "title": "الجنوب",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626881949_4hrro.jpg",
+    "streamUrl": "https://live.alissahost.net/hls/test.m3u8",
+    "app1080": "https://live.alissahost.net/hls/test.m3u8"
+  },
+  {
+    "id": "c_1798626909686",
+    "title": "اي نيوز",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626899309_ylq1a.jpg",
+    "streamUrl": "https://live.i-news.tv/hls/stream.m3u8",
+    "app1080": "https://live.i-news.tv/hls/stream.m3u8"
   }
 ]
