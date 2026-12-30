@@ -40,7 +40,7 @@
   <div class="card gold">
     <h3>TIGER TV • GitHub والنشر</h3>
     <div class="grid">
-      <div><label>GitHub Token</label><input type="password" id="token" placeholder="أدخل التوكن هنا" /></div>
+      <div><label>GitHub Token</label><input type="password" id="token" placeholder="أدخل التوكن هنا" autocomplete="off" /></div>
       <div><label>المستودع (Owner/Repo)</label><input type="text" id="repo" value="alisonecena-ops/alawitv-data" /></div>
       <div><label>الفرع (Branch)</label><input type="text" id="branch" value="main" /></div>
     </div>
@@ -143,15 +143,31 @@
   const g = id => document.getElementById(id);
   const v = id => (g(id)?.value || '').trim();
   const sv = (id, val) => { if (g(id)) g(id).value = val ?? ''; };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   const msg = (t, err = false) => { const s = g('status'); s.textContent = t; s.className = 'status' + (err ? ' err' : ''); };
   const setBusy = (b, label) => { busy = b; document.querySelectorAll('button[data-act]').forEach(x => x.disabled = b); if (b && label) msg(label); };
+
+  const cleanToken = raw => String(raw || '')
+    .replace(/^(token|bearer)\s+/i, '')
+    .replace(/\s+/g, '')
+    .trim();
+
   const cfg = () => ({
-    token: v('token').replace(/^(token|bearer)\s+/i, ''),
+    token: cleanToken(g('token')?.value || ''),
     repo: v('repo').replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, ''),
     branch: v('branch') || 'main'
   });
-  const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg())); } catch {} };
-  const saveLocal = () => { try { localStorage.setItem(DATA_KEY, JSON.stringify(store)); return true; } catch { msg('مساحة التخزين ممتلئة', true); return false; } };
+
+  const saveCfg = () => {
+    const c = cfg();
+    if (g('token') && g('token').value !== c.token) g('token').value = c.token;
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch {}
+  };
+
+  const saveLocal = () => {
+    try { localStorage.setItem(DATA_KEY, JSON.stringify(store)); return true; }
+    catch { msg('مساحة التخزين ممتلئة', true); return false; }
+  };
 
   const parseDateMs = raw => {
     const m = String(raw || '').trim().match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
@@ -195,8 +211,10 @@
   };
 
   async function uploadImg(file, folder) {
+    saveCfg();
     const c = cfg();
     if (!c.token) throw new Error('أدخل GitHub Token أولاً');
+    if (!c.repo.includes('/')) throw new Error('صيغة المستودع يجب أن تكون Owner/Repo');
     return new Promise((res, rej) => compressImg(file, 900, 900, 0.78, async (dataUrl, b64) => {
       if (!b64) return rej(new Error('تعذر قراءة الصورة'));
       const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
@@ -205,14 +223,22 @@
         headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${c.token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: `Upload ${path}`, content: b64, branch: c.branch })
       });
+      if (r.status === 401) return rej(new Error('رفع الصورة فشل (401: تحقق من التوكن وصلاحية Contents: Read & write)'));
       if (!r.ok) return rej(new Error(`رفع الصورة فشل (${r.status})`));
       res({ rawUrl: `https://raw.githubusercontent.com/${c.repo}/${c.branch}/${path}`, dataUrl });
     }));
   }
 
   const getGal = () => g('galleryUrls').value.split('\n').map(s => s.trim()).filter(Boolean);
-  const renderThumbs = () => { const s = v('thumb'); g('thumbBox').innerHTML = /^https?:|^data:image\//i.test(s) ? `<img src="${s}" class="thumb-img ${kind === 'channel' ? 'square' : ''}" />` : ''; };
-  const renderGallery = () => { g('galleryBox').innerHTML = getGal().map(u => `<img src="${u}" class="gal-img" />`).join(''); };
+  const renderThumbs = () => {
+    const s = v('thumb');
+    g('thumbBox').innerHTML = /^https?:|^data:image\//i.test(s)
+      ? `<img src="${esc(s)}" class="thumb-img ${kind === 'channel' ? 'square' : ''}" />`
+      : '';
+  };
+  const renderGallery = () => {
+    g('galleryBox').innerHTML = getGal().map(u => `<img src="${esc(u)}" class="gal-img" />`).join('');
+  };
   const toggleSoon = () => g('wrestlingBox').classList.toggle('hidden', (kind !== 'wrestling' && kind !== 'movie') || v('showStatus') === 'soon');
 
   function resetForm() {
@@ -293,7 +319,7 @@
       const mode = it.orderMode || (it.isArchive ? 'archive' : 'latest');
       const top = (kind === 'wrestling' || kind === 'movie') && it.topRank ? `<span class="tag-pill tag-top">TOP ${it.topRank}</span>` : '';
       const tag = (kind === 'wrestling' || kind === 'movie') ? `<span class="tag-pill tag-${mode}">${mode === 'archive' ? 'قديم' : mode === 'by_date' ? 'حسب تاريخ' : 'حديث'}</span>` : '';
-      return `<div class="item"><div><strong>${name}</strong>${top}${tag}<div class="small">${sub}</div></div><div class="btns" style="margin:0;"><button type="button" class="b-gold" onclick="${kind === 'news' ? `editNews(${i})` : `editItem(${i})`}">تعديل</button><button type="button" class="b-red" onclick="delItem(${i})">حذف</button></div></div>`;
+      return `<div class="item"><div><strong>${esc(name)}</strong>${top}${tag}<div class="small">${esc(sub)}</div></div><div class="btns" style="margin:0;"><button type="button" class="b-gold" onclick="${kind === 'news' ? `editNews(${i})` : `editItem(${i})`}">تعديل</button><button type="button" class="b-red" onclick="delItem(${i})">حذف</button></div></div>`;
     }).join('') || '<div class="small">لا توجد عناصر</div>';
   }
 
@@ -301,36 +327,62 @@
   const fromB64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s+/g, '')), c => c.charCodeAt(0)));
 
   async function ghReq(file, method = 'GET', content = null) {
+    saveCfg();
     const c = cfg();
     if (!c.token && method !== 'GET') throw new Error('أدخل GitHub Token أولاً');
-    const headers = { Accept: 'application/vnd.github+json', ...(c.token ? { Authorization: `Bearer ${c.token}` } : {}), ...(method === 'GET' ? { 'Cache-Control': 'no-cache' } : { 'Content-Type': 'application/json' }) };
+    if (!c.repo.includes('/')) throw new Error('صيغة المستودع يجب أن تكون Owner/Repo');
+    const headers = {
+      Accept: 'application/vnd.github+json',
+      ...(c.token ? { Authorization: `Bearer ${c.token}` } : {}),
+      ...(method === 'GET' ? { 'Cache-Control': 'no-cache' } : { 'Content-Type': 'application/json' })
+    };
     const url = `https://api.github.com/repos/${c.repo}/contents/${file}`;
+
     if (method === 'GET') {
       const r = await fetch(`${url}?ref=${encodeURIComponent(c.branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
       if (r.status === 404) return [];
+      if (r.status === 401) throw new Error(`${file} GET (401: التوكن غير صالح أو منتهي)`);
+      if (r.status === 403) throw new Error(`${file} GET (403: لا توجد صلاحية قراءة أو تم تجاوز الحد)`);
       if (!r.ok) throw new Error(`${file} GET (${r.status})`);
       const j = await r.json(), raw = j.content ? JSON.parse(fromB64(j.content)) : [];
       return Array.isArray(raw) ? raw : (raw.items || raw.entries || []);
     }
+
     const b64 = utf8ToB64(JSON.stringify(content, null, 2));
     for (let i = 0; i < 3; i++) {
       const head = await fetch(`${url}?ref=${encodeURIComponent(c.branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
+      if (head.status === 401) throw new Error(`${file} PUT (401: تحقق من التوكن وصلاحيات Contents: Read & write أو repo)`);
+      if (head.status === 403) throw new Error(`${file} PUT (403: صلاحية الكتابة مرفوضة على المستودع)`);
       const sha = head.ok ? (await head.json()).sha : undefined;
-      const put = await fetch(url, { method: 'PUT', headers, body: JSON.stringify({ message: `Update ${file}`, content: b64, branch: c.branch, ...(sha ? { sha } : {}) }) });
+      const put = await fetch(url, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({ message: `Update ${file}`, content: b64, branch: c.branch, ...(sha ? { sha } : {}) })
+      });
       if (put.ok) return true;
+      if (put.status === 401) throw new Error(`${file} PUT (401: التوكن مرفوض للكتابة)`);
       if ((put.status === 409 || put.status === 422) && i < 2) { await new Promise(r => setTimeout(r, 350)); continue; }
       throw new Error(`${file} PUT (${put.status})`);
     }
   }
 
   async function testToken() {
-    if (busy) return; saveCfg(); const c = cfg(); if (!c.token) return msg('أدخل GitHub Token أولاً', true);
+    if (busy) return;
+    saveCfg();
+    const c = cfg();
+    if (!c.token) return msg('أدخل GitHub Token أولاً', true);
+    if (!c.repo.includes('/')) return msg('صيغة المستودع يجب أن تكون Owner/Repo', true);
     setBusy(true, 'جاري الفحص...');
     try {
       const h = { Accept: 'application/vnd.github+json', Authorization: `Bearer ${c.token}` };
-      const u = await (await fetch('https://api.github.com/user', { headers: h })).json();
-      const r = await (await fetch(`https://api.github.com/repos/${c.repo}`, { headers: h })).json();
-      msg(`الحساب: ${u.login || '-'} • المستودع: ${r.full_name || c.repo}`);
+      const ur = await fetch('https://api.github.com/user', { headers: h, cache: 'no-store' });
+      if (!ur.ok) throw new Error(`التوكن مرفوض (${ur.status})`);
+      const u = await ur.json();
+      const rr = await fetch(`https://api.github.com/repos/${c.repo}`, { headers: h, cache: 'no-store' });
+      const r = rr.ok ? await rr.json() : {};
+      const perm = r.permissions ? ` | push:${r.permissions.push}` : '';
+      const prefix = c.token.startsWith('github_pat_') ? 'Fine-grained' : c.token.startsWith('ghp_') ? 'Classic' : 'Token';
+      msg(`الحساب: ${u.login} • المستودع: ${r.full_name || c.repo} (${rr.status}${perm}) • ${prefix}`, !rr.ok);
     } catch (e) { msg('فشل الفحص: ' + e.message, true); } finally { setBusy(false); }
   }
 
@@ -349,8 +401,19 @@
     store.wrestling = sortRankedList(store.wrestling, 'WWE');
     store.movie = sortRankedList(store.movie, 'فيلم');
     setBusy(true, 'جاري النشر...');
-    try { for (const k of keys) await ghReq(FILES[k], 'PUT', store[k]); saveLocal(); render(); msg('تم النشر بنجاح'); }
-    catch (e) { msg('فشل النشر: ' + e.message, true); } finally { setBusy(false); }
+    const done = [], failed = [];
+    for (const k of keys) {
+      try {
+        await ghReq(FILES[k], 'PUT', store[k]);
+        done.push(FILES[k]);
+      } catch (e) {
+        failed.push(`${FILES[k]}: ${e.message}`);
+      }
+    }
+    saveLocal(); render();
+    if (!failed.length) msg(`تم النشر بنجاح (${done.join(', ')})`);
+    else msg(`تم نشر: ${done.join(', ') || 'لا شيء'}\nفشل: ${failed.join(' | ')}`, true);
+    setBusy(false);
   }
 
   const downloadFile = (content, name, mime) => { const u = URL.createObjectURL(new Blob([content], { type: mime })); const a = Object.assign(document.createElement('a'), { href: u, download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
@@ -379,7 +442,7 @@
 
   function init() {
     g('qualitiesBox').innerHTML = QUALS.map(q => `<div class="q-row"><div class="badge">${q}p</div><input type="text" id="u${q}" placeholder="رابط ${q}p" /><select id="t${q}"><option value="app">تطبيق</option><option value="browser">متصفح</option></select></div>`).join('');
-    try { const c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); if (c.token) sv('token', c.token); if (c.repo) sv('repo', c.repo); if (c.branch) sv('branch', c.branch); } catch {}
+    try { const c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); if (c.token) sv('token', cleanToken(c.token)); if (c.repo) sv('repo', c.repo); if (c.branch) sv('branch', c.branch); } catch {}
     try { const d = JSON.parse(localStorage.getItem(DATA_KEY) || '{}'); store = { wrestling: sortRankedList(d.wrestling || [], 'WWE'), movie: sortRankedList(d.movie || [], 'فيلم'), channel: d.channel || [], news: d.news || [] }; } catch {}
 
     const actions = {
@@ -394,7 +457,10 @@
       }
     };
     document.querySelectorAll('button[data-act]').forEach(b => b.addEventListener('click', () => actions[b.dataset.act]?.()));
-    ['token','repo','branch'].forEach(id => g(id).addEventListener('change', saveCfg));
+    ['token','repo','branch'].forEach(id => {
+      g(id).addEventListener('change', saveCfg);
+      g(id).addEventListener('blur', saveCfg);
+    });
     ['wrestling','movie','channel','news'].forEach(k => g('tab-' + k).addEventListener('click', () => setKind(k)));
     g('showStatus').addEventListener('change', toggleSoon); g('thumb').addEventListener('input', renderThumbs);
     g('galleryUrls').addEventListener('input', renderGallery); g('search').addEventListener('input', render);
