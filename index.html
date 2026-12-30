@@ -53,6 +53,10 @@
       <button type="button" class="b-blue" data-act="pubC">نشر القنوات</button>
       <button type="button" class="b-gold" data-act="pubN">نشر الأخبار</button>
       <button type="button" class="b-gray" data-act="export">تصدير JSON</button>
+      <button type="button" class="b-red" data-act="exportW">تصدير JSON مصارعة</button>
+      <button type="button" class="b-blue" data-act="exportC">تصدير JSON قنوات</button>
+      <button type="button" class="b-purple" data-act="exportM">تصدير JSON أفلام</button>
+      <button type="button" class="b-gold" data-act="exportN">تصدير JSON أخبار</button>
       <select id="m3uMode" class="m3u-mode">
         <option value="best">M3U: أفضل جودة لكل عرض</option>
         <option value="all">M3U: كل الجودات المتاحة</option>
@@ -85,7 +89,6 @@
       <div id="wOnly5"><label>الحالة</label><select id="showStatus"><option value="recorded">متاح / مسجل</option><option value="live">مباشر LIVE</option><option value="soon">قريباً</option></select></div>
       <div><label>الصورة</label><input type="text" id="thumb" placeholder="https://..." /><input type="file" id="thumbFile" accept="image/*" style="margin-top:5px;" /><div id="thumbBox"></div></div>
     </div>
-
     <div id="wrestlingBox">
       <h4>روابط التشغيل (Just Player)</h4>
       <div id="qualitiesBox"></div>
@@ -104,7 +107,6 @@
       <div id="galleryBox" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
       <label style="margin-top:8px;">الوصف</label><textarea id="matchDesc"></textarea>
     </div>
-
     <div id="channelBox" class="hidden"><h4>رابط القناة المباشر</h4><input type="text" id="streamUrl" placeholder="https://.../stream.m3u8" /></div>
     <div class="btns"><button type="button" class="b-gold" data-act="saveItem">حفظ</button><button type="button" class="b-gray" data-act="resetForm">تفريغ</button></div>
   </div>
@@ -136,6 +138,7 @@
   const QUALS = ['1080', '720', '480', '360'];
   const M3U_KEYS = QUALS.flatMap(q => [`app${q}`, `browser${q}`, `dl${q}`]);
   const FILES = { wrestling: 'series.json', movie: 'movies.json', channel: 'videos.json', news: 'notices.json' };
+  const LABELS = { wrestling: 'المصارعة', movie: 'الأفلام', channel: 'القنوات', news: 'الأخبار' };
   let kind = 'wrestling', busy = false;
   let store = { wrestling: [], movie: [], channel: [], news: [] };
 
@@ -418,6 +421,15 @@
   const isHttp = u => /^https?:\/\/\S+/i.test(String(u || '').trim());
   const clean = s => String(s || '').replace(/[\r\n,]+/g, ' ').replace(/"/g, "'").trim();
 
+  function exportSection(sectionKey) {
+    if (sectionKey === 'wrestling') store.wrestling = sortRankedList(store.wrestling, 'WWE');
+    if (sectionKey === 'movie') store.movie = sortRankedList(store.movie, 'فيلم');
+    const data = Array.isArray(store[sectionKey]) ? store[sectionKey] : [];
+    const fileName = FILES[sectionKey] || `${sectionKey}.json`;
+    downloadFile(JSON.stringify(data, null, 2), fileName, 'application/json');
+    msg(`تم تصدير JSON ${LABELS[sectionKey]} (${fileName} • ${data.length} عنصر)`);
+  }
+
   function exportM3U() {
     const mode = g('m3uMode').value, lines = ['#EXTM3U']; let count = 0;
     for (const row of [...store.wrestling, ...store.movie]) {
@@ -446,7 +458,16 @@
     const actions = {
       testToken, pull: pullAll, pubAll: () => publish(['wrestling','movie','channel','news']),
       pubW: () => publish(['wrestling']), pubM: () => publish(['movie']), pubC: () => publish(['channel']), pubN: () => publish(['news']),
-      export: () => downloadFile(JSON.stringify(store, null, 2), 'tigertv-data.json', 'application/json'),
+      export: () => {
+        store.wrestling = sortRankedList(store.wrestling, 'WWE');
+        store.movie = sortRankedList(store.movie, 'فيلم');
+        downloadFile(JSON.stringify(store, null, 2), 'tigertv-data.json', 'application/json');
+        msg('تم تصدير كل بيانات اللوحة (tigertv-data.json)');
+      },
+      exportW: () => exportSection('wrestling'),
+      exportC: () => exportSection('channel'),
+      exportM: () => exportSection('movie'),
+      exportN: () => exportSection('news'),
       exportM3U, importPick: () => g('importFile').click(), saveItem, resetForm, saveNews, resetNews,
       clearAllLinks: () => {
         if (kind === 'news' || !confirm('حذف كل الروابط فقط؟')) return;
@@ -466,7 +487,29 @@
     g('importFile').addEventListener('change', e => {
       const f = e.target.files?.[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = () => { try { const s = JSON.parse(r.result).store || JSON.parse(r.result); Object.keys(store).forEach(k => { if (Array.isArray(s[k])) store[k] = s[k]; }); store.wrestling = sortRankedList(store.wrestling, 'WWE'); store.movie = sortRankedList(store.movie, 'فيلم'); saveLocal(); render(); msg('تم الاستيراد'); } catch { msg('JSON غير صالح', true); } e.target.value = ''; };
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          const s = parsed?.store && typeof parsed.store === 'object' ? parsed.store : parsed;
+          if (Array.isArray(s)) {
+            const fname = (f.name || '').toLowerCase();
+            const target = fname.includes('video') || fname.includes('channel') ? 'channel'
+              : fname.includes('movie') ? 'movie'
+              : fname.includes('notice') || fname.includes('news') ? 'news'
+              : fname.includes('serie') || fname.includes('wrest') ? 'wrestling'
+              : kind;
+            store[target] = s;
+          } else if (s && typeof s === 'object') {
+            Object.keys(store).forEach(k => { if (Array.isArray(s[k])) store[k] = s[k]; });
+          } else {
+            throw new Error('bad');
+          }
+          store.wrestling = sortRankedList(store.wrestling, 'WWE');
+          store.movie = sortRankedList(store.movie, 'فيلم');
+          saveLocal(); render(); msg('تم الاستيراد');
+        } catch { msg('JSON غير صالح', true); }
+        e.target.value = '';
+      };
       r.readAsText(f);
     });
 
