@@ -31,8 +31,10 @@
     .thumb-img{width:64px;height:96px;object-fit:cover;border-radius:6px;border:1px solid #eab308;margin-top:6px}
     .thumb-img.square{width:76px;height:76px}.gal-img{width:68px;height:68px;object-fit:cover;border-radius:6px;border:1px solid #2563eb}
     .tag-pill{font-size:11px;padding:2px 7px;border-radius:5px;margin-right:6px;font-weight:bold}
-    .tag-latest{background:#22c55e;color:#090b10}.tag-date{background:#38bdf8;color:#090b10}.tag-archive{background:#64748b;color:#fff}.tag-top{background:#eab308;color:#090b10}
+    .tag-latest{background:#22c55e;color:#090b10}.tag-date{background:#38bdf8;color:#090b10}.tag-archive{background:#64748b;color:#fff}.tag-top{background:#eab308;color:#090b10}.tag-notif{background:#2563eb;color:#fff}
     .m3u-mode{width:auto;padding:8px 10px;font-size:12px}
+    .chk-row{display:flex;align-items:center;gap:8px;background:#161e30;border:1px solid #2b3854;border-radius:8px;padding:9px 12px;margin-top:10px}
+    .chk-row input{width:auto;margin:0}
   </style>
 </head>
 <body>
@@ -85,9 +87,12 @@
       <div id="wOnly2"><label>التاريخ / السنة</label><input type="text" id="showTime" placeholder="2026/12/19" /></div>
       <div id="wOnlyOrder"><label>الترتيب</label><select id="orderMode"><option value="latest">حديث</option><option value="by_date">حسب تاريخ</option><option value="archive">قديم</option></select></div>
       <div id="wOnlyTop"><label>التوب (1-10)</label><select id="topRank"><option value="0">بدون توب</option><option value="1">توب 1</option><option value="2">توب 2</option><option value="3">توب 3</option><option value="4">توب 4</option><option value="5">توب 5</option><option value="6">توب 6</option><option value="7">توب 7</option><option value="8">توب 8</option><option value="9">توب 9</option><option value="10">توب 10</option></select></div>
-      <div id="wOnly3"><label>المدة</label><input type="text" id="duration" placeholder="02:05:00" /></div>
       <div id="wOnly5"><label>الحالة</label><select id="showStatus"><option value="recorded">متاح / مسجل</option><option value="live">مباشر LIVE</option><option value="soon">قريباً</option></select></div>
       <div><label>الصورة</label><input type="text" id="thumb" placeholder="https://..." /><input type="file" id="thumbFile" accept="image/*" style="margin-top:5px;" /><div id="thumbBox"></div></div>
+    </div>
+    <div id="notifBox" class="chk-row">
+      <input type="checkbox" id="notifyUser" />
+      <label for="notifyUser" style="margin:0;cursor:pointer;">ظهور في الإشعارات (إرسال إشعار خارج التطبيق عند النشر)</label>
     </div>
     <div id="wrestlingBox">
       <h4>روابط التشغيل (Just Player)</h4>
@@ -149,11 +154,7 @@
   const msg = (t, err = false) => { const s = g('status'); s.textContent = t; s.className = 'status' + (err ? ' err' : ''); };
   const setBusy = (b, label) => { busy = b; document.querySelectorAll('button[data-act]').forEach(x => x.disabled = b); if (b && label) msg(label); };
 
-  const cleanToken = raw => String(raw || '')
-    .replace(/^(token|bearer)\s+/i, '')
-    .replace(/\s+/g, '')
-    .trim();
-
+  const cleanToken = raw => String(raw || '').replace(/^(token|bearer)\s+/i, '').replace(/\s+/g, '').trim();
   const cfg = () => ({
     token: cleanToken(g('token')?.value || ''),
     repo: v('repo').replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, ''),
@@ -245,9 +246,10 @@
 
   function resetForm() {
     sv('editIdx', '-1');
-    ['title','org','showTime','duration','thumb','dl1080','dl720','dl480','dl360','galleryUrls','matchDesc','streamUrl'].forEach(id => sv(id, ''));
+    ['title','org','showTime','thumb','dl1080','dl720','dl480','dl360','galleryUrls','matchDesc','streamUrl'].forEach(id => sv(id, ''));
     QUALS.forEach(q => { sv('u' + q, ''); sv('t' + q, 'app'); });
     sv('orderMode', 'latest'); sv('topRank', '0'); sv('showStatus', 'recorded');
+    if (g('notifyUser')) g('notifyUser').checked = false;
     renderThumbs(); renderGallery(); toggleSoon();
   }
   const resetNews = () => { sv('editNewsIdx', '-1'); ['newsName','newsSubject','newsMsg'].forEach(id => sv(id, '')); sv('newsMode', 'inbox'); };
@@ -257,7 +259,8 @@
     ['wrestling','movie','channel','news'].forEach(k => g('tab-' + k).classList.toggle('active', k === kind));
     const isMedia = kind === 'wrestling' || kind === 'movie', isN = kind === 'news';
     g('mediaForm').classList.toggle('hidden', isN); g('newsForm').classList.toggle('hidden', !isN);
-    ['wOnly1','wOnly2','wOnlyOrder','wOnlyTop','wOnly3','wOnly5'].forEach(id => g(id).classList.toggle('hidden', !isMedia));
+    ['wOnly1','wOnly2','wOnlyOrder','wOnlyTop','wOnly5'].forEach(id => g(id).classList.toggle('hidden', !isMedia));
+    g('notifBox').classList.toggle('hidden', !isMedia);
     g('wrestlingBox').classList.toggle('hidden', !isMedia); g('channelBox').classList.toggle('hidden', isMedia);
     g('downloadsSection').classList.toggle('hidden', kind === 'movie');
     g('listTitle').textContent = `${kind === 'wrestling' ? 'عروض المصارعة' : kind === 'movie' ? 'الأفلام' : kind === 'channel' ? 'القنوات' : 'الأخبار'} (${FILES[kind]})`;
@@ -266,13 +269,14 @@
 
   function saveItem() {
     const title = v('title'); if (!title) return msg('اكتب العنوان أولاً', true);
-    const idx = +v('editIdx'), old = store[kind][idx] || {};
+    const idx = +v('editIdx'), old = (idx >= 0 ? store[kind][idx] : null) || {};
     if (kind === 'wrestling' || kind === 'movie') {
       const st = v('showStatus'), isSoon = st === 'soon', orderMode = v('orderMode') || 'latest';
+      const notifyUser = Boolean(g('notifyUser')?.checked);
       const item = {
-        ...old, id: old.id || (kind === 'movie' ? 'm_' : 'w_') + Date.now(), title, kind, status: st, isSoon,
+        ...old, id: old.id || (kind === 'movie' ? 'm_' : 'w_') + Date.now(), title, kind, status: st, isSoon, notifyUser,
         isLive: st === 'live', orderMode, topRank: Math.max(0, Math.min(10, +v('topRank') || 0)), isArchive: orderMode === 'archive',
-        org: v('org') || (kind === 'movie' ? 'فيلم' : 'WWE'), showTime: v('showTime'), durationText: v('duration'),
+        org: v('org') || (kind === 'movie' ? 'فيلم' : 'WWE'), showTime: v('showTime'), durationText: old.durationText || '',
         thumbnailUrl: v('thumb'), matchImages: getGal(), matchDescription: v('matchDesc'),
         dl1080: kind === 'wrestling' && !isSoon ? v('dl1080') : '', dl720: kind === 'wrestling' && !isSoon ? v('dl720') : '',
         dl480: kind === 'wrestling' && !isSoon ? v('dl480') : '', dl360: kind === 'wrestling' && !isSoon ? v('dl360') : ''
@@ -285,16 +289,17 @@
       const item = { id: old.id || 'c_' + Date.now(), title, kind: 'channel', isLive: true, thumbnailUrl: v('thumb'), streamUrl: u, app1080: u };
       if (idx >= 0) store.channel[idx] = item; else store.channel.push(item);
     }
-    saveLocal(); resetForm(); render(); msg('تم الحفظ — اضغط نشر');
+    saveLocal(); resetForm(); render(); msg('تم الحفظ وتحديث التعديل — اضغط نشر');
   }
 
   window.editItem = i => {
     const it = store[kind][i]; if (!it) return;
     sv('editIdx', String(i)); sv('title', it.title || ''); sv('thumb', it.thumbnailUrl || ''); renderThumbs();
     if (kind === 'wrestling' || kind === 'movie') {
-      sv('org', it.org || ''); sv('showTime', it.showTime || ''); sv('duration', it.durationText || '');
+      sv('org', it.org || ''); sv('showTime', it.showTime || '');
       sv('orderMode', it.orderMode || (it.isArchive ? 'archive' : 'latest')); sv('topRank', String(it.topRank || 0));
       sv('showStatus', it.isSoon ? 'soon' : it.isLive ? 'live' : 'recorded'); toggleSoon();
+      if (g('notifyUser')) g('notifyUser').checked = Boolean(it.notifyUser || it.showInNotifications);
       QUALS.forEach(q => { const br = it['browser' + q]; sv('u' + q, br || it['app' + q] || ''); sv('t' + q, br ? 'browser' : 'app'); });
       ['dl1080','dl720','dl480','dl360'].forEach(k => sv(k, kind === 'movie' ? '' : (it[k] || '')));
       sv('galleryUrls', (it.matchImages || []).join('\n')); sv('matchDesc', it.matchDescription || ''); renderGallery();
@@ -319,8 +324,9 @@
       if (q && !(name + ' ' + sub).toLowerCase().includes(q)) return '';
       const mode = it.orderMode || (it.isArchive ? 'archive' : 'latest');
       const top = (kind === 'wrestling' || kind === 'movie') && it.topRank ? `<span class="tag-pill tag-top">TOP ${it.topRank}</span>` : '';
+      const notifTag = (kind === 'wrestling' || kind === 'movie') && (it.notifyUser || it.showInNotifications) ? `<span class="tag-pill tag-notif">إشعار</span>` : '';
       const tag = (kind === 'wrestling' || kind === 'movie') ? `<span class="tag-pill tag-${mode}">${mode === 'archive' ? 'قديم' : mode === 'by_date' ? 'حسب تاريخ' : 'حديث'}</span>` : '';
-      return `<div class="item"><div><strong>${esc(name)}</strong>${top}${tag}<div class="small">${esc(sub)}</div></div><div class="btns" style="margin:0;"><button type="button" class="b-gold" onclick="${kind === 'news' ? `editNews(${i})` : `editItem(${i})`}">تعديل</button><button type="button" class="b-red" onclick="delItem(${i})">حذف</button></div></div>`;
+      return `<div class="item"><div><strong>${esc(name)}</strong>${top}${notifTag}${tag}<div class="small">${esc(sub)}</div></div><div class="btns" style="margin:0;"><button type="button" class="b-gold" onclick="${kind === 'news' ? `editNews(${i})` : `editItem(${i})`}">تعديل</button><button type="button" class="b-red" onclick="delItem(${i})">حذف</button></div></div>`;
     }).join('') || '<div class="small">لا توجد عناصر</div>';
   }
 
@@ -464,10 +470,7 @@
         downloadFile(JSON.stringify(store, null, 2), 'tigertv-data.json', 'application/json');
         msg('تم تصدير كل بيانات اللوحة (tigertv-data.json)');
       },
-      exportW: () => exportSection('wrestling'),
-      exportC: () => exportSection('channel'),
-      exportM: () => exportSection('movie'),
-      exportN: () => exportSection('news'),
+      exportW: () => exportSection('wrestling'), exportC: () => exportSection('channel'), exportM: () => exportSection('movie'), exportN: () => exportSection('news'),
       exportM3U, importPick: () => g('importFile').click(), saveItem, resetForm, saveNews, resetNews,
       clearAllLinks: () => {
         if (kind === 'news' || !confirm('حذف كل الروابط فقط؟')) return;
@@ -476,10 +479,7 @@
       }
     };
     document.querySelectorAll('button[data-act]').forEach(b => b.addEventListener('click', () => actions[b.dataset.act]?.()));
-    ['token','repo','branch'].forEach(id => {
-      g(id).addEventListener('change', saveCfg);
-      g(id).addEventListener('blur', saveCfg);
-    });
+    ['token','repo','branch'].forEach(id => { g(id).addEventListener('change', saveCfg); g(id).addEventListener('blur', saveCfg); });
     ['wrestling','movie','channel','news'].forEach(k => g('tab-' + k).addEventListener('click', () => setKind(k)));
     g('showStatus').addEventListener('change', toggleSoon); g('thumb').addEventListener('input', renderThumbs);
     g('galleryUrls').addEventListener('input', renderGallery); g('search').addEventListener('input', render);
