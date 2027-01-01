@@ -1,1 +1,1163 @@
-[]
+[
+  {
+    "id": "c_1798626229888",
+    "title": "العراقية عامة",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626211544_7zuys.jpg",
+    "streamUrl": "https://imn-live.esite-lab.com/hls/iraqia-general.m3u8",
+    "app1080": "https://imn-live.esite-lab.com/hls/iraqia-general.m3u8"
+  },
+  {
+    "id": "c_1798626265402",
+    "title": "العراقية الإخبارية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626254123_vq8rs.jpg",
+    "streamUrl": "https://imn-live.esite-lab.com/hls/iraqia-news.m3u8",
+    "app1080": "https://imn-live.esite-lab.com/hls/iraqia-news.m3u8"
+  },
+  {
+    "id": "c_1798626300255",
+    "title": "العراقية الرياضية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626289678_rgd6h.jpg",
+    "streamUrl": "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+    "app1080": "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8"
+  },
+  {
+    "id": "c_1798626329603",
+    "title": "الشرقية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626322208_6xp2m.jpg",
+    "streamUrl": "https://indexforce.com/tvhighres/mystream/playlist.m3u8",
+    "app1080": "https://indexforce.com/tvhighres/mystream/playlist.m3u8"
+  },
+  {
+    "id": "c_1798626356939",
+    "title": "شرقية نيوز",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626350460_86tvb.jpg",
+    "streamUrl": "https://indexforce.com/newshighres/mystream/playlist.m3u8",
+    "app1080": "https://indexforce.com/newshighres/mystream/playlist.m3u8"
+  },
+  {
+    "id": "c_1798626386148",
+    "title": "الرشيد",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626378027_djwh0.jpg",
+    "streamUrl": "https://media1.livaat.com/static/AL-RASHEED-HD/playlist.m3u8",
+    "app1080": "https://media1.livaat.com/static/AL-RASHEED-HD/playlist.m3u8"
+  },
+  {
+    "id": "c_1798626410230",
+    "title": "دجلة",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626402026_vq9ba.jpg",
+    "streamUrl": "https://ghaasiflu.online/Dijlah/index.m3u8",
+    "app1080": "https://ghaasiflu.online/Dijlah/index.m3u8"
+  },
+  {
+    "id": "c_1798626724630",
+    "title": "افاق",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626719885_74h4y.jpg",
+    "streamUrl": "https://stream.afaq.iq/live/channel/afaqtv/playlist.m3u8",
+    "app1080": "https://stream.afaq.iq/live/channel/afaqtv/playlist.m3u8"
+  },
+  {
+    "id": "c_1798626749433",
+    "title": "الغدير",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626745450_pk142.jpg",
+    "streamUrl": "https://sd343444.vodu.store:3356/live/Alghadeer/index.m3u8",
+    "app1080": "https://sd343444.vodu.store:3356/live/Alghadeer/index.m3u8"
+  },
+  {
+    "id": "c_1798626776425",
+    "title": "كردستان 24",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626772968_skasx.jpg",
+    "streamUrl": "https://hlspackager.akamaized.net/live/DB/K24/HLS/K24.m3u8",
+    "app1080": "https://hlspackager.akamaized.net/live/DB/K24/HLS/K24.m3u8"
+  },
+  {
+    "id": "c_1798626805564",
+    "title": "قناة 8",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626799844_887ip.jpg",
+    "streamUrl": "https://live.channel8.com/Channel8-Kurdish/index.fmp4.m3u8",
+    "app1080": "https://live.channel8.com/Channel8-Kurdish/index.fmp4.m3u8"
+  },
+  {
+    "id": "c_1798626838200",
+    "title": "روداو",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626822075_7h956.jpg",
+    "streamUrl": "https://hlspackager.akamaized.net/live/DB/RUDAW/HLS/RUDAW.m3u8",
+    "app1080": "https://hlspackager.akamaized.net/live/DB/RUDAW/HLS/RUDAW.m3u8"
+  },
+  {
+    "id": "c_1798626860660",
+    "title": "عشتار",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626857086_9iyur.jpg",
+    "streamUrl": "https://stream.ishtartv.com/live/iShtarHD/playlist.m3u8",
+    "app1080": "https://stream.ishtartv.com/live/iShtarHD/playlist.m3u8"
+  },
+  {
+    "id": "c_1798626887205",
+    "title": "الجنوب",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626881949_4hrro.jpg",
+    "streamUrl": "https://live.alissahost.net/hls/test.m3u8",
+    "app1080": "https://live.alissahost.net/hls/test.m3u8"
+  },
+  {
+    "id": "c_1798626909686",
+    "title": "اي نيوز",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798626899309_ylq1a.jpg",
+    "streamUrl": "https://live.i-news.tv/hls/stream.m3u8",
+    "app1080": "https://live.i-news.tv/hls/stream.m3u8"
+  },
+  {
+    "id": "c_1798627074840",
+    "title": "الجزيرة",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627071110_dnm1r.jpg",
+    "streamUrl": "https://live-hls-apps-aja-fa.getaj.net/AJA/index.m3u8",
+    "app1080": "https://live-hls-apps-aja-fa.getaj.net/AJA/index.m3u8"
+  },
+  {
+    "id": "c_1798627143015",
+    "title": "الجزيرة مباشر",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627138474_z7m4l.jpg",
+    "streamUrl": "https://live-hls-web-ajm.getaj.net/AJM/01.m3u8",
+    "app1080": "https://live-hls-web-ajm.getaj.net/AJM/01.m3u8"
+  },
+  {
+    "id": "c_1798627170514",
+    "title": "الجزيرة الوثائقية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627166258_orcsr.jpg",
+    "streamUrl": "https://live-hls-web-ajd.getaj.net/AJD/02.m3u8",
+    "app1080": "https://live-hls-web-ajd.getaj.net/AJD/02.m3u8"
+  },
+  {
+    "id": "c_1798627200452",
+    "title": "سكاي نيوز عربية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627195813_5mr8c.jpg",
+    "streamUrl": "https://stream.skynewsarabia.com/hls/sna_720.m3u8",
+    "app1080": "https://stream.skynewsarabia.com/hls/sna_720.m3u8"
+  },
+  {
+    "id": "c_1798627238012",
+    "title": "فرانس 24 عربي",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627228737_obl2k.jpg",
+    "streamUrl": "https://live.france24.com/hls/live/2037222/F24_AR_HI_HLS/master_5000.m3u8",
+    "app1080": "https://live.france24.com/hls/live/2037222/F24_AR_HI_HLS/master_5000.m3u8"
+  },
+  {
+    "id": "c_1798627262151",
+    "title": "عربية DW",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627257314_4soi4.jpg",
+    "streamUrl": "https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8",
+    "app1080": "https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8"
+  },
+  {
+    "id": "c_1798627292719",
+    "title": "عربية RT",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627285103_v7mj2.jpg",
+    "streamUrl": "https://rt-arb.rttv.com/live/rtarab/playlist.m3u8",
+    "app1080": "https://rt-arb.rttv.com/live/rtarab/playlist.m3u8"
+  },
+  {
+    "id": "c_1798627339041",
+    "title": "عربي TRT",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627331019_u838y.jpg",
+    "streamUrl": "https://tv-trtarabi.medya.trt.com.tr/master.m3u8",
+    "app1080": "https://tv-trtarabi.medya.trt.com.tr/master.m3u8"
+  },
+  {
+    "id": "c_1798627377537",
+    "title": "CGTN عربية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627374247_ma2oh.jpg",
+    "streamUrl": "https://tv-trtarabi.medya.trt.com.tr/master.m3u8",
+    "app1080": "https://tv-trtarabi.medya.trt.com.tr/master.m3u8"
+  },
+  {
+    "id": "c_1798627402524",
+    "title": "سبيستون",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627397659_xvnq0.jpg",
+    "streamUrl": "https://live-uae-next.spacetoongo.com/ST_MENA_NEXT/hls/r9p2hjipmw2kl.m3u8",
+    "app1080": "https://live-uae-next.spacetoongo.com/ST_MENA_NEXT/hls/r9p2hjipmw2kl.m3u8"
+  },
+  {
+    "id": "c_1798627428116",
+    "title": "القرآن الكريم السعودية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627424562_wz2cg.jpg",
+    "streamUrl": "http://m.live.net.sa:1935/live/quran/playlist.m3u8",
+    "app1080": "http://m.live.net.sa:1935/live/quran/playlist.m3u8"
+  },
+  {
+    "id": "c_1798627462022",
+    "title": "السنة النبوية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627457198_xdtcl.jpg",
+    "streamUrl": "http://m.live.net.sa:1935/live/sunnah/playlist.m3u8",
+    "app1080": "http://m.live.net.sa:1935/live/sunnah/playlist.m3u8"
+  },
+  {
+    "id": "c_1798627484380",
+    "title": "Medi1 TV",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627481364_isu1y.jpg",
+    "streamUrl": "https://streaming1.medi1tv.com/live/smil:medi1ar.smil/playlist.m3u8",
+    "app1080": "https://streaming1.medi1tv.com/live/smil:medi1ar.smil/playlist.m3u8"
+  },
+  {
+    "id": "c_1798627509304",
+    "title": "شذى TV",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627505139_9xnze.jpg",
+    "streamUrl": "https://chadatv.vedge.infomaniak.com/livecast/ik:chadatv/manifest.m3u8",
+    "app1080": "https://chadatv.vedge.infomaniak.com/livecast/ik:chadatv/manifest.m3u8"
+  },
+  {
+    "id": "c_1798627706079",
+    "title": "mbc1",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627700177_pc5u1.jpg",
+    "streamUrl": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-1/15cf99af5de54063fdabfefe66adc075/index.m3u8",
+    "app1080": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-1/15cf99af5de54063fdabfefe66adc075/index.m3u8"
+  },
+  {
+    "id": "c_1798627736595",
+    "title": "mbc4",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627726205_4ax2v.jpg",
+    "streamUrl": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-4/24f134f1cd63db9346439e96b86ca6ed/index.m3u8",
+    "app1080": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-4/24f134f1cd63db9346439e96b86ca6ed/index.m3u8"
+  },
+  {
+    "id": "c_1798627752348",
+    "title": "mbc 5",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627745827_vu44m.jpg",
+    "streamUrl": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-5/ee6b000cee0629411b666ab26cb13e9b/index.m3u8",
+    "app1080": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-5/ee6b000cee0629411b666ab26cb13e9b/index.m3u8"
+  },
+  {
+    "id": "c_1798627778018",
+    "title": "MBC Bollywood",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627775070_d2aav.jpg",
+    "streamUrl": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-bollywood/546eb40d7dcf9a209255dd2496903764/index.m3u8",
+    "app1080": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-bollywood/546eb40d7dcf9a209255dd2496903764/index.m3u8"
+  },
+  {
+    "id": "c_1798627799100",
+    "title": "وناسة",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627796485_0u993.jpg",
+    "streamUrl": "https://shls-wanasah-prod-dub.shahid.net/out/v1/c84ef3128e564b74a6a796e8b6287de6/index.m3u8",
+    "app1080": "https://shls-wanasah-prod-dub.shahid.net/out/v1/c84ef3128e564b74a6a796e8b6287de6/index.m3u8"
+  },
+  {
+    "id": "c_1798627819269",
+    "title": "دبي TV",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627811915_ewnj2.jpg",
+    "streamUrl": "http://185.9.2.18/chid_139/index.m3u8",
+    "app1080": "http://185.9.2.18/chid_139/index.m3u8"
+  },
+  {
+    "id": "c_1798627843680",
+    "title": "الفجيرة TV",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627840788_o058x.jpg",
+    "streamUrl": "https://live.kwikmotion.com/fujairahlive/fujairah.smil/playlist.m3u8",
+    "app1080": "https://live.kwikmotion.com/fujairahlive/fujairah.smil/playlist.m3u8"
+  },
+  {
+    "id": "c_1798627868281",
+    "title": "CNBC عربية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627861492_at8n5.jpg",
+    "streamUrl": "https://cnbc-live.akamaized.net/cnbc/master.m3u8",
+    "app1080": "https://cnbc-live.akamaized.net/cnbc/master.m3u8"
+  },
+  {
+    "id": "c_1798627892301",
+    "title": "كرتون نتورك بالعربية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798627883815_r3yz8.jpg",
+    "streamUrl": "http://149.100.11.252:8000/play/a056/index.m3u8",
+    "app1080": "http://149.100.11.252:8000/play/a056/index.m3u8"
+  },
+  {
+    "id": "c_1798628029055",
+    "title": "العربية_بث تبديل",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628025324_hj0ke.jpg",
+    "streamUrl": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/al_arabiya/live.livx/playlist.m3u8",
+    "app1080": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/al_arabiya/live.livx/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628048190",
+    "title": "الجديد اللبنانية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628045026_mh553.jpg",
+    "streamUrl": "http://185.9.2.18/chid_391/mono.m3u8",
+    "app1080": "http://185.9.2.18/chid_391/mono.m3u8"
+  },
+  {
+    "id": "c_1798628072049",
+    "title": "CBC مصر",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628067541_7gfel.jpg",
+    "streamUrl": "https://flu.systemnet.tv/CBC/index.m3u8",
+    "app1080": "https://flu.systemnet.tv/CBC/index.m3u8"
+  },
+  {
+    "id": "c_1798628107132",
+    "title": "CBC دراما",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628091403_zbrho.jpg",
+    "streamUrl": "https://flu.systemnet.tv/CBCDrama/index.m3u8",
+    "app1080": "https://flu.systemnet.tv/CBCDrama/index.m3u8"
+  },
+  {
+    "id": "c_1798628135705",
+    "title": "CBC سفرة",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628132379_rkobq.jpg",
+    "streamUrl": "https://flu.systemnet.tv/CBCSofra/index.m3u8",
+    "app1080": "https://flu.systemnet.tv/CBCSofra/index.m3u8"
+  },
+  {
+    "id": "c_1798628155782",
+    "title": "الغد",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628152727_b4eua.jpg",
+    "streamUrl": "https://eazyvwqssi.erbvr.com/alghadtv/alghadtv.m3u8",
+    "app1080": "https://eazyvwqssi.erbvr.com/alghadtv/alghadtv.m3u8"
+  },
+  {
+    "id": "c_1798628176360",
+    "title": "أغابي",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628173065_6p0ms.jpg",
+    "streamUrl": "https://5b622f07944df.streamlock.net/aghapy.tv/aghapy.smil/playlist.m3u8",
+    "app1080": "https://5b622f07944df.streamlock.net/aghapy.tv/aghapy.smil/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628200973",
+    "title": "CTV القبطية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628195400_7c0k6.jpg",
+    "streamUrl": "https://ctv.icopts.app/CTV/index.fmp4.m3u8",
+    "app1080": "https://ctv.icopts.app/CTV/index.fmp4.m3u8"
+  },
+  {
+    "id": "c_1798628217665",
+    "title": "لبنان MTV",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628211780_ftv0i.jpg",
+    "streamUrl": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mtv-lebanon/b8ebb2a5affb812f1541712adde10e26/index.m3u8",
+    "app1080": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mtv-lebanon/b8ebb2a5affb812f1541712adde10e26/index.m3u8"
+  },
+  {
+    "id": "c_1798628233313",
+    "title": "تلفزيون لبنان",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628228164_v9jn3.jpg",
+    "streamUrl": "https://cdn.catiacast.video/abr/ed8f807e2548db4507d2a6f4ba0c4a06/playlist.m3u8",
+    "app1080": "https://cdn.catiacast.video/abr/ed8f807e2548db4507d2a6f4ba0c4a06/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628257011",
+    "title": "صوت لبنان",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628246710_2gzot.jpg",
+    "streamUrl": "https://svs.itworkscdn.net/vdltvlive/vdltv.smil/playlist.m3u8",
+    "app1080": "https://svs.itworkscdn.net/vdltvlive/vdltv.smil/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628274065",
+    "title": "نور ستات",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628269976_znbwt.jpg",
+    "streamUrl": "https://svs.itworkscdn.net/nour4satlive/livestream/playlist.m3u8",
+    "app1080": "https://svs.itworkscdn.net/nour4satlive/livestream/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628289443",
+    "title": "نور ستات انجليزي",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628284326_m4tbn.jpg",
+    "streamUrl": "https://svs.itworkscdn.net/noursatenglive/noursateng.smil/playlist.m3u8",
+    "app1080": "https://svs.itworkscdn.net/noursatenglive/noursateng.smil/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628312004",
+    "title": "نور قداس",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628305769_0jsqw.jpg",
+    "streamUrl": "https://svs.itworkscdn.net/nour1satlive/livestream/playlist.m3u8",
+    "app1080": "https://svs.itworkscdn.net/nour1satlive/livestream/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628328663",
+    "title": "ارابيكا",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628319933_s6wo4.jpg",
+    "streamUrl": "http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8",
+    "app1080": "http://istream.binarywaves.com:8081/hls/arabica/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628487860",
+    "title": "2M المغربية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628483955_n2bow.jpg",
+    "streamUrl": "http://185.9.2.18/chid_218/index.m3u8",
+    "app1080": "http://185.9.2.18/chid_218/index.m3u8"
+  },
+  {
+    "id": "c_1798628509551",
+    "title": "2M Monde",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628506493_uwhn4.jpg",
+    "streamUrl": "https://cdn-globecast.akamaized.net/live/eds/2m_monde/hls_video_ts_tuhawxpiemz257adfc/2m_monde.m3u8",
+    "app1080": "https://cdn-globecast.akamaized.net/live/eds/2m_monde/hls_video_ts_tuhawxpiemz257adfc/2m_monde.m3u8"
+  },
+  {
+    "id": "c_1798628530743",
+    "title": "2M Monde +1",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628527767_hg5fh.jpg",
+    "streamUrl": "https://d2qh3gh0k5vp3v.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-n6pess5lwbghr/2M_ES.m3u8",
+    "app1080": "https://d2qh3gh0k5vp3v.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-n6pess5lwbghr/2M_ES.m3u8"
+  },
+  {
+    "id": "c_1798628553221",
+    "title": "الأولى العراقية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628547086_slmur.jpg",
+    "streamUrl": "https://live.alawla.tv/hls/stream.m3u8",
+    "app1080": "https://live.alawla.tv/hls/stream.m3u8"
+  },
+  {
+    "id": "c_1798628579893",
+    "title": "العالم الإخبارية السورية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628576848_qtu5r.jpg",
+    "streamUrl": "http://live2.alalam.ir/alalam.m3u8",
+    "app1080": "http://live2.alalam.ir/alalam.m3u8"
+  },
+  {
+    "id": "c_1798628601532",
+    "title": "التراث النبوي",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628597970_chv17.jpg",
+    "streamUrl": "http://82.212.74.2:8000/live/7307.m3u8",
+    "app1080": "http://82.212.74.2:8000/live/7307.m3u8"
+  },
+  {
+    "id": "c_1798628625186",
+    "title": "الفتح للسنة",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628622270_yowli.jpg",
+    "streamUrl": "https://alfat7-q.com:5443/alsona/streams/096709129419176949609301.m3u8",
+    "app1080": "https://alfat7-q.com:5443/alsona/streams/096709129419176949609301.m3u8"
+  },
+  {
+    "id": "c_1798628653134",
+    "title": "الإخبارية السورية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628644432_cpzye.jpg",
+    "streamUrl": "http://185.9.2.18/chid_423/index.m3u8",
+    "app1080": "http://185.9.2.18/chid_423/index.m3u8"
+  },
+  {
+    "id": "c_1798628668557",
+    "title": "عمان TV",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628664178_28xyz.jpg",
+    "streamUrl": "https://ammantv-live.ercdn.net/ammantvhd/ammantvhd.m3u8",
+    "app1080": "https://ammantv-live.ercdn.net/ammantvhd/ammantvhd.m3u8"
+  },
+  {
+    "id": "c_1798628691018",
+    "title": "عمو يزيد",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628686286_dfah3.jpg",
+    "streamUrl": "http://mkstream.servehttp.com:1940/AmouYazid/ay1/playlist.m3u8",
+    "app1080": "http://mkstream.servehttp.com:1940/AmouYazid/ay1/playlist.m3u8"
+  },
+  {
+    "id": "c_1798628713378",
+    "title": "الرياضة المغربية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628705164_j9vxf.jpg",
+    "streamUrl": "http://149.100.11.252:8000/play/a065/index.m3u8",
+    "app1080": "http://149.100.11.252:8000/play/a065/index.m3u8"
+  },
+  {
+    "id": "c_1798628757632",
+    "title": "الشرق ديسكفري",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628745601_p4v5u.jpg",
+    "streamUrl": "https://svs.itworkscdn.net/asharqdiscoverylive/asharqd.smil/playlist_dvr.m3u8",
+    "app1080": "https://svs.itworkscdn.net/asharqdiscoverylive/asharqd.smil/playlist_dvr.m3u8"
+  },
+  {
+    "id": "c_1798628777344",
+    "title": "الشرق الوثائقية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628770407_cc3td.jpg",
+    "streamUrl": "https://svs.itworkscdn.net/asharqdocumentarylive/asharqdocumentary.smil/playlist_dvr.m3u8",
+    "app1080": "https://svs.itworkscdn.net/asharqdocumentarylive/asharqdocumentary.smil/playlist_dvr.m3u8"
+  },
+  {
+    "id": "c_1798628806340",
+    "title": "الوطنية تونسية 1",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628800116_hsaxf.jpg",
+    "streamUrl": "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania1/chunklist.m3u8",
+    "app1080": "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania1/chunklist.m3u8"
+  },
+  {
+    "id": "c_1798628823286",
+    "title": "الوطنية تونسية 2",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798628819627_1qozp.jpg",
+    "streamUrl": "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania2/chunklist.m3u8",
+    "app1080": "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania2/chunklist.m3u8"
+  },
+  {
+    "id": "c_1798629048127",
+    "title": "فور كيدز الجزائرية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629027928_7v6gr.jpg",
+    "streamUrl": "http://edge01.cdn.omxx.net/live/ar/dz/xx/algerian_4kids/index.m3u8",
+    "app1080": "http://edge01.cdn.omxx.net/live/ar/dz/xx/algerian_4kids/index.m3u8"
+  },
+  {
+    "id": "c_1798629068174",
+    "title": "جيم للاطفال",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629062899_2mqv5.jpg",
+    "streamUrl": "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_jeem_hd/index.m3u8",
+    "app1080": "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_jeem_hd/index.m3u8"
+  },
+  {
+    "id": "c_1798629088745",
+    "title": "كوچي TV",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629085288_hxjs3.jpg",
+    "streamUrl": "https://5d658d7e9f562.streamlock.net/koogi.tv/koogi.smil/playlist.m3u8",
+    "app1080": "https://5d658d7e9f562.streamlock.net/koogi.tv/koogi.smil/playlist.m3u8"
+  },
+  {
+    "id": "c_1798629117809",
+    "title": "سات 7 كيدز",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629113565_6tl2b.jpg",
+    "streamUrl": "https://svs.itworkscdn.net/sat7kidslive/sat7kids.smil/playlist_dvr.m3u8",
+    "app1080": "https://svs.itworkscdn.net/sat7kidslive/sat7kids.smil/playlist_dvr.m3u8"
+  },
+  {
+    "id": "c_1798629155182",
+    "title": "الحوار",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629150999_wqywc.jpg",
+    "streamUrl": "https://mn-nl.mncdn.com/alhiwar_live/smil:alhiwar.smil/playlist.m3u8",
+    "app1080": "https://mn-nl.mncdn.com/alhiwar_live/smil:alhiwar.smil/playlist.m3u8"
+  },
+  {
+    "id": "c_1798629192030",
+    "title": "فلسطين التعليمية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629178300_omdsn.jpg",
+    "streamUrl": "https://pbc.furrera.ps/PalestineEDU/index.m3u8",
+    "app1080": "https://pbc.furrera.ps/PalestineEDU/index.m3u8"
+  },
+  {
+    "id": "c_1798629219206",
+    "title": "العربية Business",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629214324_73d5u.jpg",
+    "streamUrl": "https://live.alarabiya.net/alarabiapublish/aswaaq.smil/playlist.m3u8",
+    "app1080": "https://live.alarabiya.net/alarabiapublish/aswaaq.smil/playlist.m3u8"
+  },
+  {
+    "id": "c_1798629254420",
+    "title": "العربية برامج",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629249995_6tb81.jpg",
+    "streamUrl": "https://live.alarabiya.net/alarabiapublish/aaprograms.smil/playlist.m3u8",
+    "app1080": "https://live.alarabiya.net/alarabiapublish/aaprograms.smil/playlist.m3u8"
+  },
+  {
+    "id": "c_1798629276107",
+    "title": "الكاس 8",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629269449_ucims.jpg",
+    "streamUrl": "http://edge01.cdn.omxx.net/live/ar/qa/alkass/alkass_8/index.m3u8",
+    "app1080": "http://edge01.cdn.omxx.net/live/ar/qa/alkass/alkass_8/index.m3u8"
+  },
+  {
+    "id": "c_1798629301546",
+    "title": "الأردن الرياضية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629291783_zty3x.jpg",
+    "streamUrl": "https://jrtv-live.ercdn.net/jordansporthd/jordansporthd.m3u8",
+    "app1080": "https://jrtv-live.ercdn.net/jordansporthd/jordansporthd.m3u8"
+  },
+  {
+    "id": "c_1798629321279",
+    "title": "التلفزيون الأردني",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629318180_uwfgb.jpg",
+    "streamUrl": "https://jrtv-live.ercdn.net/jordanhd/jordanhd.m3u8",
+    "app1080": "https://jrtv-live.ercdn.net/jordanhd/jordanhd.m3u8"
+  },
+  {
+    "id": "c_1798629339046",
+    "title": "كربلاء الوثائقية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629335967_a6vfz.jpg",
+    "streamUrl": "https://ktvlive.online/stream/hls/ch3.m3u8",
+    "app1080": "https://ktvlive.online/stream/hls/ch3.m3u8"
+  },
+  {
+    "id": "c_1798629377631",
+    "title": "القمر",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629368449_a48k8.jpg",
+    "streamUrl": "https://ktvlive.online/stream/hls/ch1.m3u8",
+    "app1080": "https://ktvlive.online/stream/hls/ch1.m3u8"
+  },
+  {
+    "id": "c_1798629407350",
+    "title": "كل ناس",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629398515_ga84m.jpg",
+    "streamUrl": "https://htvint.mada.ps/kolalnas/index.m3u8",
+    "app1080": "https://htvint.mada.ps/kolalnas/index.m3u8"
+  },
+  {
+    "id": "c_1798629433498",
+    "title": "التغيير",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629416057_221lh.jpg",
+    "streamUrl": "https://jmc-live.ercdn.net/altaghier/altaghier.m3u8",
+    "app1080": "https://jmc-live.ercdn.net/altaghier/altaghier.m3u8"
+  },
+  {
+    "id": "c_1798629458971",
+    "title": "UTV العراقية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629455124_t8qtu.jpg",
+    "streamUrl": "https://utviraqi-live.lg.mncdn.com/utviraqi-live/64c80359/index.m3u8",
+    "app1080": "https://utviraqi-live.lg.mncdn.com/utviraqi-live/64c80359/index.m3u8"
+  },
+  {
+    "id": "c_1798629478343",
+    "title": "سامراء",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629473243_0hat4.jpg",
+    "streamUrl": "https://live.samarra.tv/samarra/ngrp:live_abr/playlist.m3u8",
+    "app1080": "https://live.samarra.tv/samarra/ngrp:live_abr/playlist.m3u8"
+  },
+  {
+    "id": "c_1798629498818",
+    "title": "شمس",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629493470_zkzmi.jpg",
+    "streamUrl": "https://stream.shams.tv/hls/stream.m3u8",
+    "app1080": "https://stream.shams.tv/hls/stream.m3u8"
+  },
+  {
+    "id": "c_1798629513670",
+    "title": "وار",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629511324_rfmmu.jpg",
+    "streamUrl": "https://hlspackager.akamaized.net/live/DB/WAAR_HD/HLS/WAAR_HD.m3u8",
+    "app1080": "https://hlspackager.akamaized.net/live/DB/WAAR_HD/HLS/WAAR_HD.m3u8"
+  },
+  {
+    "id": "c_1798629531619",
+    "title": "زاغروس",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629528009_zecfy.jpg",
+    "streamUrl": "https://hlspackager.akamaized.net/live/DB/ZAGROS_TV/HLS/ZAGROS_TV.m3u8",
+    "app1080": "https://hlspackager.akamaized.net/live/DB/ZAGROS_TV/HLS/ZAGROS_TV.m3u8"
+  },
+  {
+    "id": "c_1798629555635",
+    "title": "عجمان",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629552677_6wm28.jpg",
+    "streamUrl": "https://cdn1.logichost.in/ajmantv/live/playlist.m3u8",
+    "app1080": "https://cdn1.logichost.in/ajmantv/live/playlist.m3u8"
+  },
+  {
+    "id": "c_1798629574518",
+    "title": "المشهد",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629566690_bv462.jpg",
+    "streamUrl": "https://amg30483-amg30483c23-amgplt0794.playout.now3.amagi.tv/ts-ap-s1-n1/playlist/amg30483-amg30483c23-amgplt0794/playlist.m3u8",
+    "app1080": "https://amg30483-amg30483c23-amgplt0794.playout.now3.amagi.tv/ts-ap-s1-n1/playlist/amg30483-amg30483c23-amgplt0794/playlist.m3u8"
+  },
+  {
+    "id": "c_1798629598632",
+    "title": "القمر الإماراتية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629587875_38uz3.jpg",
+    "streamUrl": "https://streamer3.premio.link/alqamar/playlist.m3u8",
+    "app1080": "https://streamer3.premio.link/alqamar/playlist.m3u8"
+  },
+  {
+    "id": "c_1798629612923",
+    "title": "الشرقية من كَبل",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629603327_0bnic.jpg",
+    "streamUrl": "https://svs.itworkscdn.net/kablatvlive/kabtv1.smil/playlist.m3u8",
+    "app1080": "https://svs.itworkscdn.net/kablatvlive/kabtv1.smil/playlist.m3u8"
+  },
+  {
+    "id": "c_1798629630357",
+    "title": "الوسطى",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629626882_h6gra.jpg",
+    "streamUrl": "https://svs.itworkscdn.net/alwoustalive/alwoustatv.smil/playlist.m3u8",
+    "app1080": "https://svs.itworkscdn.net/alwoustalive/alwoustatv.smil/playlist.m3u8"
+  },
+  {
+    "id": "c_1798629728379",
+    "title": "اليوم",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629720986_uh65a.jpg",
+    "streamUrl": "https://hlspackager.akamaized.net/live/DB/ALYAUM_TV/HLS/ALYAUM_TV.m3u8",
+    "app1080": "https://hlspackager.akamaized.net/live/DB/ALYAUM_TV/HLS/ALYAUM_TV.m3u8"
+  },
+  {
+    "id": "c_1798629747120",
+    "title": "الشرق للأخبار",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629742720_3r78o.jpg",
+    "streamUrl": "https://live-news.asharq.com/asharq.m3u8",
+    "app1080": "https://live-news.asharq.com/asharq.m3u8"
+  },
+  {
+    "id": "c_1798629773988",
+    "title": "أغاني أغاني",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629762327_v6otm.jpg",
+    "streamUrl": "https://cdn.streamlane.tv/hls/aghanitv/index.m3u8",
+    "app1080": "https://cdn.streamlane.tv/hls/aghanitv/index.m3u8"
+  },
+  {
+    "id": "c_1798629814263",
+    "title": "اغابي كيدز",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629810077_im8no.jpg",
+    "streamUrl": "https://5b622f07944df.streamlock.net/aghapykids.tv/aghapykids2/playlist.m3u8",
+    "app1080": "https://5b622f07944df.streamlock.net/aghapykids.tv/aghapykids2/playlist.m3u8"
+  },
+  {
+    "id": "c_1798629850993",
+    "title": "أبوظبي",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629848306_utekc.jpg",
+    "streamUrl": "http://185.9.2.18/chid_326/index.m3u8",
+    "app1080": "http://185.9.2.18/chid_326/index.m3u8"
+  },
+  {
+    "id": "c_1798629870964",
+    "title": "الشلال",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629865565_q4yz6.jpg",
+    "streamUrl": "https://amg01480-alshallalfze-alshallal-ono-q0hfg.amagi.tv/playlist.m3u8",
+    "app1080": "https://amg01480-alshallalfze-alshallal-ono-q0hfg.amagi.tv/playlist.m3u8"
+  },
+  {
+    "id": "c_1798629890619",
+    "title": "أفلام",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798629887131_axtqc.jpg",
+    "streamUrl": "https://shd-amg-fast.edgenextcdn.net/tx001/playlist.m3u8",
+    "app1080": "https://shd-amg-fast.edgenextcdn.net/tx001/playlist.m3u8"
+  },
+  {
+    "id": "c_1798647625471",
+    "title": "العربي TV",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798647615263_ha1zl.jpg",
+    "streamUrl": "https://live.kwikmotion.com/alaraby1live/alaraby_abr/playlist.m3u8",
+    "app1080": "https://live.kwikmotion.com/alaraby1live/alaraby_abr/playlist.m3u8"
+  },
+  {
+    "id": "c_1798647647642",
+    "title": "العربي 2",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798647641695_n5rqf.jpg",
+    "streamUrl": "https://live.kwikmotion.com/alaraby2live/alaraby2.smil/playlist.m3u8",
+    "app1080": "https://live.kwikmotion.com/alaraby2live/alaraby2.smil/playlist.m3u8"
+  },
+  {
+    "id": "c_1798647674178",
+    "title": "الإخبارية السعودية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798647667320_honxe.jpg",
+    "streamUrl": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-al-ekhbaria/297b3ef1cd0633ad9cfba7473a686a06/index.m3u8",
+    "app1080": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-al-ekhbaria/297b3ef1cd0633ad9cfba7473a686a06/index.m3u8"
+  },
+  {
+    "id": "c_1798647689717",
+    "title": "الحدث",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798647685623_eidmo.jpg",
+    "streamUrl": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-hadath/2ff87ec4c2f3ede35295a20637d9f8fd/index.m3u8",
+    "app1080": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-hadath/2ff87ec4c2f3ede35295a20637d9f8fd/index.m3u8"
+  },
+  {
+    "id": "c_1798647753940",
+    "title": "الحياة",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798647740374_d28cp.jpg",
+    "streamUrl": "https://cdn3.wowza.com/5/OE5HREpIcEkySlNT/alhayat-live/ngrp:livestream_all/playlist.m3u8",
+    "app1080": "https://cdn3.wowza.com/5/OE5HREpIcEkySlNT/alhayat-live/ngrp:livestream_all/playlist.m3u8"
+  },
+  {
+    "id": "c_1798647770123",
+    "title": "الحرية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798647764041_f98vz.jpg",
+    "streamUrl": "http://media.smc-host.com:1935/alhorreya.tv/mp4:alhorreya3/playlist.m3u8",
+    "app1080": "http://media.smc-host.com:1935/alhorreya.tv/mp4:alhorreya3/playlist.m3u8"
+  },
+  {
+    "id": "c_1798647793091",
+    "title": "الاتحاد اللبنانية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798647788231_aw50q.jpg",
+    "streamUrl": "http://185.105.4.151:8080/_defapp_/ittihad/index.m3u8",
+    "app1080": "http://185.105.4.151:8080/_defapp_/ittihad/index.m3u8"
+  },
+  {
+    "id": "c_1798647826015",
+    "title": "الجزيرة 2",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798647811589_2a6fb.jpg",
+    "streamUrl": "https://live-hls-web-aja2-gcp.thehlive.com/AJA2/index.m3u8",
+    "app1080": "https://live-hls-web-aja2-gcp.thehlive.com/AJA2/index.m3u8"
+  },
+  {
+    "id": "c_1798647869118",
+    "title": "KTV إثراء",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798647848036_fzcmg.jpg",
+    "streamUrl": "https://kwtethta.cdn.mangomolo.com/eth/smil:eth.stream.smil/chunklist.m3u8",
+    "app1080": "https://kwtethta.cdn.mangomolo.com/eth/smil:eth.stream.smil/chunklist.m3u8"
+  },
+  {
+    "id": "c_1798647897082",
+    "title": "KTV NEWS",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798647891508_c2z3e.jpg",
+    "streamUrl": "https://kwtkbta.cdn.mangomolo.com/kb/smil:kb.stream.smil/chunklist.m3u8",
+    "app1080": "https://kwtkbta.cdn.mangomolo.com/kb/smil:kb.stream.smil/chunklist.m3u8"
+  },
+  {
+    "id": "c_1798647926456",
+    "title": "لانا TV",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798647920280_4ogz1.jpg",
+    "streamUrl": "https://cdn.streamlane.tv/hls/ltv/master.m3u8",
+    "app1080": "https://cdn.streamlane.tv/hls/ltv/master.m3u8"
+  },
+  {
+    "id": "c_1798647952981",
+    "title": "LBC",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798647945132_9jp9z.jpg",
+    "streamUrl": "https://rotana.hibridcdn.net/rotananet/lbc_net-7Y83PP5adWixDF93/playlist.m3u8",
+    "app1080": "https://rotana.hibridcdn.net/rotananet/lbc_net-7Y83PP5adWixDF93/playlist.m3u8"
+  },
+  {
+    "id": "c_1798648020458",
+    "title": "ليبيا الأحرار",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798648007098_1wlzh.jpg",
+    "streamUrl": "https://stream-hls.castr.net/64490fcefe045f1b63012886/live_22d9a1f0c69c11ee9441219c2cc6d61f/index.fmp4.m3u8",
+    "app1080": "https://stream-hls.castr.net/64490fcefe045f1b63012886/live_22d9a1f0c69c11ee9441219c2cc6d61f/index.fmp4.m3u8"
+  },
+  {
+    "id": "c_1798648055968",
+    "title": "ليبيا الوطنية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798648043475_ih85d.jpg",
+    "streamUrl": "https://cdn-globecast.akamaized.net/live/eds/libya_al_watanya/hls_roku/index.m3u8",
+    "app1080": "https://cdn-globecast.akamaized.net/live/eds/libya_al_watanya/hls_roku/index.m3u8"
+  },
+  {
+    "id": "c_1798648090570",
+    "title": "LLBN عربي",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "",
+    "streamUrl": "https://brightstar-arabic-pull-secure.akamaized.net/brightstararabic/stream.m3u8",
+    "app1080": "https://brightstar-arabic-pull-secure.akamaized.net/brightstararabic/stream.m3u8"
+  },
+  {
+    "id": "c_1798648127074",
+    "title": "رصد TV",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798648113321_i4210.jpg",
+    "streamUrl": "https://cloud.streamingconnect.tv/hls/rasdtv2/rasdtv.m3u8",
+    "app1080": "https://cloud.streamingconnect.tv/hls/rasdtv2/rasdtv.m3u8"
+  },
+  {
+    "id": "c_1798648150555",
+    "title": "راشد الماجد",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798648145759_0rxq7.jpg",
+    "streamUrl": "https://dphwv2ufgnfsq.cloudfront.net/out/v1/59cd80dfe93a479eb8b4d79bc6f225ca/index.m3u8",
+    "app1080": "https://dphwv2ufgnfsq.cloudfront.net/out/v1/59cd80dfe93a479eb8b4d79bc6f225ca/index.m3u8"
+  },
+  {
+    "id": "c_1798648217545",
+    "title": "رؤيا 1",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798648210966_o0wgh.jpg",
+    "streamUrl": "https://htvmada.mada.ps:4443/raya/index.m3u8",
+    "app1080": "https://htvmada.mada.ps:4443/raya/index.m3u8"
+  },
+  {
+    "id": "c_1798648240384",
+    "title": "Red TV لبنان",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798648232890_32u23.jpg",
+    "streamUrl": "https://live.kwikmotion.com/redtvlive/redtv.smil/playlist.m3u8",
+    "app1080": "https://live.kwikmotion.com/redtvlive/redtv.smil/playlist.m3u8"
+  },
+  {
+    "id": "c_1798648362744",
+    "title": "روجافا TV",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "",
+    "streamUrl": "https://hlspackager.akamaized.net/live/DB/ROJAVA_HD/HLS/ROJAVA_HD.m3u8",
+    "app1080": "https://hlspackager.akamaized.net/live/DB/ROJAVA_HD/HLS/ROJAVA_HD.m3u8"
+  },
+  {
+    "id": "c_1798648378867",
+    "title": "روناهي TV",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "",
+    "streamUrl": "https://hlspackager.akamaized.net/live/DB/RONAHI_TV/HLS/RONAHI_TV.m3u8",
+    "app1080": "https://hlspackager.akamaized.net/live/DB/RONAHI_TV/HLS/RONAHI_TV.m3u8"
+  },
+  {
+    "id": "c_1798648395550",
+    "title": "روتانا افلام",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "",
+    "streamUrl": "https://d35j504z0x2vu2.cloudfront.net/v1/master/0bc8e8376bd8417a1b6761138aa41c26c7309312/rotana-aflam-plus/master.m3u8?ads.vf=sU-keyuh83m",
+    "app1080": "https://d35j504z0x2vu2.cloudfront.net/v1/master/0bc8e8376bd8417a1b6761138aa41c26c7309312/rotana-aflam-plus/master.m3u8?ads.vf=sU-keyuh83m"
+  },
+  {
+    "id": "c_1798648437563",
+    "title": "روتانا سينما مصر",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "",
+    "streamUrl": "https://rotana.hibridcdn.net/rotananet/cinemamasr_net-7Y83PP5adWixDF93/playlist.m3u8",
+    "app1080": "https://rotana.hibridcdn.net/rotananet/cinemamasr_net-7Y83PP5adWixDF93/playlist.m3u8"
+  },
+  {
+    "id": "c_1798648454115",
+    "title": "روتانا سينما سعودية",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "",
+    "streamUrl": "https://rotana.hibridcdn.net/rotananet/cinema_net-7Y83PP5adWixDF93/playlist.m3u8",
+    "app1080": "https://rotana.hibridcdn.net/rotananet/cinema_net-7Y83PP5adWixDF93/playlist.m3u8"
+  },
+  {
+    "id": "c_1798648464587",
+    "title": "روتانا كلاسيك",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "",
+    "streamUrl": "https://rotana.hibridcdn.net/rotananet/classical_net-7Y83PP5adWixDF93/playlist.m3u8",
+    "app1080": "https://rotana.hibridcdn.net/rotananet/classical_net-7Y83PP5adWixDF93/playlist.m3u8"
+  },
+  {
+    "id": "c_1798649705312",
+    "title": "MBC DRAMA",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798649689783_kaygm.jpg",
+    "streamUrl": "https://mbcdrama-usa-enc.edgenextcdn.net/out/v1/876f960feec24a8aba9e9d3f9023174b/index.m3u8",
+    "app1080": "https://mbcdrama-usa-enc.edgenextcdn.net/out/v1/876f960feec24a8aba9e9d3f9023174b/index.m3u8"
+  },
+  {
+    "id": "c_1798649786097",
+    "title": "+MBC drama",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798649774510_cijp0.jpg",
+    "streamUrl": "https://shls-mbcplusdrama-prod-dub.shahid.net/out/v1/97ca0ce6fc6142f4b14c0a694af59eab/index.m3u8",
+    "app1080": "https://shls-mbcplusdrama-prod-dub.shahid.net/out/v1/97ca0ce6fc6142f4b14c0a694af59eab/index.m3u8"
+  },
+  {
+    "id": "c_1798649863146",
+    "title": "mbc iraq",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798649846116_nvnn8.jpg",
+    "streamUrl": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-iraq/e38c44b1b43474e1c39cb5b90203691e/index.m3u8",
+    "app1080": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-iraq/e38c44b1b43474e1c39cb5b90203691e/index.m3u8"
+  },
+  {
+    "id": "c_1798649898532",
+    "title": "MBC FM",
+    "kind": "channel",
+    "isLive": true,
+    "thumbnailUrl": "https://raw.githubusercontent.com/alisonecena-ops/alawitv-data/main/posters/1798649891712_ehag2.jpg",
+    "streamUrl": "https://mbcfm-riyadh-prod-dub.shahid.net/out/v1/69c8a03f507e422f99cf5c07291c9e3a/index.m3u8",
+    "app1080": "https://mbcfm-riyadh-prod-dub.shahid.net/out/v1/69c8a03f507e422f99cf5c07291c9e3a/index.m3u8"
+  }
+]
