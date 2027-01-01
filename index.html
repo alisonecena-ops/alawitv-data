@@ -40,7 +40,7 @@
 <body>
 <div class="wrap">
   <div class="card gold">
-    <h3>TIGER TV • GitHub والنشر</h3>
+    <h3>TIGER TV • GitHub والنشر (مربوط مع التطبيق)</h3>
     <div class="grid">
       <div><label>GitHub Token</label><input type="password" id="token" placeholder="أدخل التوكن هنا" autocomplete="off" /></div>
       <div><label>المستودع (Owner/Repo)</label><input type="text" id="repo" value="alisonecena-ops/alawitv-data" /></div>
@@ -84,6 +84,17 @@
     <div class="grid">
       <div><label>العنوان</label><input type="text" id="title" /></div>
       <div id="wOnly1"><label id="orgLabel">الاتحاد / التصنيف</label><input type="text" id="org" /></div>
+      <div id="chCatWrap" class="hidden">
+        <label>تصنيف القناة</label>
+        <select id="channelCategory">
+          <option value="كرة القدم">كرة القدم</option>
+          <option value="امريكا">امريكا</option>
+          <option value="فرنسا">فرنسا</option>
+          <option value="تركيا">تركيا</option>
+          <option value="المانيا">المانيا</option>
+          <option value="اسبانيا">اسبانيا</option>
+        </select>
+      </div>
       <div id="wOnly2"><label>التاريخ / السنة</label><input type="text" id="showTime" placeholder="2026/12/19" /></div>
       <div id="wOnlyOrder"><label>الترتيب</label><select id="orderMode"><option value="latest">حديث</option><option value="by_date">حسب تاريخ</option><option value="archive">قديم</option></select></div>
       <div id="wOnlyTop"><label>التوب (1-10)</label><select id="topRank"><option value="0">بدون توب</option><option value="1">توب 1</option><option value="2">توب 2</option><option value="3">توب 3</option><option value="4">توب 4</option><option value="5">توب 5</option><option value="6">توب 6</option><option value="7">توب 7</option><option value="8">توب 8</option><option value="9">توب 9</option><option value="10">توب 10</option></select></div>
@@ -248,7 +259,7 @@
     sv('editIdx', '-1');
     ['title','org','showTime','thumb','dl1080','dl720','dl480','dl360','galleryUrls','matchDesc','streamUrl'].forEach(id => sv(id, ''));
     QUALS.forEach(q => { sv('u' + q, ''); sv('t' + q, 'app'); });
-    sv('orderMode', 'latest'); sv('topRank', '0'); sv('showStatus', 'recorded');
+    sv('orderMode', 'latest'); sv('topRank', '0'); sv('showStatus', 'recorded'); sv('channelCategory', 'كرة القدم');
     if (g('notifyUser')) g('notifyUser').checked = false;
     renderThumbs(); renderGallery(); toggleSoon();
   }
@@ -257,9 +268,10 @@
   function setKind(next) {
     kind = next;
     ['wrestling','movie','channel','news'].forEach(k => g('tab-' + k).classList.toggle('active', k === kind));
-    const isMedia = kind === 'wrestling' || kind === 'movie', isN = kind === 'news';
+    const isMedia = kind === 'wrestling' || kind === 'movie', isN = kind === 'news', isCh = kind === 'channel';
     g('mediaForm').classList.toggle('hidden', isN); g('newsForm').classList.toggle('hidden', !isN);
     ['wOnly1','wOnly2','wOnlyOrder','wOnlyTop','wOnly5'].forEach(id => g(id).classList.toggle('hidden', !isMedia));
+    g('chCatWrap').classList.toggle('hidden', !isCh);
     g('notifBox').classList.toggle('hidden', !isMedia);
     g('wrestlingBox').classList.toggle('hidden', !isMedia); g('channelBox').classList.toggle('hidden', isMedia);
     g('downloadsSection').classList.toggle('hidden', kind === 'movie');
@@ -286,10 +298,11 @@
       store[kind] = sortRankedList(store[kind], kind === 'movie' ? 'فيلم' : 'WWE');
     } else {
       const u = v('streamUrl'); if (!u) return msg('أدخل رابط القناة أولاً', true);
-      const item = { id: old.id || 'c_' + Date.now(), title, kind: 'channel', isLive: true, thumbnailUrl: v('thumb'), streamUrl: u, app1080: u };
+      const cat = v('channelCategory') || 'كرة القدم';
+      const item = { id: old.id || 'c_' + Date.now(), title, kind: 'channel', isLive: true, channelCategory: cat, thumbnailUrl: v('thumb'), streamUrl: u, app1080: u };
       if (idx >= 0) store.channel[idx] = item; else store.channel.push(item);
     }
-    saveLocal(); resetForm(); render(); msg('تم الحفظ وتحديث التعديل — اضغط نشر');
+    saveLocal(); resetForm(); render(); msg('تم الحفظ — اضغط نشر لتحديث التطبيق');
   }
 
   window.editItem = i => {
@@ -303,14 +316,25 @@
       QUALS.forEach(q => { const br = it['browser' + q]; sv('u' + q, br || it['app' + q] || ''); sv('t' + q, br ? 'browser' : 'app'); });
       ['dl1080','dl720','dl480','dl360'].forEach(k => sv(k, kind === 'movie' ? '' : (it[k] || '')));
       sv('galleryUrls', (it.matchImages || []).join('\n')); sv('matchDesc', it.matchDescription || ''); renderGallery();
-    } else { sv('streamUrl', it.streamUrl || it.app1080 || ''); }
+    } else {
+      sv('channelCategory', it.channelCategory || 'كرة القدم');
+      sv('streamUrl', it.streamUrl || it.app1080 || '');
+    }
     scrollTo({ top: 0, behavior: 'smooth' });
   };
   window.editNews = i => { const n = store.news[i]; if (!n) return; sv('editNewsIdx', String(i)); sv('newsName', n.name || ''); sv('newsSubject', n.subject || ''); sv('newsMsg', n.message || ''); sv('newsMode', n.displayMode || 'inbox'); };
   window.delItem = i => { if (!confirm('حذف العنصر؟')) return; store[kind].splice(i, 1); saveLocal(); render(); msg('تم الحذف'); };
 
   function saveNews() {
-    const obj = { id: store.news[+v('editNewsIdx')]?.id || 'n_' + Date.now(), name: v('newsName') || 'تنبيه', subject: v('newsSubject'), message: v('newsMsg'), displayMode: v('newsMode') };
+    const old = store.news[+v('editNewsIdx')];
+    const obj = {
+      id: old?.id || 'n_' + Date.now(),
+      name: v('newsName') || 'تنبيه',
+      subject: v('newsSubject'),
+      message: v('newsMsg'),
+      displayMode: v('newsMode'),
+      updatedAt: Date.now()
+    };
     if (!obj.subject && !obj.message) return msg('اكتب تفاصيل الخبر', true);
     const i = +v('editNewsIdx'); if (i >= 0) store.news[i] = obj; else store.news.unshift(obj);
     saveLocal(); resetNews(); render(); msg('تم حفظ الخبر');
@@ -320,7 +344,7 @@
     const q = v('search').toLowerCase();
     g('list').innerHTML = (store[kind] || []).map((it, i) => {
       const name = it.title || it.name || '';
-      const sub = (kind === 'wrestling' || kind === 'movie') ? `${it.org || ''} ${it.showTime ? '• ' + it.showTime : ''}` : kind === 'channel' ? 'بث مباشر' : (it.subject || '');
+      const sub = (kind === 'wrestling' || kind === 'movie') ? `${it.org || ''} ${it.showTime ? '• ' + it.showTime : ''}` : kind === 'channel' ? `${it.channelCategory || 'كرة القدم'} • بث مباشر` : (it.subject || '');
       if (q && !(name + ' ' + sub).toLowerCase().includes(q)) return '';
       const mode = it.orderMode || (it.isArchive ? 'archive' : 'latest');
       const top = (kind === 'wrestling' || kind === 'movie') && it.topRank ? `<span class="tag-pill tag-top">TOP ${it.topRank}</span>` : '';
